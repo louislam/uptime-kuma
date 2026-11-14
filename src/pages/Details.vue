@@ -121,6 +121,10 @@
                 </span>
             </p>
 
+            <p v-if="monitor.type === 'real-browser' && monitor.browserUrls && monitor.browserUrls.length > 1" class="text-muted" data-testid="browser-url-cycle-time">
+                {{ $t("browserUrlsCycleDescription", { count: monitor.browserUrls.length, seconds: monitor.browserUrls.length * monitor.interval }) }}
+            </p>
+
             <div class="functions">
                 <div class="btn-group" role="group">
                     <button v-if="monitor.active" class="btn btn-normal" @click="pauseDialog">

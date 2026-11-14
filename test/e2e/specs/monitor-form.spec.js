@@ -27,19 +27,45 @@ test.describe("Monitor Form", () => {
         await selectMonitorType(page, "real-browser");
         await page.getByTestId("friendly-name-input").fill("Browser tenants");
         await page.getByTestId("url-input").fill("https://a.example/");
+        await expect(page.getByTestId("browser-url-cycle-time")).toHaveCount(0);
         await page.getByTestId("add-browser-url").click();
         await page.getByTestId("browser-url-input").fill("https://b.example/");
+        const interval = Number(await page.locator("#interval").inputValue());
+        await expect(page.getByTestId("browser-url-cycle-time")).toContainText(`${2 * interval} seconds`);
         await page.getByTestId("save-button").click();
         await page.waitForURL("/dashboard/*");
         await expect(page.locator("p.url a")).toHaveText([ "https://a.example/", "https://b.example/" ]);
+        await expect(page.getByTestId("browser-url-cycle-time")).toContainText(`${2 * interval} seconds`);
         const id = new URL(page.url()).pathname.split("/").pop();
         await page.goto(`./edit/${id}`);
         await expect(page.getByTestId("browser-url-input")).toHaveValue("https://b.example/");
         await page.getByTestId("remove-browser-url").click();
+        await expect(page.getByTestId("browser-url-cycle-time")).toHaveCount(0);
         await page.getByTestId("save-button").click();
         await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
         await page.goto(`./dashboard/${id}`);
         await expect(page.locator("p.url a")).toHaveText([ "https://a.example/" ]);
+        await expect(page.getByTestId("browser-url-cycle-time")).toHaveCount(0);
+    });
+
+    test("browser cycle estimate updates with URL count and heartbeat interval", async ({ page }) => {
+        await page.goto("./add");
+        await login(page);
+        await selectMonitorType(page, "real-browser");
+        await page.getByTestId("url-input").fill("https://tenant-0.example/");
+        await page.locator("#interval").fill("1");
+        for (let index = 1; index < 10; index++) {
+            await page.getByTestId("add-browser-url").click();
+            await page.getByTestId("browser-url-input").last().fill(`https://tenant-${index}.example/`);
+        }
+        const estimate = page.getByTestId("browser-url-cycle-time");
+        await expect(estimate).toContainText("all 10 URLs: 10 seconds");
+        await page.locator("#interval").fill("2");
+        await expect(estimate).toContainText("all 10 URLs: 20 seconds");
+        await page.getByTestId("remove-browser-url").last().click();
+        await expect(estimate).toContainText("all 9 URLs: 18 seconds");
+        await selectMonitorType(page, "http");
+        await expect(estimate).toHaveCount(0);
     });
 
     test("browser URL limit prevents adding a 51st target and allows replacing one", async ({ page }) => {

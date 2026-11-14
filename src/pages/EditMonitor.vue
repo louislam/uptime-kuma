@@ -224,6 +224,9 @@
                                             ×
                                         </button>
                                     </div>
+                                    <div v-if="monitor.browserUrls && monitor.browserUrls.length > 1" class="form-text" data-testid="browser-url-cycle-time">
+                                        {{ $t("browserUrlsCycleDescription", { count: monitor.browserUrls.length, seconds: monitor.browserUrls.length * monitor.interval }) }}
+                                    </div>
                                 </template>
                             </div>
 
