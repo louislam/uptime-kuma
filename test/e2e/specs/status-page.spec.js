@@ -161,7 +161,10 @@ test.describe("Status Page", () => {
         await page.getByTestId("analytics-type-select").selectOption("umami");
         await page.getByTestId("analytics-script-url-input").fill(umamiAnalyticsScriptUrl);
         await page.getByTestId("analytics-id-input").fill(umamiAnalyticsWebsiteId);
-        await page.getByTestId("save-button").click();
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+            page.getByTestId("save-button").click(),
+        ]);
 
         await expect(page.getByTestId("edit-sidebar")).toHaveCount(0);
         await expect(page.getByTestId("powered-by")).toContainText("Powered by");
@@ -180,7 +183,10 @@ test.describe("Status Page", () => {
         await page.getByTestId("analytics-type-select").selectOption("plausible");
         await page.getByTestId("analytics-script-url-input").fill(plausibleAnalyticsScriptUrl);
         await page.getByTestId("analytics-id-input").fill(plausibleAnalyticsDomainsUrls);
-        await page.getByTestId("save-button").click();
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+            page.getByTestId("save-button").click(),
+        ]);
         await screenshot(testInfo, page);
         await page.waitForFunction(
             (scriptUrl) => {
@@ -197,7 +203,10 @@ test.describe("Status Page", () => {
         await page.getByTestId("analytics-type-select").selectOption("matomo");
         await page.getByTestId("analytics-script-url-input").fill(matomoUrl);
         await page.getByTestId("analytics-id-input").fill(matomoSiteId);
-        await page.getByTestId("save-button").click();
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+            page.getByTestId("save-button").click(),
+        ]);
         await screenshot(testInfo, page);
         await page.waitForFunction(
             (url) => {
@@ -267,7 +276,10 @@ test.describe("Status Page", () => {
         await page.getByTestId("monitor-select").click();
         await page.getByTestId("monitor-select").getByRole("option", { name: normalMonitorName }).click();
 
-        await page.getByTestId("save-button").click();
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+            page.getByTestId("save-button").click(),
+        ]);
         await expect(page.getByTestId("edit-sidebar")).toHaveCount(0);
 
         // Fetch the RSS feed
@@ -305,7 +317,10 @@ test.describe("Status Page", () => {
         await page.getByTestId("edit-button").click();
         await expect(page.getByTestId("edit-sidebar")).toHaveCount(1);
         await page.getByTestId("rss-title-input").fill(customRssTitle);
-        await page.getByTestId("save-button").click();
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+            page.getByTestId("save-button").click(),
+        ]);
         await expect(page.getByTestId("edit-sidebar")).toHaveCount(0);
 
         // Fetch RSS feed again - retry until custom title appears (DB write may not be committed yet)
