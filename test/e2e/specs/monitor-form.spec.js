@@ -21,6 +21,27 @@ test.describe("Monitor Form", () => {
         await restoreSqliteSnapshot(page);
     });
 
+    test("browser URLs can be added, saved and removed", async ({ page }) => {
+        await page.goto("./add");
+        await login(page);
+        await selectMonitorType(page, "real-browser");
+        await page.getByTestId("friendly-name-input").fill("Browser tenants");
+        await page.getByTestId("url-input").fill("https://a.example/");
+        await page.getByTestId("add-browser-url").click();
+        await page.getByTestId("browser-url-input").fill("https://b.example/");
+        await page.getByTestId("save-button").click();
+        await page.waitForURL("/dashboard/*");
+        await expect(page.locator("p.url a")).toHaveText([ "https://a.example/", "https://b.example/" ]);
+        const id = new URL(page.url()).pathname.split("/").pop();
+        await page.goto(`./edit/${id}`);
+        await expect(page.getByTestId("browser-url-input")).toHaveValue("https://b.example/");
+        await page.getByTestId("remove-browser-url").click();
+        await page.getByTestId("save-button").click();
+        await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+        await page.goto(`./dashboard/${id}`);
+        await expect(page.locator("p.url a")).toHaveText([ "https://a.example/" ]);
+    });
+
     test("condition ui", async ({ page }, testInfo) => {
         await page.goto("./add");
         await login(page);
