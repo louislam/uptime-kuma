@@ -40,6 +40,12 @@
                 >
                     {{ filterPassword(monitor.url) }}
                 </a>
+                <template v-if="monitor.type === 'real-browser'">
+                    <span v-for="(url, index) in (monitor.browserUrls || []).slice(1)" :key="index">
+                        <br />
+                        <a :href="url" target="_blank" rel="noopener noreferrer">{{ filterPassword(url) }}</a>
+                    </span>
+                </template>
                 <span v-if="monitor.type === 'port'">TCP Port {{ monitor.hostname }}:{{ monitor.port }}</span>
                 <span v-if="monitor.type === 'ping'">Ping: {{ monitor.hostname }}</span>
                 <span v-if="monitor.type === 'globalping'">

@@ -197,15 +197,33 @@
                                 class="my-3"
                             >
                                 <label for="url" class="form-label">{{ $t("URL") }}</label>
-                                <input
-                                    id="url"
-                                    v-model="monitor.url"
-                                    type="url"
-                                    class="form-control"
-                                    :pattern="monitor.type !== 'websocket-upgrade' ? 'https?://.+' : 'wss?://.+'"
-                                    required
-                                    data-testid="url-input"
-                                />
+                                <div class="input-group">
+                                    <input
+                                        id="url"
+                                        v-model="monitor.url"
+                                        type="url"
+                                        class="form-control"
+                                        :pattern="monitor.type !== 'websocket-upgrade' ? 'https?://.+' : 'wss?://.+'"
+                                        required
+                                        data-testid="url-input"
+                                    />
+                                    <template v-if="monitor.type === 'real-browser'">
+                                        <button type="button" class="btn btn-outline-primary" :aria-label="$t('Add')" data-testid="add-browser-url" @click="monitor.browserUrls = [...(monitor.browserUrls || [monitor.url]), '']">
+                                            +
+                                        </button>
+                                        <button v-if="monitor.browserUrls && monitor.browserUrls.length > 1" type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-first-browser-url" @click="monitor.browserUrls.splice(0, 1); monitor.url = monitor.browserUrls[0]">
+                                            ×
+                                        </button>
+                                    </template>
+                                </div>
+                                <template v-if="monitor.type === 'real-browser'">
+                                    <div v-for="(_, index) in (monitor.browserUrls || []).slice(1)" :key="index" class="input-group mt-2">
+                                        <input v-model="monitor.browserUrls[index + 1]" type="url" pattern="https?://.+" required class="form-control" :aria-label="'URL ' + (index + 2)" data-testid="browser-url-input" />
+                                        <button type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-browser-url" @click="monitor.browserUrls.splice(index + 1, 1)">
+                                            ×
+                                        </button>
+                                    </div>
+                                </template>
                             </div>
 
                             <template v-if="monitor.type === 'websocket-upgrade'">
@@ -4368,6 +4386,10 @@ message HealthCheckResponse {
             if (this.monitor.url) {
                 this.monitor.url = this.monitor.url.trim();
             }
+            if (this.monitor.type === "real-browser") {
+                this.monitor.browserUrls = [ this.monitor.url, ...(this.monitor.browserUrls || []).slice(1) ];
+            }
+
 
             if (["system-service", "pm2"].includes(this.monitor.type) && this.monitor.system_service_name) {
                 this.monitor.system_service_name = this.monitor.system_service_name.trim();
