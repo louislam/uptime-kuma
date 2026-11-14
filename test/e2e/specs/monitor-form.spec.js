@@ -42,6 +42,29 @@ test.describe("Monitor Form", () => {
         await expect(page.locator("p.url a")).toHaveText([ "https://a.example/" ]);
     });
 
+    test("browser URL limit prevents adding a 51st target and allows replacing one", async ({ page }) => {
+        await page.goto("./add");
+        await login(page);
+        await selectMonitorType(page, "real-browser");
+        await page.getByTestId("friendly-name-input").fill("Browser URL limit");
+        await page.getByTestId("url-input").fill("https://tenant-0.example/");
+        const addButton = page.getByTestId("add-browser-url");
+        for (let index = 1; index < 50; index++) {
+            await addButton.click();
+            await page.getByTestId("browser-url-input").last().fill(`https://tenant-${index}.example/`);
+        }
+        await expect(addButton).toBeDisabled();
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(49);
+        await page.getByTestId("remove-browser-url").last().click();
+        await expect(addButton).toBeEnabled();
+        await addButton.click();
+        await page.getByTestId("browser-url-input").last().fill("https://replacement.example/");
+        await page.getByTestId("save-button").click();
+        await page.waitForURL("/dashboard/*");
+        await expect(page.locator("p.url a")).toHaveCount(50);
+        await expect(page.locator("p.url a").last()).toHaveText("https://replacement.example/");
+    });
+
     test("condition ui", async ({ page }, testInfo) => {
         await page.goto("./add");
         await login(page);

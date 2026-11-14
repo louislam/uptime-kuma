@@ -10,6 +10,7 @@ const {
     MAINTENANCE,
     flipStatus,
     MIN_INTERVAL_SECOND,
+    MAX_BROWSER_URLS,
     SQL_DATETIME_FORMAT,
     evaluateJsonQuery,
     PING_PACKET_SIZE_MIN,
@@ -2075,6 +2076,9 @@ class Monitor extends BeanModel {
      * @returns {string[]} URLs
      */
     getBrowserUrls() {
+        if (Array.isArray(this.browser_urls)) {
+            return this.browser_urls;
+        }
         return this.browser_urls ? JSON.parse(this.browser_urls) : [ this.url ];
     }
 
@@ -2087,6 +2091,9 @@ class Monitor extends BeanModel {
     setBrowserUrls(urls) {
         if (!Array.isArray(urls) || urls.length === 0) {
             throw new Error("At least one browser URL is required");
+        }
+        if (urls.length > MAX_BROWSER_URLS) {
+            throw new Error(`At most ${MAX_BROWSER_URLS} browser URLs are allowed`);
         }
         const normalized = urls.map((value) => {
             if (typeof value !== "string") {

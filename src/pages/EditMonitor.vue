@@ -208,7 +208,7 @@
                                         data-testid="url-input"
                                     />
                                     <template v-if="monitor.type === 'real-browser'">
-                                        <button type="button" class="btn btn-outline-primary" :aria-label="$t('Add')" data-testid="add-browser-url" @click="monitor.browserUrls = [...(monitor.browserUrls || [monitor.url]), '']">
+                                        <button type="button" class="btn btn-outline-primary" :aria-label="$t('Add')" :disabled="(monitor.browserUrls || [monitor.url]).length >= maxBrowserUrls" data-testid="add-browser-url" @click="monitor.browserUrls = [...(monitor.browserUrls || [monitor.url]), '']">
                                             +
                                         </button>
                                         <button v-if="monitor.browserUrls && monitor.browserUrls.length > 1" type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-first-browser-url" @click="monitor.browserUrls.splice(0, 1); monitor.url = monitor.browserUrls[0]">
@@ -217,6 +217,7 @@
                                     </template>
                                 </div>
                                 <template v-if="monitor.type === 'real-browser'">
+                                    <div class="form-text">{{ $t("browserUrlsLimitDescription", { limit: maxBrowserUrls }) }}</div>
                                     <div v-for="(_, index) in (monitor.browserUrls || []).slice(1)" :key="index" class="input-group mt-2">
                                         <input v-model="monitor.browserUrls[index + 1]" type="url" pattern="https?://.+" required class="form-control" :aria-label="'URL ' + (index + 2)" data-testid="browser-url-input" />
                                         <button type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-browser-url" @click="monitor.browserUrls.splice(index + 1, 1)">
@@ -3294,6 +3295,7 @@ import TagsManager from "../components/TagsManager.vue";
 import {
     genSecret,
     MIN_INTERVAL_SECOND,
+    MAX_BROWSER_URLS,
     PING_GLOBAL_TIMEOUT_MAX,
     PING_PER_REQUEST_TIMEOUT_MAX,
     sleep,
@@ -3404,6 +3406,7 @@ export default {
     data() {
         return {
             minInterval: MIN_INTERVAL_SECOND,
+            maxBrowserUrls: MAX_BROWSER_URLS,
             pingPerRequestTimeoutMax: PING_PER_REQUEST_TIMEOUT_MAX,
             processing: false,
             monitor: {

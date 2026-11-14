@@ -4,6 +4,7 @@ const { R } = require("redbean-node");
 const Monitor = require("../../server/model/monitor");
 const { RealBrowserMonitorType } = require("../../server/monitor-types/real-browser-monitor-type");
 const migration = require("../../db/knex_migrations/2026-11-13-0000-browser-urls");
+const jsonMigration = require("../../db/knex_migrations/2026-11-14-0000-browser-urls-json");
 
 /**
  * Create a monitor using the production URL methods.
@@ -32,8 +33,10 @@ describe("Browser URL rotation", () => {
         });
         await db("monitor").insert({ id: 1, url: "https://a.example/" });
         await migration.up(db);
+        await jsonMigration.up(db);
     });
     after(async () => {
+        await jsonMigration.down(db);
         await migration.down(db);
         assert.equal(await db.schema.hasColumn("monitor", "browser_urls"), false);
         await db.destroy();
@@ -60,6 +63,25 @@ describe("Browser URL rotation", () => {
         assert.equal(item.browser_url_index, 0);
         assert.notEqual(item.browser_url_revision, revision);
         assert.equal(item.url, "https://b.example/");
+    });
+
+    test("accepts 50 URLs and rejects 51 without changing saved state", () => {
+        const item = monitor();
+        const urls = Array.from({ length: 50 }, (_, index) => `https://tenant-${index}.example/`);
+        item.setBrowserUrls(urls);
+        assert.deepEqual(item.getBrowserUrls(), urls);
+        item.browser_url_index = 49;
+        const before = { ...item };
+        assert.throws(() => item.setBrowserUrls([ ...urls, "https://extra.example/" ]), /At most 50 browser URLs/);
+        assert.deepEqual(item, before);
+    });
+
+    test("reads URL arrays returned by a JSON database driver", () => {
+        const item = monitor();
+        item.browser_urls = [ "https://a.example/", "https://b.example/" ];
+        assert.deepEqual(item.getBrowserUrls(), item.browser_urls);
+        item.setBrowserUrls(item.getBrowserUrls());
+        assert.deepEqual(item.getBrowserUrls(), [ "https://a.example/", "https://b.example/" ]);
     });
 
     test("rotates, survives reload, pins failures and resumes after recovery", async () => {
