@@ -777,7 +777,15 @@ let needSetup = false;
                     }
                 }
 
+                const browserUrls = monitor.browserUrls;
+                delete monitor.browserUrls;
+                delete monitor.browser_urls;
+                delete monitor.browser_url_index;
+                delete monitor.browser_url_revision;
                 bean.import(monitor);
+                if (bean.type === "real-browser") {
+                    bean.setBrowserUrls(browserUrls === undefined ? [ monitor.url ] : browserUrls);
+                }
                 // Map camelCase frontend property to snake_case database column
                 if (monitor.retryOnlyOnStatusCodeFailure !== undefined) {
                     bean.retry_only_on_status_code_failure = monitor.retryOnlyOnStatusCodeFailure;
@@ -849,7 +857,11 @@ let needSetup = false;
                 bean.parent = monitor.parent;
                 bean.type = monitor.type;
                 bean.subtype = monitor.subtype;
-                bean.url = monitor.url;
+                if (monitor.type === "real-browser") {
+                    bean.setBrowserUrls(monitor.browserUrls === undefined ? [ monitor.url ] : monitor.browserUrls);
+                } else {
+                    bean.url = monitor.url;
+                }
                 bean.wsIgnoreSecWebsocketAcceptHeader = monitor.wsIgnoreSecWebsocketAcceptHeader;
                 bean.wsSubprotocol = monitor.wsSubprotocol;
                 bean.method = monitor.method;

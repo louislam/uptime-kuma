@@ -132,6 +132,7 @@ class Monitor extends BeanModel {
             parent: this.parent,
             childrenIDs: preloadData.childrenIDs.get(this.id) || [],
             url: this.url,
+            ...(this.type === "real-browser" && includeSensitiveData ? { browserUrls: this.getBrowserUrls() } : {}),
             wsIgnoreSecWebsocketAcceptHeader: this.getWsIgnoreSecWebsocketAcceptHeader(),
             wsSubprotocol: this.wsSubprotocol,
             method: this.method,
@@ -2067,6 +2068,43 @@ class Monitor extends BeanModel {
         }
 
         return oAuthAccessToken;
+    }
+
+    /**
+     * Return the ordered browser targets, including legacy single-URL monitors.
+     * @returns {string[]} URLs
+     */
+    getBrowserUrls() {
+        return this.browser_urls ? JSON.parse(this.browser_urls) : [ this.url ];
+    }
+
+    /**
+     * Validate and save browser targets. Only list changes reset the cursor.
+     * @param {string[]} urls Ordered targets
+     * @throws {Error} Invalid or empty URL list
+     * @returns {void}
+     */
+    setBrowserUrls(urls) {
+        if (!Array.isArray(urls) || urls.length === 0) {
+            throw new Error("At least one browser URL is required");
+        }
+        const normalized = urls.map((value) => {
+            if (typeof value !== "string") {
+                throw new Error("Invalid browser URL");
+            }
+            const url = new URL(value.trim());
+            if (![ "http:", "https:" ].includes(url.protocol)) {
+                throw new Error("Invalid url protocol, only http and https are allowed.");
+            }
+            return value.trim();
+        });
+        const serialized = JSON.stringify(normalized);
+        if (serialized !== JSON.stringify(this.getBrowserUrls())) {
+            this.browser_url_index = 0;
+            this.browser_url_revision = require("crypto").randomUUID();
+        }
+        this.browser_urls = serialized;
+        this.url = normalized[0];
     }
 
     /**

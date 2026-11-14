@@ -6,6 +6,7 @@ const childProcess = require("child_process");
 const path = require("path");
 const Database = require("../database");
 const jwt = require("jsonwebtoken");
+const { R } = require("redbean-node");
 const config = require("../config");
 const { RemoteBrowser } = require("../remote-browser");
 const { commandExists } = require("../util-server");
@@ -250,6 +251,43 @@ class RealBrowserMonitorType extends MonitorType {
      * @inheritdoc
      */
     async check(monitor, heartbeat, server) {
+        const urls = monitor.getBrowserUrls();
+        const index = monitor.browser_url_index || 0;
+        const target = urls[index % urls.length];
+        const revision = monitor.browser_url_revision;
+        const safeUrl = new URL(target);
+        safeUrl.username = "";
+        safeUrl.password = "";
+        try {
+            await this.checkUrl(monitor, heartbeat, server, target);
+            heartbeat.msg = `${safeUrl.href}: ${heartbeat.msg}`;
+            if (urls.length > 1) {
+                // A list edit invalidates in-flight checks, even if the list is later restored.
+                const updated = await R.knex("monitor").where({
+                    id: monitor.id,
+                    browser_url_revision: revision,
+                    browser_url_index: index,
+                }).update({ browser_url_index: (index + 1) % urls.length });
+                if (updated) {
+                    monitor.browser_url_index = (index + 1) % urls.length;
+                }
+            }
+        } catch (error) {
+            // Browser errors can include the original URL, including credentials.
+            const message = error.message.split(target).join(safeUrl.href);
+            throw new Error(`${safeUrl.href}: ${message}`);
+        }
+    }
+
+    /**
+     * Check one target using the existing browser and screenshot lifecycle.
+     * @param {object} monitor Monitor
+     * @param {object} heartbeat Heartbeat
+     * @param {object} server Server
+     * @param {string} target URL to visit
+     * @returns {Promise<void>} Completion
+     */
+    async checkUrl(monitor, heartbeat, server, target) {
         const browser = monitor.remote_browser
             ? await getRemoteBrowser(monitor.remote_browser, monitor.user_id)
             : await getBrowser();
@@ -260,12 +298,12 @@ class RealBrowserMonitorType extends MonitorType {
             // Prevent Local File Inclusion
             // Accept only http:// and https://
             // https://github.com/louislam/uptime-kuma/security/advisories/GHSA-2qgm-m29m-cj2h
-            let url = new URL(monitor.url);
+            let url = new URL(target);
             if (url.protocol !== "http:" && url.protocol !== "https:") {
                 throw new Error("Invalid url protocol, only http and https are allowed.");
             }
 
-            const res = await page.goto(monitor.url, {
+            const res = await page.goto(target, {
                 waitUntil: "networkidle",
                 timeout: monitor.interval * 1000 * 0.8,
             });
