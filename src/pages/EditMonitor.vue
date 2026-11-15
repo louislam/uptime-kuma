@@ -206,6 +206,7 @@
                                         :pattern="monitor.type !== 'websocket-upgrade' ? 'https?://.+' : 'wss?://.+'"
                                         required
                                         data-testid="url-input"
+                                        @input="splitBrowserUrls($event, 0)"
                                     />
                                     <template v-if="monitor.type === 'real-browser'">
                                         <button type="button" class="btn btn-outline-primary" :aria-label="$t('Add')" :disabled="(monitor.browserUrls || [monitor.url]).length >= maxBrowserUrls" data-testid="add-browser-url" @click="monitor.browserUrls = [...(monitor.browserUrls || [monitor.url]), '']">
@@ -219,7 +220,7 @@
                                 <template v-if="monitor.type === 'real-browser'">
                                     <div class="form-text">{{ $t("browserUrlsLimitDescription", { limit: maxBrowserUrls }) }}</div>
                                     <div v-for="(_, index) in (monitor.browserUrls || []).slice(1)" :key="index" class="input-group mt-2">
-                                        <input v-model="monitor.browserUrls[index + 1]" type="url" pattern="https?://.+" required class="form-control" :aria-label="'URL ' + (index + 2)" data-testid="browser-url-input" />
+                                        <input v-model="monitor.browserUrls[index + 1]" type="url" pattern="https?://.+" required class="form-control" :aria-label="'URL ' + (index + 2)" data-testid="browser-url-input" @input="splitBrowserUrls($event, index + 1)" />
                                         <button type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-browser-url" @click="monitor.browserUrls.splice(index + 1, 1)">
                                             ×
                                         </button>
@@ -4047,6 +4048,33 @@ message HealthCheckResponse {
         this.kafkaSaslMechanismOptions = kafkaSaslMechanismOptions;
     },
     methods: {
+        /**
+         * Expand a batch in place, preserving other targets and enforcing the limit.
+         * @param {Event} event Input event
+         * @param {number} index Target position
+         * @returns {void}
+         */
+        splitBrowserUrls(event, index) {
+            if (this.monitor.type !== "real-browser") {
+                return;
+            }
+            const input = event.target;
+            input.setCustomValidity("");
+            const urls = input.value.split(/[,;\s]+/).filter(Boolean);
+            if (urls.length < 2) {
+                return;
+            }
+            const targets = [ ...(this.monitor.browserUrls || [ this.monitor.url ]) ];
+            if (targets.length - 1 + urls.length > this.maxBrowserUrls) {
+                input.setCustomValidity(this.$t("browserUrlsLimitDescription", { limit: this.maxBrowserUrls }));
+                input.reportValidity();
+                return;
+            }
+            targets.splice(index, 1, ...urls);
+            this.monitor.browserUrls = targets;
+            this.monitor.url = targets[0];
+            input.value = urls[0];
+        },
         loadPM2ProcessList() {
             this.pm2ProcessLoading = true;
             this.pm2ProcessError = "";

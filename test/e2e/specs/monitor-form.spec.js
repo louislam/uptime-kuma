@@ -21,6 +21,38 @@ test.describe("Monitor Form", () => {
         await restoreSqliteSnapshot(page);
     });
 
+    test("browser URL batches expand in place and persist", async ({ page }) => {
+        await page.goto("./add");
+        await login(page);
+        await selectMonitorType(page, "real-browser");
+        await page.getByTestId("friendly-name-input").fill("Browser batch");
+        await page.getByTestId("url-input").fill("https://a.example/, ; https://b.example/;https://c.example/ https://d.example/");
+        await expect(page.getByTestId("url-input")).toHaveValue("https://a.example/");
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(3);
+        await page.getByTestId("browser-url-input").first().fill("https://e.example/,https://f.example/");
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(4);
+        await page.getByTestId("save-button").click();
+        await page.waitForURL("/dashboard/*");
+        await expect(page.locator("p.url a")).toHaveText([
+            "https://a.example/", "https://e.example/", "https://f.example/", "https://c.example/", "https://d.example/",
+        ]);
+    });
+
+    test("oversized browser batches remain editable without losing URLs", async ({ page }) => {
+        await page.goto("./add");
+        await login(page);
+        await selectMonitorType(page, "real-browser");
+        const input = page.getByTestId("url-input");
+        const batch = Array.from({ length: 51 }, (_, index) => `https://tenant-${index}.example/`).join(",");
+        await input.fill(batch);
+        await expect(input).toHaveValue(batch);
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(0);
+        expect(await input.evaluate(element => element.validity.customError)).toBe(true);
+        await input.fill("https://a.example/;https://b.example/");
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(1);
+        expect(await input.evaluate(element => element.validity.valid)).toBe(true);
+    });
+
     test("browser URLs can be added, saved and removed", async ({ page }) => {
         await page.goto("./add");
         await login(page);
