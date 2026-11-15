@@ -1625,5 +1625,5 @@
     "Create an Amoot SMS pattern": "Create an Amoot SMS pattern",
     "Use Own Line for Pattern": "Use Own Line for Pattern",
     "browserUrlsLimitDescription": "Up to {limit} URLs per browser monitor.",
-    "browserUrlsCycleDescription": "Estimated time to check all {count} URLs: {seconds} seconds. Failures and retries may extend this time."
+    "browserUrlsCycleDescription": "Estimated time to check all {count} URLs: {duration}. Failures and retries may extend this time."
 }

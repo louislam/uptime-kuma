@@ -225,7 +225,7 @@
                                         </button>
                                     </div>
                                     <div v-if="monitor.browserUrls && monitor.browserUrls.length > 1" class="form-text" data-testid="browser-url-cycle-time">
-                                        {{ $t("browserUrlsCycleDescription", { count: monitor.browserUrls.length, seconds: monitor.browserUrls.length * monitor.interval }) }}
+                                        {{ $t("browserUrlsCycleDescription", { count: monitor.browserUrls.length, duration: browserUrlsCycleDuration }) }}
                                     </div>
                                 </template>
                             </div>
@@ -3446,6 +3446,10 @@ export default {
     },
 
     computed: {
+        browserUrlsCycleDuration() {
+            return timeDurationFormatter.secondsToHumanReadableFormat(this.monitor.browserUrls.length * this.monitor.interval);
+        },
+
         timeoutStep() {
             return this.monitor.type === "ping" ? 1 : 0.1;
         },
