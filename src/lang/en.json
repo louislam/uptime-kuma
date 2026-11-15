@@ -1624,6 +1624,6 @@
     "Amoot SMS pattern help": "Enter the Pattern Code ID from your Amoot SMS panel. {0}",
     "Create an Amoot SMS pattern": "Create an Amoot SMS pattern",
     "Use Own Line for Pattern": "Use Own Line for Pattern",
-    "browserUrlsLimitDescription": "Up to {limit} URLs per browser monitor.",
+    "browserUrlsLimitDescription": "Up to {limit} URLs.",
     "browserUrlsCycleDescription": "Estimated time to check all {count} URLs: {duration}. Failures and retries may extend this time."
 }

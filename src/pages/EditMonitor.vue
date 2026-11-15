@@ -197,6 +197,7 @@
                                 class="my-3"
                             >
                                 <label for="url" class="form-label">{{ $t("URL") }}</label>
+                                <span v-if="monitor.type === 'real-browser'" class="small text-muted ms-2">{{ $t("browserUrlsLimitDescription", { limit: maxBrowserUrls }) }}</span>
                                 <div class="input-group">
                                     <input
                                         id="url"
@@ -218,7 +219,6 @@
                                     </template>
                                 </div>
                                 <template v-if="monitor.type === 'real-browser'">
-                                    <div class="form-text">{{ $t("browserUrlsLimitDescription", { limit: maxBrowserUrls }) }}</div>
                                     <div v-for="(_, index) in (monitor.browserUrls || []).slice(1)" :key="index" class="input-group mt-2">
                                         <input v-model="monitor.browserUrls[index + 1]" type="url" pattern="https?://.+" required class="form-control" :aria-label="'URL ' + (index + 2)" data-testid="browser-url-input" @input="splitBrowserUrls($event, index + 1)" />
                                         <button type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-browser-url" @click="monitor.browserUrls.splice(index + 1, 1)">
