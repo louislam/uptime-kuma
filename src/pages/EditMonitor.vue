@@ -212,23 +212,23 @@
                                         @input="splitBrowserUrls($event, 0)"
                                     />
                                     <template v-if="monitor.type === 'real-browser'">
-                                        <button type="button" class="btn btn-outline-primary" :aria-label="$t('Add')" :disabled="(monitor.browserUrls || [monitor.url]).length >= maxBrowserUrls" data-testid="add-browser-url" @click="monitor.browserUrls = [...(monitor.browserUrls || [monitor.url]), '']">
+                                        <button type="button" class="btn btn-outline-primary" :aria-label="$t('Add')" :disabled="(monitor.config.browserUrls || [monitor.url]).length >= maxBrowserUrls" data-testid="add-browser-url" @click="monitor.config.browserUrls = [...(monitor.config.browserUrls || [monitor.url]), '']">
                                             +
                                         </button>
-                                        <button v-if="monitor.browserUrls && monitor.browserUrls.length > 1" type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-first-browser-url" @click="monitor.browserUrls.splice(0, 1); monitor.url = monitor.browserUrls[0]">
+                                        <button v-if="monitor.config.browserUrls && monitor.config.browserUrls.length > 1" type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-first-browser-url" @click="monitor.config.browserUrls.splice(0, 1); monitor.url = monitor.config.browserUrls[0]">
                                             ×
                                         </button>
                                     </template>
                                 </div>
                                 <template v-if="monitor.type === 'real-browser'">
-                                    <div v-for="(_, index) in (monitor.browserUrls || []).slice(1)" :key="index" class="input-group mt-2">
-                                        <input v-model="monitor.browserUrls[index + 1]" type="url" pattern="https?://.+" required class="form-control" :aria-label="'URL ' + (index + 2)" data-testid="browser-url-input" @input="splitBrowserUrls($event, index + 1)" />
-                                        <button type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-browser-url" @click="monitor.browserUrls.splice(index + 1, 1)">
+                                    <div v-for="(_, index) in (monitor.config.browserUrls || []).slice(1)" :key="index" class="input-group mt-2">
+                                        <input v-model="monitor.config.browserUrls[index + 1]" type="url" pattern="https?://.+" required class="form-control" :aria-label="'URL ' + (index + 2)" data-testid="browser-url-input" @input="splitBrowserUrls($event, index + 1)" />
+                                        <button type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-browser-url" @click="monitor.config.browserUrls.splice(index + 1, 1)">
                                             ×
                                         </button>
                                     </div>
-                                    <div v-if="monitor.browserUrls && monitor.browserUrls.length > 1" class="form-text" data-testid="browser-url-cycle-time">
-                                        {{ $t("browserUrlsCycleDescription", { count: monitor.browserUrls.length, duration: browserUrlsCycleDuration }) }}
+                                    <div v-if="monitor.config.browserUrls && monitor.config.browserUrls.length > 1" class="form-text" data-testid="browser-url-cycle-time">
+                                        {{ $t("browserUrlsCycleDescription", { count: monitor.config.browserUrls.length, duration: browserUrlsCycleDuration }) }}
                                     </div>
                                 </template>
                             </div>
@@ -3450,7 +3450,7 @@ export default {
 
     computed: {
         browserUrlsCycleDuration() {
-            return timeDurationFormatter.secondsToHumanReadableFormat(this.monitor.browserUrls.length * this.monitor.interval);
+            return timeDurationFormatter.secondsToHumanReadableFormat(this.monitor.config.browserUrls.length * this.monitor.interval);
         },
 
         timeoutStep() {
@@ -4066,14 +4066,14 @@ message HealthCheckResponse {
             if (urls.length < 2) {
                 return;
             }
-            const targets = [ ...(this.monitor.browserUrls || [ this.monitor.url ]) ];
+            const targets = [ ...(this.monitor.config.browserUrls || [ this.monitor.url ]) ];
             if (targets.length - 1 + urls.length > this.maxBrowserUrls) {
                 input.setCustomValidity(this.$t("browserUrlsLimitDescription", { limit: this.maxBrowserUrls }));
                 input.reportValidity();
                 return;
             }
             targets.splice(index, 1, ...urls);
-            this.monitor.browserUrls = targets;
+            this.monitor.config.browserUrls = targets;
             this.monitor.url = targets[0];
             input.value = urls[0];
         },
@@ -4428,7 +4428,7 @@ message HealthCheckResponse {
                 this.monitor.url = this.monitor.url.trim();
             }
             if (this.monitor.type === "real-browser") {
-                this.monitor.browserUrls = [ this.monitor.url, ...(this.monitor.browserUrls || []).slice(1) ];
+                this.monitor.config.browserUrls = [ this.monitor.url, ...(this.monitor.config.browserUrls || []).slice(1) ];
             }
 
 

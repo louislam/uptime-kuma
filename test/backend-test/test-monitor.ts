@@ -53,12 +53,21 @@ describe("Monitor", () => {
         };
         const monitor = monitorWith({ id: 1, type: "real-browser", url: "https://example.com/", config });
         const privateData = monitor.toJSON(preloadFor(1), true);
-        assert.deepStrictEqual(privateData.browserUrls, config.browserUrls);
-        assert.deepStrictEqual(privateData.config, { unrelated: "keep" });
+        assert.strictEqual(privateData.browserUrls, undefined);
+        assert.deepStrictEqual(privateData.config.browserUrls, config.browserUrls);
+        assert.deepStrictEqual(privateData.config, { unrelated: "keep", browserUrls: config.browserUrls });
         const publicData = monitor.toJSON(preloadFor(1), false);
         assert.strictEqual(publicData.browserUrls, undefined);
         assert.deepStrictEqual(publicData.config, { unrelated: "keep" });
         assert.deepStrictEqual(monitor.getConfig(), config);
+    });
+
+    test("legacy browser URLs are exposed through config without changing stored data", () => {
+        const monitor = monitorWith({ id: 1, type: "real-browser", url: "https://example.com/", config: "{}" });
+        const data = monitor.toJSON(preloadFor(1), true);
+        assert.strictEqual(data.browserUrls, undefined);
+        assert.deepStrictEqual(data.config.browserUrls, ["https://example.com/"]);
+        assert.strictEqual(monitor.config, "{}");
     });
 
     describe("getUrl()", () => {

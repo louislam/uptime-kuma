@@ -460,15 +460,14 @@ app.use(function (req, res, next) {
                     }
                 }
 
-                const browserUrls = monitor.browserUrls;
                 delete monitor.browserUrls;
                 delete monitor.browser_urls;
                 delete monitor.browser_url_index;
                 delete monitor.browser_url_revision;
                 bean.import(monitor);
                 bean.applyClientConfig(clientConfig);
-                if (bean.type === "real-browser") {
-                    bean.setBrowserUrls(browserUrls === undefined ? [monitor.url] : browserUrls);
+                if (bean.type === "real-browser" && clientConfig?.browserUrls === undefined) {
+                    bean.setBrowserUrls([monitor.url]);
                 }
                 // Map camelCase frontend property to snake_case database column
                 if (monitor.retryOnlyOnStatusCodeFailure !== undefined) {
@@ -537,11 +536,7 @@ app.use(function (req, res, next) {
                 bean.parent = monitor.parent;
                 bean.type = monitor.type;
                 bean.subtype = monitor.subtype;
-                if (monitor.type === "real-browser") {
-                    bean.setBrowserUrls(monitor.browserUrls === undefined ? [monitor.url] : monitor.browserUrls);
-                } else {
-                    bean.url = monitor.url;
-                }
+                bean.url = monitor.url;
                 bean.wsIgnoreSecWebsocketAcceptHeader = monitor.wsIgnoreSecWebsocketAcceptHeader;
                 bean.wsSubprotocol = monitor.wsSubprotocol;
                 bean.method = monitor.method;
@@ -645,6 +640,9 @@ app.use(function (req, res, next) {
 
                 // Known config keys only, so a payload never replaces the whole config
                 bean.applyClientConfig(monitor.config);
+                if (bean.type === "real-browser" && monitor.config?.browserUrls === undefined) {
+                    bean.setBrowserUrls([monitor.url]);
+                }
 
                 bean.sshUsername = monitor.sshUsername;
                 bean.sshPassword = monitor.sshPassword;

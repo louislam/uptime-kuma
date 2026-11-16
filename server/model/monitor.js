@@ -138,7 +138,6 @@ class Monitor extends BeanModel {
             parent: this.parent,
             childrenIDs: preloadData.childrenIDs.get(this.id) || [],
             url: this.url,
-            ...(this.type === "real-browser" && includeSensitiveData ? { browserUrls: this.getBrowserUrls() } : {}),
             wsIgnoreSecWebsocketAcceptHeader: this.getWsIgnoreSecWebsocketAcceptHeader(),
             wsSubprotocol: this.wsSubprotocol,
             method: this.method,
@@ -268,8 +267,11 @@ class Monitor extends BeanModel {
             };
         }
 
-        // Browser targets are exposed above only when sensitive data is requested.
-        delete data.config.browserUrls;
+        if (this.type === "real-browser" && includeSensitiveData) {
+            data.config.browserUrls = this.getBrowserUrls();
+        } else {
+            delete data.config.browserUrls;
+        }
         delete data.config.browserUrlIndex;
         delete data.config.browserUrlRevision;
         data.includeSensitiveData = includeSensitiveData;
@@ -1370,7 +1372,13 @@ class Monitor extends BeanModel {
         }
 
         for (const [key, value] of Object.entries(result.data)) {
-            this.setConfigValue(key, value);
+            if (key === "browserUrls") {
+                if (this.type === "real-browser") {
+                    this.setBrowserUrls(value);
+                }
+            } else {
+                this.setConfigValue(key, value);
+            }
         }
     }
 

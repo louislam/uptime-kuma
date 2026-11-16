@@ -99,6 +99,48 @@ describe("Monitor.applyClientConfig()", () => {
         assert.deepStrictEqual(monitor.getConfig(), { server_key: 1 });
     });
 
+    test("validates browser targets and keeps rotation state under server control", () => {
+        const monitor = createMonitor({ unrelated: "keep" });
+        monitor.type = "real-browser";
+        monitor.url = "https://a.example/";
+        monitor.applyClientConfig({
+            browserUrls: [" https://a.example/ ", "https://b.example/"],
+            browserUrlIndex: 49,
+            browserUrlRevision: "client-revision",
+        });
+        assert.deepStrictEqual(monitor.getBrowserUrls(), ["https://a.example/", "https://b.example/"]);
+        assert.strictEqual(monitor.getConfigValue("unrelated"), "keep");
+        assert.strictEqual(monitor.getConfigValue("browserUrlIndex"), 0);
+        assert.notStrictEqual(monitor.getConfigValue("browserUrlRevision"), "client-revision");
+        monitor.setConfigValue("browserUrlIndex", 1);
+        const revision = monitor.getConfigValue("browserUrlRevision");
+        monitor.applyClientConfig({ browserUrls: monitor.getBrowserUrls() });
+        assert.strictEqual(monitor.getConfigValue("browserUrlIndex"), 1);
+        assert.strictEqual(monitor.getConfigValue("browserUrlRevision"), revision);
+        monitor.applyClientConfig({ browserUrls: ["https://new.example/"] });
+        assert.strictEqual(monitor.getConfigValue("browserUrlIndex"), 0);
+        assert.notStrictEqual(monitor.getConfigValue("browserUrlRevision"), revision);
+        assert.strictEqual(monitor.url, "https://new.example/");
+    });
+
+    test("rejects invalid browser config without changing stored targets", () => {
+        const monitor = createMonitor({ browserUrls: ["https://a.example/"], browserUrlIndex: 0 });
+        monitor.type = "real-browser";
+        monitor.url = "https://a.example/";
+        const original = monitor.config;
+        for (const browserUrls of [[], [42], ["file:///tmp/test"], ["not-a-url"], Array(51).fill("https://a.example/")]) {
+            assert.throws(() => monitor.applyClientConfig({ browserUrls }));
+            assert.strictEqual(monitor.config, original);
+        }
+    });
+
+    test("does not apply browser targets to another monitor type", () => {
+        const monitor = createMonitor({ systemServiceName: "nginx" });
+        monitor.type = "http";
+        monitor.applyClientConfig({ browserUrls: ["https://example.com/"] });
+        assert.deepStrictEqual(monitor.getConfig(), { systemServiceName: "nginx" });
+    });
+
     test("rejects a service name that is not a string", () => {
         const monitor = createMonitor({});
 

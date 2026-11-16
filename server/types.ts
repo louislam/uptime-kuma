@@ -1,9 +1,11 @@
 import { z } from "zod";
+import { MAX_BROWSER_URLS } from "../src/util";
 
 /**
  * Config keys a client may write; anything else is dropped.
  */
 export const monitorConfigSchema = z.object({
+    browserUrls: z.array(z.string()).min(1).max(MAX_BROWSER_URLS).optional(),
     systemServiceName: z.string().max(255).optional(),
 });
 

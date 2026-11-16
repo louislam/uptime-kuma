@@ -41,7 +41,7 @@
                     {{ filterPassword(monitor.url) }}
                 </a>
                 <template v-if="monitor.type === 'real-browser'">
-                    <span v-for="(url, index) in (monitor.browserUrls || []).slice(1)" :key="index">
+                    <span v-for="(url, index) in (monitor.config.browserUrls || []).slice(1)" :key="index">
                         <br />
                         <a :href="url" target="_blank" rel="noopener noreferrer">{{ filterPassword(url) }}</a>
                     </span>
