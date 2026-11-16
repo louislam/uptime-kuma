@@ -23,9 +23,7 @@ function monitor() {
 describe("Browser URL rotation", () => {
     let db;
     before(async () => {
-        const Dialect = require("knex/lib/dialects/sqlite3/index.js");
-        Dialect.prototype._driver = () => require("@louislam/sqlite3");
-        db = require("knex")({ client: Dialect, connection: { filename: ":memory:" }, useNullAsDefault: true });
+        db = require("knex")({ client: "better-sqlite3", connection: { filename: ":memory:" }, useNullAsDefault: true });
         R.setup(db);
         await db.schema.createTable("monitor", (table) => {
             table.increments("id");

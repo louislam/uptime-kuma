@@ -8,6 +8,7 @@ const Database = require("../database");
 const config = require("../config");
 const { RemoteBrowser } = require("../remote-browser");
 const { commandExists } = require("../util");
+const { R } = require("redbean-node");
 
 /**
  * Cached instance of a browser

@@ -17,9 +17,7 @@ for (const engine of [ "SQLite", "MariaDB" ]) {
         before(async () => {
             let config;
             if (engine === "SQLite") {
-                const Dialect = require("knex/lib/dialects/sqlite3/index.js");
-                Dialect.prototype._driver = () => require("@louislam/sqlite3");
-                config = { client: Dialect, connection: { filename: ":memory:" }, useNullAsDefault: true };
+                config = { client: "better-sqlite3", connection: { filename: ":memory:" }, useNullAsDefault: true };
             } else {
                 container = await new GenericContainer("mariadb:12")
                     .withEnvironment({ MARIADB_ROOT_PASSWORD: "test", MARIADB_DATABASE: "kuma_test" })
