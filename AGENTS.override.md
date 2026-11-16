@@ -7,6 +7,10 @@
 - run unitary tests
 - run e2e
 
+- Run all checks sequentially: lint, build, unit/backend tests, then e2e.
+- Wait for each check to finish before starting the next. Never run backend
+  and e2e suites in parallel, or rebuild while either suite is running.
+
 Just commit if all the steps pass.
 
 ## About AI development
