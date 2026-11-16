@@ -296,6 +296,7 @@ class RealBrowserMonitorType extends MonitorType {
                 throw new Error("Invalid url protocol, only http and https are allowed.");
             }
 
+            // TODO: Add support for multi-urls
             const res = await page.goto(monitor.url, {
                 waitUntil: "domcontentloaded",
                 timeout: monitor.interval * 1000 * 0.8,
