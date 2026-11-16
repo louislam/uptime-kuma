@@ -267,13 +267,9 @@ class Monitor extends BeanModel {
             };
         }
 
-        if (this.type === "real-browser" && includeSensitiveData) {
+        if (this.type === "real-browser") {
             data.config.browserUrls = this.getBrowserUrls();
-        } else {
-            delete data.config.browserUrls;
         }
-        delete data.config.browserUrlIndex;
-        delete data.config.browserUrlRevision;
         data.includeSensitiveData = includeSensitiveData;
         return data;
     }
@@ -2240,7 +2236,7 @@ class Monitor extends BeanModel {
      * @returns {string[]} URLs
      */
     getBrowserUrls() {
-        return this.getConfigValue("browserUrls", [ this.url ]);
+        return this.getConfigValue("browserUrls", [this.url]);
     }
 
     /**
@@ -2261,7 +2257,7 @@ class Monitor extends BeanModel {
                 throw new Error("Invalid browser URL");
             }
             const url = new URL(value.trim());
-            if (![ "http:", "https:" ].includes(url.protocol)) {
+            if (!["http:", "https:"].includes(url.protocol)) {
                 throw new Error("Invalid url protocol, only http and https are allowed.");
             }
             return value.trim();

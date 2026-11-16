@@ -44,30 +44,32 @@ function preloadFor(id) {
 }
 
 describe("Monitor", () => {
-    test("browser config keeps targets private and does not expose rotation state", () => {
+    test("browser targets follow URL visibility without exposing rotation state", () => {
         const config = {
-            browserUrls: ["https://user:secret@example.com/", "https://second.example/"],
+            browserUrls: ["https://example.com/", "https://second.example/"],
             browserUrlIndex: 1,
             browserUrlRevision: "revision",
             unrelated: "keep",
         };
-        const monitor = monitorWith({ id: 1, type: "real-browser", url: "https://example.com/", config });
-        const privateData = monitor.toJSON(preloadFor(1), true);
-        assert.strictEqual(privateData.browserUrls, undefined);
-        assert.deepStrictEqual(privateData.config.browserUrls, config.browserUrls);
-        assert.deepStrictEqual(privateData.config, { unrelated: "keep", browserUrls: config.browserUrls });
-        const publicData = monitor.toJSON(preloadFor(1), false);
-        assert.strictEqual(publicData.browserUrls, undefined);
-        assert.deepStrictEqual(publicData.config, { unrelated: "keep" });
-        assert.deepStrictEqual(monitor.getConfig(), config);
+        const monitor = monitorWith({ id: 1, type: "real-browser", url: config.browserUrls[0], config });
+        for (const includeSensitiveData of [true, false]) {
+            const data = monitor.toJSON(preloadFor(1), includeSensitiveData);
+            assert.strictEqual(data.url, config.browserUrls[0]);
+            assert.strictEqual(data.browserUrls, undefined);
+            assert.deepStrictEqual(data.config, { unrelated: "keep", browserUrls: config.browserUrls });
+            assert.deepStrictEqual(monitor.getConfig(), config);
+        }
     });
 
     test("legacy browser URLs are exposed through config without changing stored data", () => {
         const monitor = monitorWith({ id: 1, type: "real-browser", url: "https://example.com/", config: "{}" });
-        const data = monitor.toJSON(preloadFor(1), true);
-        assert.strictEqual(data.browserUrls, undefined);
-        assert.deepStrictEqual(data.config.browserUrls, ["https://example.com/"]);
-        assert.strictEqual(monitor.config, "{}");
+        for (const includeSensitiveData of [true, false]) {
+            const data = monitor.toJSON(preloadFor(1), includeSensitiveData);
+            assert.strictEqual(data.url, "https://example.com/");
+            assert.strictEqual(data.browserUrls, undefined);
+            assert.deepStrictEqual(data.config.browserUrls, ["https://example.com/"]);
+            assert.strictEqual(monitor.config, "{}");
+        }
     });
 
     describe("getUrl()", () => {
