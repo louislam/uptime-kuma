@@ -56,3 +56,24 @@ async function convertBrowserUrls(db) {
 }
 
 module.exports = { prepareMonitorUrl, convertBrowserUrls };
+
+// Importing this module never starts the operator-only conversion.
+if (require.main === module) {
+    (async () => {
+        const configPath = process.argv[2];
+        if (!configPath) {
+            throw new Error("Usage: node --import=tsx server/monitor-url.js /path/to/knex-config.json");
+        }
+        const { readFile } = require("node:fs/promises");
+        const knex = require("knex");
+        const db = knex(JSON.parse(await readFile(configPath, "utf8")));
+        try {
+            console.log(`Converted ${await convertBrowserUrls(db)} monitors`);
+        } finally {
+            await db.destroy();
+        }
+    })().catch((error) => {
+        console.error(error.message);
+        process.exitCode = 1;
+    });
+}

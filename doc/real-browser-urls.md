@@ -29,7 +29,7 @@ rotation state. Failed checks keep the current destination.
 Back up the database and stop the application before conversion. On Node 26:
 
 ```sh
-node --import=tsx extra/convert-browser-urls.mjs /absolute/path/to/knex-config.json
+node --import=tsx server/monitor-url.js /absolute/path/to/knex-config.json
 ```
 
 The JSON file contains a Knex connection configuration, for example:
