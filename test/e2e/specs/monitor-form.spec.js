@@ -111,12 +111,14 @@ test.describe("Monitor Form", () => {
         await login(page);
         await selectMonitorType(page, "real-browser");
         await page.getByTestId("friendly-name-input").fill("Browser URL limit");
-        await page.getByTestId("url-input").fill("https://tenant-0.example/");
+        const urls = Array.from({ length: 50 }, (_, index) => `https://tenant-${index}.example/`);
+        // Populate the first 49 targets through batch input, then exercise the limit boundary.
+        await page.getByTestId("url-input").fill(urls.slice(0, 49).join(","));
         const addButton = page.getByTestId("add-browser-url");
-        for (let index = 1; index < 50; index++) {
-            await addButton.click();
-            await page.getByTestId("browser-url-input").last().fill(`https://tenant-${index}.example/`);
-        }
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(48);
+        await expect(addButton).toBeEnabled();
+        await addButton.click();
+        await page.getByTestId("browser-url-input").last().fill(urls[49]);
         await expect(addButton).toBeDisabled();
         await expect(page.getByTestId("browser-url-input")).toHaveCount(49);
         await page.getByTestId("remove-browser-url").last().click();
@@ -125,8 +127,14 @@ test.describe("Monitor Form", () => {
         await page.getByTestId("browser-url-input").last().fill("https://replacement.example/");
         await page.getByTestId("save-button").click();
         await page.waitForURL("/dashboard/*");
-        await expect(page.locator("p.url a")).toHaveCount(50);
-        await expect(page.locator("p.url a").last()).toHaveText("https://replacement.example/");
+        urls[49] = "https://replacement.example/";
+        await expect(page.locator("p.url a")).toHaveText(urls);
+        const id = new URL(page.url()).pathname.split("/").pop();
+        await page.goto(`./edit/${id}`);
+        await expect(page.getByTestId("url-input")).toHaveValue(urls[0]);
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(49);
+        await expect(page.getByTestId("browser-url-input").last()).toHaveValue(urls[49]);
+        await expect(page.getByTestId("add-browser-url")).toBeDisabled();
     });
 
     test("condition ui", async ({ page }, testInfo) => {
