@@ -3823,8 +3823,6 @@ message HealthCheckResponse {
         "monitor.type"(newType, oldType) {
             if (oldType === "real-browser" && newType !== oldType) {
                 this.monitor.url = this.primaryUrl;
-                delete this.monitor.config.browserUrlIndex;
-                delete this.monitor.config.browserUrlRevision;
             }
             this.checkDomain();
 
