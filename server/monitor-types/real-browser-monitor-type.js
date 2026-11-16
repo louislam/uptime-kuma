@@ -253,12 +253,9 @@ class RealBrowserMonitorType extends MonitorType {
         const index = monitor.getConfigValue("browserUrlIndex", 0);
         const target = urls[index % urls.length];
         const originalConfig = monitor.config;
-        const safeUrl = new URL(target);
-        safeUrl.username = "";
-        safeUrl.password = "";
         try {
             await this.checkUrl(monitor, heartbeat, server, target);
-            heartbeat.msg = `${safeUrl.href}: ${heartbeat.msg}`;
+            heartbeat.msg = `${target}: ${heartbeat.msg}`;
             if (urls.length > 1) {
                 // A list edit invalidates in-flight checks, even if the list is later restored.
                 const nextConfig = JSON.stringify({
@@ -273,9 +270,7 @@ class RealBrowserMonitorType extends MonitorType {
                 }
             }
         } catch (error) {
-            // Browser errors can include the original URL, including credentials.
-            const message = error.message.split(target).join(safeUrl.href);
-            throw new Error(`${safeUrl.href}: ${message}`);
+            throw new Error(`${target}: ${error.message}`);
         }
     }
 
