@@ -250,9 +250,9 @@ class RealBrowserMonitorType extends MonitorType {
      */
     async check(monitor, heartbeat, server) {
         const urls = monitor.getBrowserUrls();
-        const index = monitor.browser_url_index || 0;
+        const index = monitor.getConfigValue("browserUrlIndex", 0);
         const target = urls[index % urls.length];
-        const revision = monitor.browser_url_revision;
+        const originalConfig = monitor.config;
         const safeUrl = new URL(target);
         safeUrl.username = "";
         safeUrl.password = "";
@@ -261,15 +261,15 @@ class RealBrowserMonitorType extends MonitorType {
             heartbeat.msg = `${safeUrl.href}: ${heartbeat.msg}`;
             if (urls.length > 1) {
                 // A list edit invalidates in-flight checks, even if the list is later restored.
+                const nextConfig = JSON.stringify({
+                    ...monitor.getConfig(),
+                    browserUrlIndex: (index + 1) % urls.length,
+                });
                 const updated = await R.knex("monitor")
-                    .where({
-                        id: monitor.id,
-                        browser_url_revision: revision,
-                        browser_url_index: index,
-                    })
-                    .update({ browser_url_index: (index + 1) % urls.length });
+                    .where({ id: monitor.id, config: originalConfig })
+                    .update({ config: nextConfig });
                 if (updated) {
-                    monitor.browser_url_index = (index + 1) % urls.length;
+                    monitor.config = nextConfig;
                 }
             }
         } catch (error) {

@@ -225,7 +225,7 @@ class Monitor extends BeanModel {
             responseMaxLength: this.response_max_length ?? RESPONSE_BODY_LENGTH_DEFAULT,
 
             // Extensible per monitor type settings
-            config: this.getConfig(),
+            config: { ...this.getConfig() },
         };
 
         if (includeSensitiveData) {
@@ -268,6 +268,10 @@ class Monitor extends BeanModel {
             };
         }
 
+        // Browser targets are exposed above only when sensitive data is requested.
+        delete data.config.browserUrls;
+        delete data.config.browserUrlIndex;
+        delete data.config.browserUrlRevision;
         data.includeSensitiveData = includeSensitiveData;
         return data;
     }
@@ -2228,10 +2232,7 @@ class Monitor extends BeanModel {
      * @returns {string[]} URLs
      */
     getBrowserUrls() {
-        if (Array.isArray(this.browser_urls)) {
-            return this.browser_urls;
-        }
-        return this.browser_urls ? JSON.parse(this.browser_urls) : [ this.url ];
+        return this.getConfigValue("browserUrls", [ this.url ]);
     }
 
     /**
@@ -2257,12 +2258,11 @@ class Monitor extends BeanModel {
             }
             return value.trim();
         });
-        const serialized = JSON.stringify(normalized);
-        if (serialized !== JSON.stringify(this.getBrowserUrls())) {
-            this.browser_url_index = 0;
-            this.browser_url_revision = require("crypto").randomUUID();
+        if (JSON.stringify(normalized) !== JSON.stringify(this.getBrowserUrls())) {
+            this.setConfigValue("browserUrlIndex", 0);
+            this.setConfigValue("browserUrlRevision", crypto.randomUUID());
         }
-        this.browser_urls = serialized;
+        this.setConfigValue("browserUrls", normalized);
         this.url = normalized[0];
     }
 

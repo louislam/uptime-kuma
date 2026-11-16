@@ -44,6 +44,23 @@ function preloadFor(id) {
 }
 
 describe("Monitor", () => {
+    test("browser config keeps targets private and does not expose rotation state", () => {
+        const config = {
+            browserUrls: ["https://user:secret@example.com/", "https://second.example/"],
+            browserUrlIndex: 1,
+            browserUrlRevision: "revision",
+            unrelated: "keep",
+        };
+        const monitor = monitorWith({ id: 1, type: "real-browser", url: "https://example.com/", config });
+        const privateData = monitor.toJSON(preloadFor(1), true);
+        assert.deepStrictEqual(privateData.browserUrls, config.browserUrls);
+        assert.deepStrictEqual(privateData.config, { unrelated: "keep" });
+        const publicData = monitor.toJSON(preloadFor(1), false);
+        assert.strictEqual(publicData.browserUrls, undefined);
+        assert.deepStrictEqual(publicData.config, { unrelated: "keep" });
+        assert.deepStrictEqual(monitor.getConfig(), config);
+    });
+
     describe("getUrl()", () => {
         test("returns a URL object for a valid url", () => {
             const monitor = monitorWith({ url: "https://example.com/path?q=1" });

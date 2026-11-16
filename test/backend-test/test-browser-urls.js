@@ -3,8 +3,6 @@ const assert = require("node:assert/strict");
 const { R } = require("redbean-node");
 const Monitor = require("../../server/model/monitor");
 const { RealBrowserMonitorType } = require("../../server/monitor-types/real-browser-monitor-type");
-const migration = require("../../db/knex_migrations/2026-11-13-0000-browser-urls");
-const jsonMigration = require("../../db/knex_migrations/2026-11-14-0000-browser-urls-json");
 
 /**
  * Create a monitor using the production URL methods.
@@ -14,7 +12,11 @@ function monitor() {
     return {
         id: 1,
         url: "https://a.example/",
-        browser_url_index: 0,
+        config: "{}",
+        getConfig: Monitor.prototype.getConfig,
+        setConfig: Monitor.prototype.setConfig,
+        getConfigValue: Monitor.prototype.getConfigValue,
+        setConfigValue: Monitor.prototype.setConfigValue,
         getBrowserUrls: Monitor.prototype.getBrowserUrls,
         setBrowserUrls: Monitor.prototype.setBrowserUrls,
     };
@@ -28,21 +30,19 @@ describe("Browser URL rotation", () => {
         await db.schema.createTable("monitor", (table) => {
             table.increments("id");
             table.text("url");
+            table.text("config", "longtext").notNullable().defaultTo("{}");
         });
         await db("monitor").insert({ id: 1, url: "https://a.example/" });
-        await migration.up(db);
-        await jsonMigration.up(db);
     });
     after(async () => {
-        await jsonMigration.down(db);
-        await migration.down(db);
         assert.equal(await db.schema.hasColumn("monitor", "browser_urls"), false);
         await db.destroy();
     });
 
-    test("migration preserves a legacy target and initializes its cursor", async () => {
-        const row = await db("monitor").first();
-        assert.equal(row.browser_url_index, 0);
+    test("legacy monitors keep their target and default cursor without changing stored config", async () => {
+        const row = Object.assign(monitor(), await db("monitor").first());
+        assert.equal(row.config, "{}");
+        assert.equal(row.getConfigValue("browserUrlIndex", 0), 0);
         assert.deepEqual(Monitor.prototype.getBrowserUrls.call(row), [ row.url ]);
     });
 
@@ -52,14 +52,14 @@ describe("Browser URL rotation", () => {
             assert.throws(() => item.setBrowserUrls(invalid));
         }
         item.setBrowserUrls([ "https://a.example/", "https://b.example/" ]);
-        item.browser_url_index = 1;
-        const revision = item.browser_url_revision;
+        item.setConfigValue("browserUrlIndex", 1);
+        const revision = item.getConfigValue("browserUrlRevision");
         item.setBrowserUrls(item.getBrowserUrls());
-        assert.equal(item.browser_url_index, 1);
-        assert.equal(item.browser_url_revision, revision);
+        assert.equal(item.getConfigValue("browserUrlIndex"), 1);
+        assert.equal(item.getConfigValue("browserUrlRevision"), revision);
         item.setBrowserUrls([ "https://b.example/", "https://a.example/" ]);
-        assert.equal(item.browser_url_index, 0);
-        assert.notEqual(item.browser_url_revision, revision);
+        assert.equal(item.getConfigValue("browserUrlIndex"), 0);
+        assert.notEqual(item.getConfigValue("browserUrlRevision"), revision);
         assert.equal(item.url, "https://b.example/");
     });
 
@@ -68,16 +68,16 @@ describe("Browser URL rotation", () => {
         const urls = Array.from({ length: 50 }, (_, index) => `https://tenant-${index}.example/`);
         item.setBrowserUrls(urls);
         assert.deepEqual(item.getBrowserUrls(), urls);
-        item.browser_url_index = 49;
+        item.setConfigValue("browserUrlIndex", 49);
         const before = { ...item };
         assert.throws(() => item.setBrowserUrls([ ...urls, "https://extra.example/" ]), /At most 50 browser URLs/);
         assert.deepEqual(item, before);
     });
 
-    test("reads URL arrays returned by a JSON database driver", () => {
+    test("reads config objects returned by a JSON database driver", () => {
         const item = monitor();
-        item.browser_urls = [ "https://a.example/", "https://b.example/" ];
-        assert.deepEqual(item.getBrowserUrls(), item.browser_urls);
+        item.config = { browserUrls: [ "https://a.example/", "https://b.example/" ], unrelated: "keep" };
+        assert.deepEqual(item.getBrowserUrls(), item.config.browserUrls);
         item.setBrowserUrls(item.getBrowserUrls());
         assert.deepEqual(item.getBrowserUrls(), [ "https://a.example/", "https://b.example/" ]);
     });
@@ -85,7 +85,7 @@ describe("Browser URL rotation", () => {
     test("rotates, survives reload, pins failures and resumes after recovery", async () => {
         const item = monitor();
         item.setBrowserUrls([ "https://a.example/", "https://b.example/" ]);
-        await db("monitor").where({ id: 1 }).update({ browser_urls: item.browser_urls, browser_url_revision: item.browser_url_revision, browser_url_index: 0 });
+        await db("monitor").where({ id: 1 }).update({ config: item.config });
         const type = new RealBrowserMonitorType();
         const visited = [];
         let fail = false;
@@ -98,11 +98,11 @@ describe("Browser URL rotation", () => {
         };
         await type.check(item, {}, {});
         const reloaded = Object.assign(monitor(), await db("monitor").first());
-        assert.equal(reloaded.browser_url_index, 1);
+        assert.equal(reloaded.getConfigValue("browserUrlIndex"), 1);
         fail = true;
         await assert.rejects(type.check(reloaded, {}, {}), /b.example.*503/);
         await assert.rejects(type.check(reloaded, {}, {}));
-        assert.equal((await db("monitor").first()).browser_url_index, 1);
+        assert.equal(JSON.parse((await db("monitor").first()).config).browserUrlIndex, 1);
         fail = false;
         await type.check(reloaded, {}, {});
         await type.check(reloaded, {}, {});
@@ -115,10 +115,24 @@ describe("Browser URL rotation", () => {
         type.checkUrl = async () => {
             const edited = Object.assign(monitor(), await db("monitor").first());
             edited.setBrowserUrls([ "https://new.example/", "https://b.example/" ]);
-            await db("monitor").where({ id: 1 }).update({ browser_urls: edited.browser_urls, browser_url_revision: edited.browser_url_revision, browser_url_index: 0 });
+            await db("monitor").where({ id: 1 }).update({ config: edited.config });
         };
         await type.check(item, {}, {});
-        assert.equal((await db("monitor").first()).browser_url_index, 0);
+        assert.equal(JSON.parse((await db("monitor").first()).config).browserUrlIndex, 0);
+    });
+
+    test("an in-flight check preserves unrelated config edits", async () => {
+        const item = Object.assign(monitor(), await db("monitor").first());
+        const type = new RealBrowserMonitorType();
+        type.checkUrl = async () => {
+            const edited = Object.assign(monitor(), await db("monitor").first());
+            edited.setConfigValue("systemServiceName", "changed");
+            await db("monitor").where({ id: 1 }).update({ config: edited.config });
+        };
+        await type.check(item, {}, {});
+        const reloaded = Object.assign(monitor(), await db("monitor").first());
+        assert.equal(reloaded.getConfigValue("systemServiceName"), "changed");
+        assert.equal(reloaded.getConfigValue("browserUrlIndex"), 0);
     });
 
     test("single targets work without cursor writes and credentials are hidden", async () => {
