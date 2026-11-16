@@ -179,6 +179,18 @@ describe("Browser URL rotation", () => {
         await type.check(item, heartbeat, {});
         assert.equal(heartbeat.msg, "https://a.example/: 200");
     });
+    test("single target failures identify the destination and preserve config", async () => {
+        const item = monitor();
+        const originalConfig = item.config;
+        const type = new RealBrowserMonitorType();
+        type.checkUrl = async () => {
+            throw new Error("Navigation timed out");
+        };
+        await assert.rejects(type.check(item, {}, {}), { message: "https://a.example/: Navigation timed out" });
+        assert.equal(item.config, originalConfig);
+        assert.equal(item.url, "https://a.example/");
+    });
+
     test("browser navigation keeps the latest screenshot when a later navigation fails", async () => {
         const { RemoteBrowser } = require("../../server/remote-browser");
         const { chromium } = require("playwright-core");

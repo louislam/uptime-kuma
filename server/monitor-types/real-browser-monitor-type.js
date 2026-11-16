@@ -252,24 +252,33 @@ class RealBrowserMonitorType extends MonitorType {
     async check(monitor, heartbeat, server) {
         const originalUrl = monitor.url;
         const urls = browserUrlsFromStorage(originalUrl);
+        if (urls.length === 1) {
+            const target = urls[0];
+            try {
+                await this.checkUrl(monitor, heartbeat, server, target);
+                heartbeat.msg = `${target}: ${heartbeat.msg}`;
+            } catch (error) {
+                throw new Error(`${target}: ${error.message}`);
+            }
+            return;
+        }
+
         const index = monitor.getConfigValue("browserUrlIndex", 0);
         const target = urls[index % urls.length];
         const originalConfig = monitor.config;
         try {
             await this.checkUrl(monitor, heartbeat, server, target);
             heartbeat.msg = `${target}: ${heartbeat.msg}`;
-            if (urls.length > 1) {
-                // A list edit invalidates in-flight checks, even if the list is later restored.
-                const nextConfig = JSON.stringify({
-                    ...monitor.getConfig(),
-                    browserUrlIndex: (index + 1) % urls.length,
-                });
-                const updated = await R.knex("monitor")
-                    .where({ id: monitor.id, url: originalUrl, config: originalConfig })
-                    .update({ config: nextConfig });
-                if (updated) {
-                    monitor.config = nextConfig;
-                }
+            // A list edit invalidates in-flight checks, even if the list is later restored.
+            const nextConfig = JSON.stringify({
+                ...monitor.getConfig(),
+                browserUrlIndex: (index + 1) % urls.length,
+            });
+            const updated = await R.knex("monitor")
+                .where({ id: monitor.id, url: originalUrl, config: originalConfig })
+                .update({ config: nextConfig });
+            if (updated) {
+                monitor.config = nextConfig;
             }
         } catch (error) {
             throw new Error(`${target}: ${error.message}`);
