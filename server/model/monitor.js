@@ -224,7 +224,7 @@ class Monitor extends BeanModel {
             responseMaxLength: this.response_max_length ?? RESPONSE_BODY_LENGTH_DEFAULT,
 
             // Extensible per monitor type settings
-            config: { ...this.getConfig() },
+            config: this.getConfig(),
         };
 
         if (includeSensitiveData) {
