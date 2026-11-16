@@ -48,12 +48,17 @@ describe("Monitor timeout fallback", () => {
         Prometheus.prototype.remove = () => {};
         Monitor.sendNotification = async () => {};
 
-        const user = R.dispense("user");
-        user.username = "monitor-timeout-test";
-        user.password = "monitor-timeout-test";
-        user.active = true;
-        await R.store(user);
-        userID = user.id;
+        userID = "monitor-timeout-test-user";
+        await R.knex("better_auth_user").insert({
+            id: userID,
+            name: "monitor-timeout-test",
+            email: "monitor-timeout-test@noreply.uptime-kuma.internal",
+            emailVerified: 1,
+            username: "monitor-timeout-test",
+            displayUsername: "monitor-timeout-test",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        });
 
         io = { to: () => ({ emit: () => {} }), sockets: { adapter: { rooms: new Map() } } };
     });
