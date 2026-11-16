@@ -1,3 +1,4 @@
+const { browserUrlsToPayload, browserUrlsFromStorage } = require("../../src/monitor-url");
 const dayjs = require("dayjs");
 const axios = require("axios");
 const { setTimeout, clearTimeout } = require("unlimited-timeout");
@@ -10,7 +11,6 @@ const {
     MAINTENANCE,
     flipStatus,
     MIN_INTERVAL_SECOND,
-    MAX_BROWSER_URLS,
     SQL_DATETIME_FORMAT,
     evaluateJsonQuery,
     PING_PACKET_SIZE_MIN,
@@ -96,7 +96,7 @@ class Monitor extends BeanModel {
         };
 
         if (this.sendUrl) {
-            obj.url = this.customUrl ?? this.url;
+            obj.url = this.customUrl ?? (this.type === "real-browser" ? browserUrlsFromStorage(this.url)[0] : this.url);
         }
 
         if (showTags) {
@@ -268,7 +268,9 @@ class Monitor extends BeanModel {
         }
 
         if (this.type === "real-browser") {
-            data.config.browserUrls = this.getBrowserUrls();
+            data.url = browserUrlsToPayload(this.url);
+            delete data.config.browserUrlIndex;
+            delete data.config.browserUrlRevision;
         }
         data.includeSensitiveData = includeSensitiveData;
         return data;
@@ -1288,7 +1290,7 @@ class Monitor extends BeanModel {
      */
     getUrl() {
         try {
-            return new URL(this.url);
+            return new URL(this.type === "real-browser" ? browserUrlsFromStorage(this.url)[0] : this.url);
         } catch (_) {
             return null;
         }
@@ -1368,13 +1370,7 @@ class Monitor extends BeanModel {
         }
 
         for (const [key, value] of Object.entries(result.data)) {
-            if (key === "browserUrls") {
-                if (this.type === "real-browser") {
-                    this.setBrowserUrls(value);
-                }
-            } else {
-                this.setConfigValue(key, value);
-            }
+            this.setConfigValue(key, value);
         }
     }
 
@@ -1637,7 +1633,7 @@ class Monitor extends BeanModel {
                 log.debug("monitor", "Sending to " + notification.name);
                 await Notification.send(
                     JSON.parse(notification.config),
-                    `[${this.name}][${this.url}] ${certType} certificate ${certCN} will expire in ${daysRemaining} days`
+                    `[${this.name}][${this.type === "real-browser" ? browserUrlsFromStorage(this.url)[0] : this.url}] ${certType} certificate ${certCN} will expire in ${daysRemaining} days`
                 );
                 sent = true;
             } catch (e) {
@@ -2229,45 +2225,6 @@ class Monitor extends BeanModel {
         }
 
         return oAuthAccessToken;
-    }
-
-    /**
-     * Return the ordered browser targets, including legacy single-URL monitors.
-     * @returns {string[]} URLs
-     */
-    getBrowserUrls() {
-        return this.getConfigValue("browserUrls", [this.url]);
-    }
-
-    /**
-     * Validate and save browser targets. Only list changes reset the cursor.
-     * @param {string[]} urls Ordered targets
-     * @throws {Error} Invalid or empty URL list
-     * @returns {void}
-     */
-    setBrowserUrls(urls) {
-        if (!Array.isArray(urls) || urls.length === 0) {
-            throw new Error("At least one browser URL is required");
-        }
-        if (urls.length > MAX_BROWSER_URLS) {
-            throw new Error(`At most ${MAX_BROWSER_URLS} browser URLs are allowed`);
-        }
-        const normalized = urls.map((value) => {
-            if (typeof value !== "string") {
-                throw new Error("Invalid browser URL");
-            }
-            const url = new URL(value.trim());
-            if (!["http:", "https:"].includes(url.protocol)) {
-                throw new Error("Invalid url protocol, only http and https are allowed.");
-            }
-            return value.trim();
-        });
-        if (JSON.stringify(normalized) !== JSON.stringify(this.getBrowserUrls())) {
-            this.setConfigValue("browserUrlIndex", 0);
-            this.setConfigValue("browserUrlRevision", crypto.randomUUID());
-        }
-        this.setConfigValue("browserUrls", normalized);
-        this.url = normalized[0];
     }
 
     /**

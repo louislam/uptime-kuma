@@ -28,6 +28,38 @@ test.describe("Status Page", () => {
         await restoreSqliteSnapshot(page);
     });
 
+    test("browser monitors use a single editable public URL", async ({ page }) => {
+        await page.goto("./add");
+        await login(page);
+        await page.getByTestId("monitor-type-select").selectOption("real-browser");
+        await page.getByTestId("friendly-name-input").fill("Public browser");
+        await page.getByTestId("url-input").fill("https://a.example/path?q=a,b");
+        await page.getByTestId("add-browser-url").click();
+        await page.getByTestId("browser-url-input").fill("https://b.example/");
+        await page.getByTestId("save-button").click();
+        await page.waitForURL("/dashboard/*");
+        await page.goto("./add-status-page");
+        await page.getByTestId("name-input").fill("Browser status");
+        await page.getByTestId("slug-input").fill("browser-status");
+        await page.getByTestId("submit-button").click();
+        await page.waitForURL("/status/browser-status?edit");
+        await waitForConfigLoaded(page);
+        await page.getByTestId("monitor-select").click();
+        await page.getByTestId("monitor-select").getByRole("option", { name: "Public browser" }).click();
+        await page.getByTestId("monitor-settings").click();
+        await page.getByTestId("show-clickable-link").check();
+        await expect(page.getByTestId("custom-url-input")).toHaveValue("https://a.example/path?q=a,b");
+        await page.getByTestId("monitor-settings-close").click();
+        await Promise.all([page.waitForEvent("load"), page.getByTestId("save-button").click()]);
+        await expect(page.getByTestId("monitor-name")).toHaveAttribute("href", "https://a.example/path?q=a,b");
+        await openEditSidebar(page);
+        await page.getByTestId("monitor-settings").click();
+        await page.getByTestId("custom-url-input").fill("https://custom.example/");
+        await page.getByTestId("monitor-settings-close").click();
+        await Promise.all([page.waitForEvent("load"), page.getByTestId("save-button").click()]);
+        await expect(page.getByTestId("monitor-name")).toHaveAttribute("href", "https://custom.example/");
+    });
+
     test("create and edit", async ({ page }, testInfo) => {
         test.setTimeout(60000); // Keep the timeout increase for stability
 

@@ -1,3 +1,4 @@
+import { primaryMonitorUrl } from "../monitor-url";
 import { markRaw } from "vue";
 import { io } from "socket.io-client";
 import { useToast } from "vue-toastification";
@@ -396,7 +397,7 @@ export default {
             Object.entries(data).forEach(([monitorID, monitor]) => {
                 monitor.getUrl = () => {
                     try {
-                        return new URL(monitor.url);
+                        return new URL(primaryMonitorUrl(monitor.url));
                     } catch (_) {
                         return null;
                     }

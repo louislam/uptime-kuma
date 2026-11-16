@@ -39,7 +39,7 @@ export const SQL_DATETIME_FORMAT = "YYYY-MM-DD HH:mm:ss";
 export const SQL_DATETIME_FORMAT_WITHOUT_SECOND = "YYYY-MM-DD HH:mm";
 
 export const MIN_INTERVAL_SECOND = 1; // 1 second
-export const MAX_BROWSER_URLS = 50;
+export const MAX_BROWSER_URLS = 25;
 
 export const INCIDENT_PAGE_SIZE = 10;
 

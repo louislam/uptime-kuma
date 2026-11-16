@@ -1,3 +1,4 @@
+const { browserUrlsFromStorage } = require("../src/monitor-url");
 const PrometheusClient = require("prom-client");
 const { log } = require("../src/util");
 const { R } = require("redbean-node");
@@ -53,7 +54,7 @@ class Prometheus {
             monitor_id: monitor.id,
             monitor_name: monitor.name,
             monitor_type: monitor.type,
-            monitor_url: monitor.url,
+            monitor_url: monitor.type === "real-browser" ? browserUrlsFromStorage(monitor.url)[0] : monitor.url,
             monitor_hostname: monitor.hostname,
             monitor_port: monitor.port,
         };

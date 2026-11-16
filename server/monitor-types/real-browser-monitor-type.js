@@ -1,3 +1,4 @@
+const { browserUrlsFromStorage } = require("../../src/monitor-url");
 const { MonitorType } = require("./monitor-type");
 const { chromium } = require("playwright-core");
 const { UP, log } = require("../../src/util");
@@ -249,7 +250,8 @@ class RealBrowserMonitorType extends MonitorType {
      * @inheritdoc
      */
     async check(monitor, heartbeat, server) {
-        const urls = monitor.getBrowserUrls();
+        const originalUrl = monitor.url;
+        const urls = browserUrlsFromStorage(originalUrl);
         const index = monitor.getConfigValue("browserUrlIndex", 0);
         const target = urls[index % urls.length];
         const originalConfig = monitor.config;
@@ -263,7 +265,7 @@ class RealBrowserMonitorType extends MonitorType {
                     browserUrlIndex: (index + 1) % urls.length,
                 });
                 const updated = await R.knex("monitor")
-                    .where({ id: monitor.id, config: originalConfig })
+                    .where({ id: monitor.id, url: originalUrl, config: originalConfig })
                     .update({ config: nextConfig });
                 if (updated) {
                     monitor.config = nextConfig;
@@ -296,8 +298,7 @@ class RealBrowserMonitorType extends MonitorType {
                 throw new Error("Invalid url protocol, only http and https are allowed.");
             }
 
-            // TODO: Add support for multi-urls
-            const res = await page.goto(monitor.url, {
+            const res = await page.goto(target, {
                 waitUntil: "domcontentloaded",
                 timeout: monitor.interval * 1000 * 0.8,
             });

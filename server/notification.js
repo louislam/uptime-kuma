@@ -1,3 +1,4 @@
+const { primaryMonitorUrl } = require("../src/monitor-url");
 const { R } = require("redbean-node");
 const { log } = require("../src/util");
 const Alerta = require("./notification-providers/alerta");
@@ -262,6 +263,9 @@ class Notification {
      * @throws Error with fail msg
      */
     static async send(notification, msg, monitorJSON = null, heartbeatJSON = null) {
+        if (monitorJSON?.type === "real-browser") {
+            monitorJSON = { ...monitorJSON, url: primaryMonitorUrl(monitorJSON.url) };
+        }
         if (this.providerList[notification.type]) {
             return this.providerList[notification.type].send(notification, msg, monitorJSON, heartbeatJSON);
         } else {

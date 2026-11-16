@@ -602,6 +602,7 @@
 </template>
 
 <script>
+import { primaryMonitorUrl } from "../monitor-url";
 import axios from "axios";
 import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
@@ -932,7 +933,16 @@ export default {
 
                 const firstGroup = this.$root.publicGroupList[0];
 
-                firstGroup.monitorList.push(monitor);
+                if (monitor.type === "real-browser") {
+                    // The compact monitor list omits URLs; fetch the API projection.
+                    this.$root.getSocket().emit("getMonitor", monitor.id, (res) => {
+                        if (res.ok) {
+                            firstGroup.monitorList.push({ ...monitor, url: primaryMonitorUrl(res.monitor.url) });
+                        }
+                    });
+                } else {
+                    firstGroup.monitorList.push(monitor);
+                }
                 this.selectedMonitor = null;
             }
         },

@@ -3,6 +3,7 @@ import assert from "node:assert";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
+const { browserUrlsToStorage } = require("../../src/monitor-url");
 const Monitor = require("../../server/model/monitor");
 const { MIN_INTERVAL_SECOND, RESPONSE_BODY_LENGTH_MAX } = require("../../src/util");
 
@@ -46,28 +47,37 @@ function preloadFor(id) {
 describe("Monitor", () => {
     test("browser targets follow URL visibility without exposing rotation state", () => {
         const config = {
-            browserUrls: ["https://example.com/", "https://second.example/"],
             browserUrlIndex: 1,
             browserUrlRevision: "revision",
             unrelated: "keep",
         };
-        const monitor = monitorWith({ id: 1, type: "real-browser", url: config.browserUrls[0], config });
+        const monitor = monitorWith({ id: 1, type: "real-browser", url: browserUrlsToStorage(["https://example.com/", "https://second.example/"]), config });
         for (const includeSensitiveData of [true, false]) {
             const data = monitor.toJSON(preloadFor(1), includeSensitiveData);
-            assert.strictEqual(data.url, config.browserUrls[0]);
+            assert.deepStrictEqual(data.url, ["https://example.com/", "https://second.example/"]);
             assert.strictEqual(data.browserUrls, undefined);
-            assert.deepStrictEqual(data.config, { unrelated: "keep", browserUrls: config.browserUrls });
+            assert.deepStrictEqual(data.config, { unrelated: "keep" });
             assert.deepStrictEqual(monitor.getConfig(), config);
         }
     });
 
-    test("legacy browser URLs are exposed through config without changing stored data", () => {
+    test("public links and URL helpers project the first browser destination", async () => {
+        const monitor = monitorWith({ id: 1, type: "real-browser", url: browserUrlsToStorage(["https://a.example/path?q=a,b", "https://b.example/"]), sendUrl: true });
+        assert.strictEqual((await monitor.toPublicJSON()).url, "https://a.example/path?q=a,b");
+        assert.strictEqual(monitor.getUrl().hostname, "a.example");
+        monitor.customUrl = "https://status.example/";
+        assert.strictEqual((await monitor.toPublicJSON()).url, monitor.customUrl);
+        monitor.sendUrl = false;
+        assert.strictEqual((await monitor.toPublicJSON()).url, undefined);
+    });
+
+    test("legacy browser URLs are exposed through url without changing stored data", () => {
         const monitor = monitorWith({ id: 1, type: "real-browser", url: "https://example.com/", config: "{}" });
         for (const includeSensitiveData of [true, false]) {
             const data = monitor.toJSON(preloadFor(1), includeSensitiveData);
             assert.strictEqual(data.url, "https://example.com/");
             assert.strictEqual(data.browserUrls, undefined);
-            assert.deepStrictEqual(data.config.browserUrls, ["https://example.com/"]);
+            assert.strictEqual(data.config.browserUrls, undefined);
             assert.strictEqual(monitor.config, "{}");
         }
     });
@@ -280,6 +290,7 @@ describe("Monitor", () => {
             const monitor = monitorWith({
                 id: 1,
                 name: "browser",
+                url: "https://example.com/",
                 type: "real-browser",
                 weight: 2000,
                 accepted_statuscodes_json: '["200-299"]',

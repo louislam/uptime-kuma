@@ -34,14 +34,14 @@
                         monitor.type === 'real-browser' ||
                         monitor.type === 'websocket-upgrade'
                     "
-                    :href="monitor.url"
+                    :href="primaryMonitorUrl(monitor.url)"
                     target="_blank"
                     rel="noopener noreferrer"
                 >
-                    {{ filterPassword(monitor.url) }}
+                    {{ filterPassword(primaryMonitorUrl(monitor.url)) }}
                 </a>
                 <template v-if="monitor.type === 'real-browser'">
-                    <span v-for="(url, index) in (monitor.config.browserUrls || []).slice(1)" :key="index">
+                    <span v-for="(url, index) in (Array.isArray(monitor.url) ? monitor.url : []).slice(1)" :key="index">
                         <br />
                         <a :href="url" target="_blank" rel="noopener noreferrer">{{ filterPassword(url) }}</a>
                     </span>
@@ -49,8 +49,8 @@
                 <span v-if="monitor.type === 'port'">TCP Port {{ monitor.hostname }}:{{ monitor.port }}</span>
                 <span v-if="monitor.type === 'ping'">Ping: {{ monitor.hostname }}</span>
                 <span v-if="monitor.type === 'globalping'">
-                    <a v-if="monitor.subtype === 'http'" :href="monitor.url" target="_blank" rel="noopener noreferrer">
-                        {{ filterPassword(monitor.url) }}
+                    <a v-if="monitor.subtype === 'http'" :href="primaryMonitorUrl(monitor.url)" target="_blank" rel="noopener noreferrer">
+                        {{ filterPassword(primaryMonitorUrl(monitor.url)) }}
                     </a>
                     <span v-if="monitor.hostname">{{ monitor.hostname }}</span>
                     <br />
@@ -443,6 +443,7 @@
 </template>
 
 <script>
+import { primaryMonitorUrl } from "../monitor-url";
 import { defineAsyncComponent } from "vue";
 import { useToast } from "vue-toastification";
 const toast = useToast();
@@ -654,6 +655,7 @@ export default {
     },
 
     methods: {
+        primaryMonitorUrl,
         getResBaseURL,
         /**
          * Load the full monitor for this page. The dashboard list is a summary only.

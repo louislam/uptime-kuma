@@ -29,6 +29,11 @@ describe("Prometheus", () => {
             });
         });
 
+        test("browser labels stay on the first destination regardless of cursor", () => {
+            const monitor = { id: 13, name: "Browser", type: "real-browser", url: '"https://a.example/","https://b.example/"', config: { browserUrlIndex: 1 } };
+            assert.strictEqual(new Prometheus(monitor, []).monitorLabelValues.monitor_url, "https://a.example/");
+        });
+
         test("adds sanitized tag labels", () => {
             const monitor = { id: 1, name: "db", type: "port", hostname: "db.local", port: 5432 };
             const tags = [

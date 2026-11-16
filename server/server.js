@@ -1,3 +1,4 @@
+const { prepareMonitorUrl } = require("./monitor-url");
 /*
  * Uptime Kuma Server
  * node "server/server.js"
@@ -460,15 +461,13 @@ app.use(function (req, res, next) {
                     }
                 }
 
+                monitor.url = prepareMonitorUrl(bean, monitor.type, monitor.url, true);
                 delete monitor.browserUrls;
                 delete monitor.browser_urls;
                 delete monitor.browser_url_index;
                 delete monitor.browser_url_revision;
                 bean.import(monitor);
                 bean.applyClientConfig(clientConfig);
-                if (bean.type === "real-browser" && clientConfig?.browserUrls === undefined) {
-                    bean.setBrowserUrls([monitor.url]);
-                }
                 // Map camelCase frontend property to snake_case database column
                 if (monitor.retryOnlyOnStatusCodeFailure !== undefined) {
                     bean.retry_only_on_status_code_failure = monitor.retryOnlyOnStatusCodeFailure;
@@ -531,12 +530,13 @@ app.use(function (req, res, next) {
                     throw new Error("Accepted status codes are not all strings");
                 }
 
+                const storedUrl = prepareMonitorUrl(bean, monitor.type, monitor.url);
                 bean.name = monitor.name;
                 bean.description = monitor.description;
                 bean.parent = monitor.parent;
                 bean.type = monitor.type;
                 bean.subtype = monitor.subtype;
-                bean.url = monitor.url;
+                bean.url = storedUrl;
                 bean.wsIgnoreSecWebsocketAcceptHeader = monitor.wsIgnoreSecWebsocketAcceptHeader;
                 bean.wsSubprotocol = monitor.wsSubprotocol;
                 bean.method = monitor.method;
@@ -640,9 +640,6 @@ app.use(function (req, res, next) {
 
                 // Known config keys only, so a payload never replaces the whole config
                 bean.applyClientConfig(monitor.config);
-                if (bean.type === "real-browser" && monitor.config?.browserUrls === undefined) {
-                    bean.setBrowserUrls([monitor.url]);
-                }
 
                 bean.sshUsername = monitor.sshUsername;
                 bean.sshPassword = monitor.sshPassword;

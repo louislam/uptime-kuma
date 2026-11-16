@@ -107,7 +107,7 @@ export default {
                 monitor_index: monitor.index,
                 group_index: group.index,
                 isClickAble: this.showLink(monitor),
-                url: monitor.element.url,
+                url: Array.isArray(monitor.element.url) ? monitor.element.url[0] : monitor.element.url,
             };
 
             this.MonitorSettingDialog.show();

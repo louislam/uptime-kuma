@@ -26,15 +26,16 @@ test.describe("Monitor Form", () => {
         await login(page);
         await selectMonitorType(page, "real-browser");
         await page.getByTestId("friendly-name-input").fill("Browser batch");
-        await page.getByTestId("url-input").fill("https://a.example/, ; https://b.example/;https://c.example/ https://d.example/");
+        await page.getByTestId("browser-url-batch").fill("https://a.example/, ; https://b.example/;https://c.example/ https://d.example/");
+        await page.getByTestId("apply-browser-url-batch").click();
         await expect(page.getByTestId("url-input")).toHaveValue("https://a.example/");
         await expect(page.getByTestId("browser-url-input")).toHaveCount(3);
-        await page.getByTestId("browser-url-input").first().fill("https://e.example/,https://f.example/");
-        await expect(page.getByTestId("browser-url-input")).toHaveCount(4);
+        await page.getByTestId("browser-url-input").first().fill("https://e.example/path?q=a,b");
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(3);
         await page.getByTestId("save-button").click();
         await page.waitForURL("/dashboard/*");
         await expect(page.locator("p.url a")).toHaveText([
-            "https://a.example/", "https://e.example/", "https://f.example/", "https://c.example/", "https://d.example/",
+            "https://a.example/", "https://e.example/path?q=a,b", "https://c.example/", "https://d.example/",
         ]);
     });
 
@@ -42,13 +43,15 @@ test.describe("Monitor Form", () => {
         await page.goto("./add");
         await login(page);
         await selectMonitorType(page, "real-browser");
-        const input = page.getByTestId("url-input");
-        const batch = Array.from({ length: 51 }, (_, index) => `https://tenant-${index}.example/`).join(",");
+        const input = page.getByTestId("browser-url-batch");
+        const batch = Array.from({ length: 26 }, (_, index) => `https://tenant-${index}.example/`).join(",");
         await input.fill(batch);
+        await page.getByTestId("apply-browser-url-batch").click();
         await expect(input).toHaveValue(batch);
         await expect(page.getByTestId("browser-url-input")).toHaveCount(0);
-        expect(await input.evaluate(element => element.validity.customError)).toBe(true);
+        await expect(page.getByTestId("url-input")).toHaveValue("https://");
         await input.fill("https://a.example/;https://b.example/");
+        await page.getByTestId("apply-browser-url-batch").click();
         await expect(page.getByTestId("browser-url-input")).toHaveCount(1);
         expect(await input.evaluate(element => element.validity.valid)).toBe(true);
     });
@@ -106,35 +109,70 @@ test.describe("Monitor Form", () => {
         await expect(estimate).toHaveCount(0);
     });
 
-    test("browser URL limit prevents adding a 51st target and allows replacing one", async ({ page }) => {
+    test("browser URL limit prevents adding a 26th target and allows replacing one", async ({ page }) => {
         await page.goto("./add");
         await login(page);
         await selectMonitorType(page, "real-browser");
         await page.getByTestId("friendly-name-input").fill("Browser URL limit");
-        const urls = Array.from({ length: 50 }, (_, index) => `https://tenant-${index}.example/`);
-        // Populate the first 49 targets through batch input, then exercise the limit boundary.
-        await page.getByTestId("url-input").fill(urls.slice(0, 49).join(","));
+        const urls = Array.from({ length: 25 }, (_, index) => `https://tenant-${index}.example/`);
+        // Populate the first 24 targets through batch input, then exercise the limit boundary.
+        await page.getByTestId("browser-url-batch").fill(urls.slice(0, 24).join(","));
+        await page.getByTestId("apply-browser-url-batch").click();
         const addButton = page.getByTestId("add-browser-url");
-        await expect(page.getByTestId("browser-url-input")).toHaveCount(48);
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(23);
         await expect(addButton).toBeEnabled();
         await addButton.click();
-        await page.getByTestId("browser-url-input").last().fill(urls[49]);
+        await page.getByTestId("browser-url-input").last().fill(urls[24]);
         await expect(addButton).toBeDisabled();
-        await expect(page.getByTestId("browser-url-input")).toHaveCount(49);
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(24);
         await page.getByTestId("remove-browser-url").last().click();
         await expect(addButton).toBeEnabled();
         await addButton.click();
         await page.getByTestId("browser-url-input").last().fill("https://replacement.example/");
         await page.getByTestId("save-button").click();
         await page.waitForURL("/dashboard/*");
-        urls[49] = "https://replacement.example/";
+        urls[24] = "https://replacement.example/";
         await expect(page.locator("p.url a")).toHaveText(urls);
         const id = new URL(page.url()).pathname.split("/").pop();
         await page.goto(`./edit/${id}`);
         await expect(page.getByTestId("url-input")).toHaveValue(urls[0]);
-        await expect(page.getByTestId("browser-url-input")).toHaveCount(49);
-        await expect(page.getByTestId("browser-url-input").last()).toHaveValue(urls[49]);
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(24);
+        await expect(page.getByTestId("browser-url-input").last()).toHaveValue(urls[24]);
         await expect(page.getByTestId("add-browser-url")).toBeDisabled();
+    });
+
+    test("browser clones preserve URLs and type changes keep only the first URL", async ({ page }) => {
+        await page.goto("./add");
+        await login(page);
+        await selectMonitorType(page, "real-browser");
+        await page.getByTestId("friendly-name-input").fill("Browser original");
+        await page.getByTestId("url-input").fill("https://a.example/path?q=a,b");
+        await page.getByTestId("add-browser-url").click();
+        await page.getByTestId("browser-url-input").fill("https://b.example/");
+        await page.getByTestId("save-button").click();
+        await page.waitForURL("/dashboard/*");
+        const id = new URL(page.url()).pathname.split("/").pop();
+        await page.goto(`./clone/${id}`);
+        await expect(page.getByTestId("browser-url-input")).toHaveValue("https://b.example/");
+        await page.getByTestId("friendly-name-input").fill("Browser cloned");
+        await page.getByTestId("save-button").click();
+        await page.waitForURL("/dashboard/*");
+        const cloneId = new URL(page.url()).pathname.split("/").pop();
+        expect(cloneId).not.toBe(id);
+        await page.reload();
+        await expect(page.locator("p.url a")).toHaveText([ "https://a.example/path?q=a,b", "https://b.example/" ]);
+        await page.goto(`./edit/${cloneId}`);
+        await selectMonitorType(page, "http");
+        await expect(page.getByTestId("url-input")).toHaveValue("https://a.example/path?q=a,b");
+        await selectMonitorType(page, "real-browser");
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(0);
+        await page.getByTestId("save-button").click();
+        await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+        await page.reload();
+        await expect(page.getByTestId("url-input")).toHaveValue("https://a.example/path?q=a,b");
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(0);
+        await page.goto(`./edit/${id}`);
+        await expect(page.getByTestId("browser-url-input")).toHaveValue("https://b.example/");
     });
 
     test("condition ui", async ({ page }, testInfo) => {

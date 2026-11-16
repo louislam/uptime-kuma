@@ -1651,6 +1651,8 @@
     "OpsiMate URL": "OpsiMate URL",
     "opsimateUrlDescription": "The base URL of the OpsiMate API (the server port, not the web UI).",
     "opsimateApiTokenDescription": "The value of the API_TOKEN setting of your OpsiMate server (default: opsimate).",
+    "browserUrlBatch": "Add URLs in bulk (separate with commas, semicolons or whitespace)",
+    "browserUrlBatchAdd": "Add URLs",
     "browserUrlsLimitDescription": "Up to {limit} URLs.",
     "browserUrlsCycleDescription": "Estimated time to check all {count} URLs: {duration}. Failures and retries may extend this time."
 }

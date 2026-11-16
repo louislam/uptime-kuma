@@ -203,32 +203,34 @@
                                 <div class="input-group">
                                     <input
                                         id="url"
-                                        v-model="monitor.url"
+                                        v-model="primaryUrl"
                                         type="url"
                                         class="form-control"
                                         :pattern="monitor.type !== 'websocket-upgrade' ? 'https?://.+' : 'wss?://.+'"
                                         required
                                         data-testid="url-input"
-                                        @input="splitBrowserUrls($event, 0)"
                                     />
                                     <template v-if="monitor.type === 'real-browser'">
-                                        <button type="button" class="btn btn-outline-primary" :aria-label="$t('Add')" :disabled="(monitor.config.browserUrls || [monitor.url]).length >= maxBrowserUrls" data-testid="add-browser-url" @click="monitor.config.browserUrls = [...(monitor.config.browserUrls || [monitor.url]), '']">
+                                        <button type="button" class="btn btn-outline-primary" :aria-label="$t('Add')" :disabled="browserTargets.length >= maxBrowserUrls" data-testid="add-browser-url" @click="browserTargets = [...browserTargets, '']">
                                             +
                                         </button>
-                                        <button v-if="monitor.config.browserUrls && monitor.config.browserUrls.length > 1" type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-first-browser-url" @click="monitor.config.browserUrls.splice(0, 1); monitor.url = monitor.config.browserUrls[0]">
+                                        <button v-if="browserTargets.length > 1" type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-first-browser-url" @click="removeBrowserUrl(0)">
                                             ×
                                         </button>
                                     </template>
                                 </div>
                                 <template v-if="monitor.type === 'real-browser'">
-                                    <div v-for="(_, index) in (monitor.config.browserUrls || []).slice(1)" :key="index" class="input-group mt-2">
-                                        <input v-model="monitor.config.browserUrls[index + 1]" type="url" pattern="https?://.+" required class="form-control" :aria-label="'URL ' + (index + 2)" data-testid="browser-url-input" @input="splitBrowserUrls($event, index + 1)" />
-                                        <button type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-browser-url" @click="monitor.config.browserUrls.splice(index + 1, 1)">
+                                    <label for="browser-url-batch" class="form-label mt-2">{{ $t("browserUrlBatch") }}</label>
+                                    <textarea id="browser-url-batch" v-model="browserUrlBatch" class="form-control" :aria-label="$t('browserUrlBatch')" data-testid="browser-url-batch" />
+                                    <button type="button" class="btn btn-outline-secondary mt-2" data-testid="apply-browser-url-batch" @click="splitBrowserUrls">{{ $t("browserUrlBatchAdd") }}</button>
+                                    <div v-for="(_, index) in browserTargets.slice(1)" :key="index" class="input-group mt-2">
+                                        <input :value="browserTargets[index + 1]" type="url" pattern="https?://.+" required class="form-control" :aria-label="'URL ' + (index + 2)" data-testid="browser-url-input" @input="updateBrowserUrl(index + 1, $event.target.value)" />
+                                        <button type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-browser-url" @click="removeBrowserUrl(index + 1)">
                                             ×
                                         </button>
                                     </div>
-                                    <div v-if="monitor.config.browserUrls && monitor.config.browserUrls.length > 1" class="form-text" data-testid="browser-url-cycle-time">
-                                        {{ $t("browserUrlsCycleDescription", { count: monitor.config.browserUrls.length, duration: browserUrlsCycleDuration }) }}
+                                    <div v-if="browserTargets.length > 1" class="form-text" data-testid="browser-url-cycle-time">
+                                        {{ $t("browserUrlsCycleDescription", { count: browserTargets.length, duration: browserUrlsCycleDuration }) }}
                                     </div>
                                 </template>
                             </div>
@@ -3287,6 +3289,7 @@
 </template>
 
 <script>
+import { primaryMonitorUrl, browserUrlsToStorage } from "../monitor-url";
 import VueMultiselect from "vue-multiselect";
 import { useToast } from "vue-toastification";
 import ActionSelect from "../components/ActionSelect.vue";
@@ -3413,6 +3416,7 @@ export default {
         return {
             minInterval: MIN_INTERVAL_SECOND,
             maxBrowserUrls: MAX_BROWSER_URLS,
+            browserUrlBatch: "",
             pingPerRequestTimeoutMax: PING_PER_REQUEST_TIMEOUT_MAX,
             processing: false,
             monitor: {
@@ -3449,8 +3453,28 @@ export default {
     },
 
     computed: {
+        browserTargets: {
+            get() {
+                return Array.isArray(this.monitor.url) ? this.monitor.url : [ this.monitor.url || "" ];
+            },
+            set(urls) {
+                this.monitor.url = urls.length === 1 ? urls[0] : urls;
+            },
+        },
+        primaryUrl: {
+            get() {
+                return primaryMonitorUrl(this.monitor.url);
+            },
+            set(value) {
+                if (this.monitor.type === "real-browser") {
+                    this.updateBrowserUrl(0, value);
+                } else {
+                    this.monitor.url = value;
+                }
+            },
+        },
         browserUrlsCycleDuration() {
-            return timeDurationFormatter.secondsToHumanReadableFormat(this.monitor.config.browserUrls.length * this.monitor.interval);
+            return timeDurationFormatter.secondsToHumanReadableFormat(this.browserTargets.length * this.monitor.interval);
         },
 
         timeoutStep() {
@@ -3476,10 +3500,10 @@ export default {
                 if (this.monitor.url !== "http://" && this.monitor.url !== "https://") {
                     // Ensure monitor without a URL is not affected by invisible URL.
                     try {
-                        const url = new URL(this.monitor.url);
+                        const url = new URL(this.primaryUrl);
                         return url.hostname;
                     } catch (e) {
-                        return this.monitor.url.replace(/https?:\/\//, "");
+                        return this.primaryUrl.replace(/https?:\/\//, "");
                     }
                 }
             }
@@ -3797,6 +3821,11 @@ message HealthCheckResponse {
         },
 
         "monitor.type"(newType, oldType) {
+            if (oldType === "real-browser" && newType !== oldType) {
+                this.monitor.url = this.primaryUrl;
+                delete this.monitor.config.browserUrlIndex;
+                delete this.monitor.config.browserUrlRevision;
+            }
             this.checkDomain();
 
             if (newType === "pm2") {
@@ -4051,31 +4080,37 @@ message HealthCheckResponse {
     },
     methods: {
         /**
-         * Expand a batch in place, preserving other targets and enforcing the limit.
-         * @param {Event} event Input event
-         * @param {number} index Target position
+         * Update one destination without interpreting commas as separators.
+         * @param {number} index Destination index
+         * @param {string} value URL
          * @returns {void}
          */
-        splitBrowserUrls(event, index) {
-            if (this.monitor.type !== "real-browser") {
+        updateBrowserUrl(index, value) {
+            const urls = [ ...this.browserTargets ];
+            urls[index] = value;
+            this.browserTargets = urls;
+        },
+        /**
+         * Remove one destination.
+         * @param {number} index Destination index
+         * @returns {void}
+         */
+        removeBrowserUrl(index) {
+            this.browserTargets = this.browserTargets.filter((_, i) => i !== index);
+        },
+        /**
+         * Append a batch explicitly, preserving commas in individual inputs.
+         * @returns {void}
+         */
+        splitBrowserUrls() {
+            const urls = this.browserUrlBatch.split(/[,;\s]+/).filter(Boolean);
+            const targets = this.browserTargets.length === 1 && [ "", "https://" ].includes(this.primaryUrl) ? [] : this.browserTargets;
+            if (!urls.length || targets.length + urls.length > this.maxBrowserUrls) {
+                toast.error(this.$t("browserUrlsLimitDescription", { limit: this.maxBrowserUrls }));
                 return;
             }
-            const input = event.target;
-            input.setCustomValidity("");
-            const urls = input.value.split(/[,;\s]+/).filter(Boolean);
-            if (urls.length < 2) {
-                return;
-            }
-            const targets = [ ...(this.monitor.config.browserUrls || [ this.monitor.url ]) ];
-            if (targets.length - 1 + urls.length > this.maxBrowserUrls) {
-                input.setCustomValidity(this.$t("browserUrlsLimitDescription", { limit: this.maxBrowserUrls }));
-                input.reportValidity();
-                return;
-            }
-            targets.splice(index, 1, ...urls);
-            this.monitor.config.browserUrls = targets;
-            this.monitor.url = targets[0];
-            input.value = urls[0];
+            this.browserTargets = [ ...targets, ...urls ];
+            this.browserUrlBatch = "";
         },
         loadPM2ProcessList() {
             this.pm2ProcessLoading = true;
@@ -4118,7 +4153,7 @@ message HealthCheckResponse {
         init() {
             if (this.isAdd) {
                 this.monitor = {
-                    ...monitorDefaults,
+                    ...structuredClone(monitorDefaults),
                     ping_count: 3,
                     ping_numeric: true,
                     packetSize: 56,
@@ -4332,6 +4367,15 @@ message HealthCheckResponse {
                 mqtt: ["mqtt:", "mqtts:", "ws:", "wss:"],
             };
 
+            if (this.monitor.type === "real-browser") {
+                try {
+                    browserUrlsToStorage(this.monitor.url);
+                } catch (e) {
+                    toast.error(e.message);
+                    return false;
+                }
+            }
+
             if (this.monitor.type in acceptList) {
                 const allowedProtocols = acceptList[this.monitor.type];
 
@@ -4342,7 +4386,7 @@ message HealthCheckResponse {
                     if (this.monitor.type === "mqtt") {
                         url = new URL(this.monitor.hostname);
                     } else {
-                        url = new URL(this.monitor.url);
+                        url = new URL(this.primaryUrl);
                     }
 
                     if (allowedProtocols && !allowedProtocols.includes(url.protocol)) {
@@ -4424,13 +4468,11 @@ message HealthCheckResponse {
                 this.monitor.hostname = this.monitor.hostname.trim();
             }
 
-            if (this.monitor.url) {
+            if (this.monitor.type === "real-browser") {
+                this.browserTargets = this.browserTargets.map((url) => url.trim());
+            } else if (this.monitor.url) {
                 this.monitor.url = this.monitor.url.trim();
             }
-            if (this.monitor.type === "real-browser") {
-                this.monitor.config.browserUrls = [ this.monitor.url, ...(this.monitor.config.browserUrls || []).slice(1) ];
-            }
-
 
             if (["system-service", "pm2"].includes(this.monitor.type) && this.monitor.config.systemServiceName) {
                 this.monitor.config.systemServiceName = this.monitor.config.systemServiceName.trim();
@@ -4457,7 +4499,7 @@ message HealthCheckResponse {
                 const res = await new Promise((resolve) => {
                     this.$root.add(
                         {
-                            ...monitorDefaults,
+                            ...structuredClone(monitorDefaults),
                             type: "group",
                             name: this.draftGroupName,
                             interval: this.monitor.interval,
@@ -4627,7 +4669,7 @@ message HealthCheckResponse {
                 const { type, url, hostname, grpcUrl } = this.monitor;
                 const data = {
                     type,
-                    url,
+                    url: type === "real-browser" ? primaryMonitorUrl(url) : url,
                     hostname,
                     grpcUrl,
                 };

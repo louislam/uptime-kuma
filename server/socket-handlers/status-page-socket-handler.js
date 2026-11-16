@@ -293,6 +293,14 @@ module.exports.statusPageSocketHandler = (socket) => {
         try {
             checkLogin(socket);
 
+            for (const group of publicGroupList) {
+                for (const monitor of group.monitorList) {
+                    if (monitor.url !== undefined && monitor.url !== null && typeof monitor.url !== "string") {
+                        throw new Error("Status page custom URL must be a single string");
+                    }
+                }
+            }
+
             // Save Config
             let statusPage = await R.findOne("status_page", " slug = ? ", [slug]);
 
