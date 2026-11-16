@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import knex from "knex";
-import { convertBrowserUrls } from "../server/convert-browser-urls.js";
+import { convertBrowserUrls } from "../server/monitor-url.js";
 
 // Explicit connection configuration avoids silently choosing a personal database.
 const configPath = process.argv[2];

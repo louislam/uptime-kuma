@@ -2,8 +2,7 @@ const { after, before, describe, test } = require("node:test");
 const assert = require("node:assert/strict");
 const { GenericContainer, Wait } = require("testcontainers");
 const { browserUrlsFromStorage, browserUrlsToStorage } = require("../../src/monitor-url");
-const { prepareMonitorUrl } = require("../../server/monitor-url");
-const { convertBrowserUrls } = require("../../server/convert-browser-urls");
+const { prepareMonitorUrl, convertBrowserUrls } = require("../../server/monitor-url");
 const Monitor = require("../../server/model/monitor");
 
 for (const engine of [ "SQLite", "MariaDB" ]) {
