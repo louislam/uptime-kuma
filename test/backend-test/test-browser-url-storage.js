@@ -2,8 +2,28 @@ const { after, before, describe, test } = require("node:test");
 const assert = require("node:assert/strict");
 const { GenericContainer, Wait } = require("testcontainers");
 const { browserUrlsFromStorage, browserUrlsToStorage } = require("../../src/monitor-url");
-const { prepareMonitorUrl, convertBrowserUrls } = require("../../server/monitor-url");
+const { prepareMonitorUrl } = require("../../server/monitor-url");
 const Monitor = require("../../server/model/monitor");
+
+const { execFile } = require("node:child_process");
+const { mkdtemp, writeFile, rm } = require("node:fs/promises");
+const { tmpdir } = require("node:os");
+const path = require("node:path");
+const { promisify } = require("node:util");
+const execFileAsync = promisify(execFile);
+
+/**
+ * Exercise the standalone conversion against an isolated fixture database.
+ * @param {string} configPath Fixture connection configuration
+ * @returns {Promise<number>} Number of converted monitors
+ */
+async function runConversion(configPath) {
+    const scriptPath = path.resolve(__dirname, "../../extra/convert-browser-urls.mjs");
+    const { stdout } = await execFileAsync(process.execPath, [ "--import=tsx", scriptPath, configPath ]);
+    const result = /^Converted (\d+) monitors\s*$/.exec(stdout);
+    assert.ok(result, stdout);
+    return Number(result[1]);
+}
 
 for (const engine of [ "SQLite", "MariaDB" ]) {
     describe(`Browser URL CSV storage (${engine})`, {
@@ -11,13 +31,17 @@ for (const engine of [ "SQLite", "MariaDB" ]) {
     }, () => {
         let db;
         let container;
+        let tempDir;
+        let configPath;
         const urls = [ "https://a.example/", "https://b.example/" ];
         const revision = "7f05bcd4-39ad-45f2-9d32-bc793826b324";
 
         before(async () => {
+            tempDir = await mkdtemp(path.join(tmpdir(), "kuma-browser-url-storage-"));
+            configPath = path.join(tempDir, "knex.json");
             let config;
             if (engine === "SQLite") {
-                config = { client: "better-sqlite3", connection: { filename: ":memory:" }, useNullAsDefault: true };
+                config = { client: "better-sqlite3", connection: { filename: path.join(tempDir, "fixture.db") }, useNullAsDefault: true };
             } else {
                 container = await new GenericContainer("mariadb:12")
                     .withEnvironment({ MARIADB_ROOT_PASSWORD: "test", MARIADB_DATABASE: "kuma_test" })
@@ -33,6 +57,7 @@ for (const engine of [ "SQLite", "MariaDB" ]) {
                     },
                 };
             }
+            await writeFile(configPath, JSON.stringify(config));
             db = require("knex")(config);
             await db.schema.createTable("monitor", (table) => {
                 table.increments("id");
@@ -50,8 +75,14 @@ for (const engine of [ "SQLite", "MariaDB" ]) {
                     await db.destroy();
                 }
             } finally {
-                if (container) {
-                    await container.stop();
+                try {
+                    if (container) {
+                        await container.stop();
+                    }
+                } finally {
+                    if (tempDir) {
+                        await rm(tempDir, { recursive: true, force: true });
+                    }
                 }
             }
         });
@@ -60,8 +91,8 @@ for (const engine of [ "SQLite", "MariaDB" ]) {
             const legacy = Object.assign(Object.create(Monitor.prototype), await db("monitor").where({ id: 1 }).first());
             assert.deepEqual(browserUrlsFromStorage(legacy.url), [ urls[0] ]);
             assert.equal(legacy.getConfigValue("browserUrlIndex", 0), 0);
-            assert.equal(await convertBrowserUrls(db), 1);
-            assert.equal(await convertBrowserUrls(db), 0);
+            assert.equal(await runConversion(configPath), 1);
+            assert.equal(await runConversion(configPath), 0);
             const existing = Object.assign(Object.create(Monitor.prototype), await db("monitor").where({ id: 2 }).first());
             assert.deepEqual(browserUrlsFromStorage(existing.url), urls);
             assert.equal(existing.getConfigValue("browserUrlIndex"), 1);
@@ -92,12 +123,12 @@ for (const engine of [ "SQLite", "MariaDB" ]) {
                 { id: 5, type: "http", url: urls[0], config: JSON.stringify({ browserUrls: "leave unchanged" }) },
             ]);
             const before = await db("monitor").orderBy("id");
-            await assert.rejects(convertBrowserUrls(db), /Monitor 4/);
+            await assert.rejects(runConversion(configPath), /Monitor 4/);
             assert.deepEqual(await db("monitor").orderBy("id"), before);
             await db("monitor").where({ id: 4 }).update({ config: JSON.stringify({ browserUrls: urls[0] }) });
-            await assert.rejects(convertBrowserUrls(db), /Monitor 4.*array/);
+            await assert.rejects(runConversion(configPath), /Monitor 4.*array/);
             await db("monitor").where({ id: 4 }).update({ config: "{}" });
-            assert.equal(await convertBrowserUrls(db), 1);
+            assert.equal(await runConversion(configPath), 1);
             const row = await db("monitor").where({ id: 3 }).first();
             assert.equal(row.url, browserUrlsToStorage(urls));
             assert.equal(JSON.parse(row.config).browserUrlIndex, 0);
