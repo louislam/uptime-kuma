@@ -16,6 +16,20 @@ async function selectMonitorType(page, monitorType = "dns") {
     expect(selectedValue).toBe(monitorType);
 }
 
+/**
+ * Paste through the browser clipboard, replacing the selected input contents.
+ * @param {import('@playwright/test').Page} page Browser page
+ * @param {import('@playwright/test').Locator} input URL input
+ * @param {string} text Clipboard text
+ * @returns {Promise<void>} Completion
+ */
+async function pasteUrls(page, input, text) {
+    await page.context().grantPermissions([ "clipboard-read", "clipboard-write" ]);
+    await page.evaluate(value => navigator.clipboard.writeText(value), text);
+    await input.selectText();
+    await input.press("ControlOrMeta+V");
+}
+
 test.describe("Monitor Form", () => {
     test.beforeEach(async ({ page }) => {
         await restoreSqliteSnapshot(page);
@@ -26,16 +40,26 @@ test.describe("Monitor Form", () => {
         await login(page);
         await selectMonitorType(page, "real-browser");
         await page.getByTestId("friendly-name-input").fill("Browser batch");
-        await page.getByTestId("browser-url-batch").fill("https://a.example/, ; https://b.example/;https://c.example/ https://d.example/");
-        await page.getByTestId("apply-browser-url-batch").click();
+        await expect(page.locator("textarea#browser-url-batch")).toHaveCount(0);
+        await expect(page.getByTestId("add-browser-url")).toHaveCount(1);
+        await pasteUrls(page, page.getByTestId("url-input"), "https://a.example/, ; https://b.example/;https://c.example/ https://d.example/");
         await expect(page.getByTestId("url-input")).toHaveValue("https://a.example/");
         await expect(page.getByTestId("browser-url-input")).toHaveCount(3);
+        await expect(page.getByTestId("url-input").locator("..").getByTestId("remove-first-browser-url")).toBeVisible();
+        await expect(page.getByTestId("url-input").locator("..").getByTestId("add-browser-url")).toHaveCount(0);
+        await expect(page.getByTestId("add-browser-url")).toHaveCount(1);
+        await expect(page.getByTestId("browser-url-input").last().locator("..").getByTestId("add-browser-url")).toBeVisible();
+        await expect(page.getByTestId("browser-url-input").last().locator("..").getByTestId("remove-browser-url")).toHaveCount(0);
         await page.getByTestId("browser-url-input").first().fill("https://e.example/path?q=a,b");
         await expect(page.getByTestId("browser-url-input")).toHaveCount(3);
+        await pasteUrls(page, page.getByTestId("browser-url-input").first(), "https://e.example/path?q=a,b;https://f.example/");
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(4);
+        await pasteUrls(page, page.getByTestId("browser-url-input").last(), "https://d.example/path?q=a,b");
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(4);
         await page.getByTestId("save-button").click();
         await page.waitForURL("/dashboard/*");
         await expect(page.locator("p.url a")).toHaveText([
-            "https://a.example/", "https://e.example/path?q=a,b", "https://c.example/", "https://d.example/",
+            "https://a.example/", "https://e.example/path?q=a,b", "https://f.example/", "https://c.example/", "https://d.example/path?q=a,b",
         ]);
     });
 
@@ -43,15 +67,14 @@ test.describe("Monitor Form", () => {
         await page.goto("./add");
         await login(page);
         await selectMonitorType(page, "real-browser");
-        const input = page.getByTestId("browser-url-batch");
+        const input = page.getByTestId("url-input");
         const batch = Array.from({ length: 26 }, (_, index) => `https://tenant-${index}.example/`).join(",");
-        await input.fill(batch);
-        await page.getByTestId("apply-browser-url-batch").click();
-        await expect(input).toHaveValue(batch);
+        await input.fill("https://keep.example/");
+        await pasteUrls(page, input, batch);
+        await expect(input).toHaveValue("https://keep.example/");
+        await expect(page.getByRole("alert").filter({ hasText: "Up to 25 URLs." })).toBeVisible();
         await expect(page.getByTestId("browser-url-input")).toHaveCount(0);
-        await expect(page.getByTestId("url-input")).toHaveValue("https://");
-        await input.fill("https://a.example/;https://b.example/");
-        await page.getByTestId("apply-browser-url-batch").click();
+        await pasteUrls(page, input, "https://a.example/;https://b.example/");
         await expect(page.getByTestId("browser-url-input")).toHaveCount(1);
         expect(await input.evaluate(element => element.validity.valid)).toBe(true);
     });
@@ -75,12 +98,15 @@ test.describe("Monitor Form", () => {
         await page.goto(`./edit/${id}`);
         await expect(page.getByTestId("browser-url-input")).toHaveValue("https://b.example/");
         await expect(page.getByTestId("browser-url-cycle-time")).toContainText("2 minutes");
-        await page.getByTestId("remove-browser-url").click();
+        await page.getByTestId("remove-first-browser-url").click();
+        await expect(page.getByTestId("url-input")).toHaveValue("https://b.example/");
+        await expect(page.getByTestId("add-browser-url")).toHaveCount(1);
+        await expect(page.getByTestId("remove-first-browser-url")).toHaveCount(0);
         await expect(page.getByTestId("browser-url-cycle-time")).toHaveCount(0);
         await page.getByTestId("save-button").click();
         await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
         await page.goto(`./dashboard/${id}`);
-        await expect(page.locator("p.url a")).toHaveText([ "https://a.example/" ]);
+        await expect(page.locator("p.url a")).toHaveText([ "https://b.example/" ]);
         await expect(page.getByTestId("browser-url-cycle-time")).toHaveCount(0);
     });
 
@@ -116,8 +142,7 @@ test.describe("Monitor Form", () => {
         await page.getByTestId("friendly-name-input").fill("Browser URL limit");
         const urls = Array.from({ length: 25 }, (_, index) => `https://tenant-${index}.example/`);
         // Populate the first 24 targets through batch input, then exercise the limit boundary.
-        await page.getByTestId("browser-url-batch").fill(urls.slice(0, 24).join(","));
-        await page.getByTestId("apply-browser-url-batch").click();
+        await pasteUrls(page, page.getByTestId("url-input"), urls.slice(0, 24).join(","));
         const addButton = page.getByTestId("add-browser-url");
         await expect(page.getByTestId("browser-url-input")).toHaveCount(23);
         await expect(addButton).toBeEnabled();
@@ -131,7 +156,8 @@ test.describe("Monitor Form", () => {
         await page.getByTestId("browser-url-input").last().fill("https://replacement.example/");
         await page.getByTestId("save-button").click();
         await page.waitForURL("/dashboard/*");
-        urls[24] = "https://replacement.example/";
+        urls.splice(23, 1);
+        urls.push("https://replacement.example/");
         await expect(page.locator("p.url a")).toHaveText(urls);
         const id = new URL(page.url()).pathname.split("/").pop();
         await page.goto(`./edit/${id}`);
@@ -173,6 +199,17 @@ test.describe("Monitor Form", () => {
         await expect(page.getByTestId("browser-url-input")).toHaveCount(0);
         await page.goto(`./edit/${id}`);
         await expect(page.getByTestId("browser-url-input")).toHaveValue("https://b.example/");
+    });
+
+    test("HTTP monitors keep pasted URL lists in a single input", async ({ page }) => {
+        await page.goto("./add");
+        await login(page);
+        await selectMonitorType(page, "http");
+        const text = "https://a.example/,https://b.example/";
+        await pasteUrls(page, page.getByTestId("url-input"), text);
+        await expect(page.getByTestId("url-input")).toHaveValue(text);
+        await expect(page.getByTestId("browser-url-input")).toHaveCount(0);
+        await expect(page.getByTestId("add-browser-url")).toHaveCount(0);
     });
 
     test("condition ui", async ({ page }, testInfo) => {

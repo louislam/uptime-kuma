@@ -209,9 +209,10 @@
                                         :pattern="monitor.type !== 'websocket-upgrade' ? 'https?://.+' : 'wss?://.+'"
                                         required
                                         data-testid="url-input"
+                                        @paste="pasteBrowserUrls($event, 0)"
                                     />
                                     <template v-if="monitor.type === 'real-browser'">
-                                        <button type="button" class="btn btn-outline-primary" :aria-label="$t('Add')" :disabled="browserTargets.length >= maxBrowserUrls" data-testid="add-browser-url" @click="browserTargets = [...browserTargets, '']">
+                                        <button v-if="browserTargets.length === 1" type="button" class="btn btn-outline-primary" :aria-label="$t('Add')" :disabled="browserTargets.length >= maxBrowserUrls" data-testid="add-browser-url" @click="browserTargets = [...browserTargets, '']">
                                             +
                                         </button>
                                         <button v-if="browserTargets.length > 1" type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-first-browser-url" @click="removeBrowserUrl(0)">
@@ -220,12 +221,12 @@
                                     </template>
                                 </div>
                                 <template v-if="monitor.type === 'real-browser'">
-                                    <label for="browser-url-batch" class="form-label mt-2">{{ $t("browserUrlBatch") }}</label>
-                                    <textarea id="browser-url-batch" v-model="browserUrlBatch" class="form-control" :aria-label="$t('browserUrlBatch')" data-testid="browser-url-batch" />
-                                    <button type="button" class="btn btn-outline-secondary mt-2" data-testid="apply-browser-url-batch" @click="splitBrowserUrls">{{ $t("browserUrlBatchAdd") }}</button>
                                     <div v-for="(_, index) in browserTargets.slice(1)" :key="index" class="input-group mt-2">
-                                        <input :value="browserTargets[index + 1]" type="url" pattern="https?://.+" required class="form-control" :aria-label="'URL ' + (index + 2)" data-testid="browser-url-input" @input="updateBrowserUrl(index + 1, $event.target.value)" />
-                                        <button type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-browser-url" @click="removeBrowserUrl(index + 1)">
+                                        <input :value="browserTargets[index + 1]" type="url" pattern="https?://.+" required class="form-control" :aria-label="'URL ' + (index + 2)" data-testid="browser-url-input" @input="updateBrowserUrl(index + 1, $event.target.value)" @paste="pasteBrowserUrls($event, index + 1)" />
+                                        <button v-if="index + 2 === browserTargets.length" type="button" class="btn btn-outline-primary" :aria-label="$t('Add')" :disabled="browserTargets.length >= maxBrowserUrls" data-testid="add-browser-url" @click="browserTargets = [...browserTargets, '']">
+                                            +
+                                        </button>
+                                        <button v-else type="button" class="btn btn-outline-danger" :aria-label="$t('Delete')" data-testid="remove-browser-url" @click="removeBrowserUrl(index + 1)">
                                             ×
                                         </button>
                                     </div>
@@ -3416,7 +3417,6 @@ export default {
         return {
             minInterval: MIN_INTERVAL_SECOND,
             maxBrowserUrls: MAX_BROWSER_URLS,
-            browserUrlBatch: "",
             pingPerRequestTimeoutMax: PING_PER_REQUEST_TIMEOUT_MAX,
             processing: false,
             monitor: {
@@ -4097,18 +4097,28 @@ message HealthCheckResponse {
             this.browserTargets = this.browserTargets.filter((_, i) => i !== index);
         },
         /**
-         * Append a batch explicitly, preserving commas in individual inputs.
+         * Expand pasted URLs in place, leaving ordinary typing unchanged.
+         * @param {ClipboardEvent} event Paste event
+         * @param {number} index Destination index
          * @returns {void}
          */
-        splitBrowserUrls() {
-            const urls = this.browserUrlBatch.split(/[,;\s]+/).filter(Boolean);
-            const targets = this.browserTargets.length === 1 && [ "", "https://" ].includes(this.primaryUrl) ? [] : this.browserTargets;
-            if (!urls.length || targets.length + urls.length > this.maxBrowserUrls) {
+        pasteBrowserUrls(event, index) {
+            if (this.monitor.type !== "real-browser") {
+                return;
+            }
+            // Only split before another HTTP(S) destination, preserving commas in URLs.
+            const urls = event.clipboardData.getData("text").trim().split(/[,;\s]+(?=https?:\/\/)/i);
+            if (urls.length < 2) {
+                return;
+            }
+            event.preventDefault();
+            const targets = [ ...this.browserTargets ];
+            if (targets.length - 1 + urls.length > this.maxBrowserUrls) {
                 toast.error(this.$t("browserUrlsLimitDescription", { limit: this.maxBrowserUrls }));
                 return;
             }
-            this.browserTargets = [ ...targets, ...urls ];
-            this.browserUrlBatch = "";
+            targets.splice(index, 1, ...urls);
+            this.browserTargets = targets;
         },
         loadPM2ProcessList() {
             this.pm2ProcessLoading = true;
