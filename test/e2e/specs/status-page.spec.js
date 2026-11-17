@@ -311,10 +311,7 @@ test.describe("Status Page", () => {
         await page.getByTestId("monitor-select").click();
         await page.getByTestId("monitor-select").getByRole("option", { name: normalMonitorName }).click();
 
-        await Promise.all([
-            page.waitForNavigation({ waitUntil: "domcontentloaded" }),
-            page.getByTestId("save-button").click(),
-        ]);
+        await page.getByTestId("save-button").click();
         await expect(page.getByTestId("edit-sidebar")).toHaveCount(0);
 
         // Fetch the RSS feed
@@ -352,10 +349,7 @@ test.describe("Status Page", () => {
         await openEditSidebar(page);
         await expect(page.getByTestId("edit-sidebar")).toHaveCount(1);
         await page.getByTestId("rss-title-input").fill(customRssTitle);
-        await Promise.all([
-            page.waitForNavigation({ waitUntil: "domcontentloaded" }),
-            page.getByTestId("save-button").click(),
-        ]);
+        await page.getByTestId("save-button").click();
         await expect(page.getByTestId("edit-sidebar")).toHaveCount(0);
 
         // Fetch RSS feed again - retry until custom title appears (DB write may not be committed yet)
