@@ -157,6 +157,8 @@ npm run dev  # Frontend on port 3000, backend on port 3001
 
 **Committing and Pushing**: Never commit or push without the user's confirmation.
 
+**Branch protection**: Treat `master` as protected — never push directly to it, not even for a one-line change. Every change goes through a pull request, and it is squash-merged from there.
+
 **Merging**: Never merge without the user's confirmation.
 
 **GitHub comments**: Never post comments, reviews or issue replies as the user.
