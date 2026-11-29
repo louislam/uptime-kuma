@@ -127,7 +127,7 @@ npm run dev  # Frontend on port 3000, backend on port 3001
 - 4 spaces indentation, double quotes, Unix line endings (LF), semicolons required
 - Prettier enforces `printWidth: 120`; run `npm run fmt` to format (also run automatically in CI)
 - **Comments**: keep them short (one concise line explaining what/why); no multi-line essays or restating the code
-- **Commits**: one short sentence describing the change; no long body
+- **Commits**: one short sentence describing the change; no long body, no issue or PR number (the PR body carries `Fix #<number>`)
 - **Naming**: JavaScript/TypeScript (camelCase), SQLite (snake_case), CSS/SCSS (kebab-case)
 - **New code**: new files and modules are TypeScript (`*.ts`) with Zod validation for external/DB input; leave existing JavaScript files in JS unless that file is being converted for a reason
 - **No duplicate logic**: one implementation per rule; share it (e.g. an optional preloaded snapshot) instead of copying it for another caller
@@ -149,11 +149,21 @@ npm run dev  # Frontend on port 3000, backend on port 3001
 
 **PR Requirements**: All linters pass, tests pass, code follows style guidelines
 
+**Workflow Changes**: Any change under `.github/workflows/` must be tested in the private repo `louislam/workflow-tester` before merging. Copy the workflow there, point its `github.repository` check at `louislam/workflow-tester`, push it to `main` (`pull_request_target` uses the base branch's copy), then exercise the real events (open a PR, add labels) and check the PR state and comments with `gh`. Test-only edits stay in that repo.
+
 **After Opening a PR**: Watch CI to completion and report failures.
+
+**Linking an issue**: the PR body uses `Fix #<number>`; `Related to`, `Refs` and commit-message mentions do not count as a link.
 
 **Committing and Pushing**: Never commit or push without the user's confirmation.
 
+**Branch protection**: Treat `master` as protected — never push directly to it, not even for a one-line change. Every change goes through a pull request, and it is squash-merged from there.
+
 **Merging**: Never merge without the user's confirmation.
+
+**GitHub comments**: Never post comments, reviews or issue replies as the user.
+
+**Review threads**: Resolve every review thread once its point is addressed.
 
 ## Release & Post-release Checks
 
@@ -168,7 +178,9 @@ After it succeeds, check in this order:
 
 1. **Release**: `gh release view <version> --json isDraft,publishedAt,assets` is not a draft, has `dist.tar.gz`, and `git/ref/tags/<version>` points at the squash merge commit on `2.5.X`.
 2. **Changelog**: generated from PRs only. Base-image work (Node.js version, CA store) is not a PR, so add it by hand with `gh release edit <version> --notes-file notes.md` before publishing.
-3. **Docker Hub and GHCR**: `<version>`, `<version>-slim`, `<version>-rootless`, `<version>-slim-rootless`, plus the aliases `2`, `2-slim`, `2-rootless`, `next`, `next-slim`, `next-rootless` all point at the new build on both `louislam/uptime-kuma` and `ghcr.io/louislam/uptime-kuma`.
+3. **Docker Hub and GHCR**: `<version>`, `<version>-slim`, `<version>-rootless`, `<version>-slim-rootless` exist on **both** `louislam/uptime-kuma` and `ghcr.io/louislam/uptime-kuma`, with the same digest per tag (`docker buildx imagetools inspect`, or the registry HTTP API). Betas also move `beta`, `beta-slim`, `beta-rootless`, `beta-slim-rootless`; final releases move `3`, `3-slim`, `3-rootless`, `3-slim-rootless` and `next`, `next-slim`, `next-rootless`.
+   - Verify GHCR explicitly: a failed push to one registry does not fail the job (`buildImage()` in `extra/release/lib.mjs` ignores the buildx exit status), and `checkTagExists()` only looks at Docker Hub, so a green run can still be half-pushed (issue #8271).
+   - Re-running the `docker-images` job cannot repair a partial push: `checkTagExists()` exits with "Version `<version>` already exists" because the version tag is already on Docker Hub.
 4. **Node.js inside the images**: `docker run --rm --entrypoint node louislam/uptime-kuma:<version> -p process.versions.node` matches the base image (`louislam/uptime-kuma:base2`) on amd64, arm64 and arm/v7.
 5. **App version**: `package.json` on `2.5.X` is `<version>`; the server sends it over Socket.IO as `info.version` (`server/client.js`) and as `User-Agent: Uptime-Kuma/<version>` (`server/uptime-kuma-server.ts`). There is no `/api/version` route.
 6. **Wiki**: `🆙-How-to-Update.md` must contain `git checkout <version> --force`. If the `update-wiki` job did not run, run `RELEASE_VERSION=<version> GITHUB_TOKEN=<token> node extra/release/update-wiki.mjs`.
