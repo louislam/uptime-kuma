@@ -1,10 +1,12 @@
 name: AI code review
 
-# Safety: pull_request (never pull_request_target) so no secret reaches fork code.
-# Fork PRs are skipped, because ATLASCLOUD_API_KEY does not exist for them.
+# Safety: pull_request_target runs in the base repo context so ATLASCLOUD_API_KEY
+# exists for fork PRs, but the fork is NEVER checked out: only its diff text is
+# fetched over the API. opencode runs from the base branch checkout, so config,
+# AGENTS.md and the review prompt always come from this repo.
 # Manual re-review: a maintainer comments "/review" (or "/review full") on the PR.
 on:
-  pull_request:
+  pull_request_target:
     # No `synchronize`: every push would spend tokens. Comment "/review" instead.
     types: [opened, reopened, ready_for_review]
   issue_comment: # zizmor: ignore[dangerous-triggers]
@@ -30,9 +32,8 @@ jobs:
   review:
     if: |
       github.repository == 'louislam/uptime-kuma' && (
-        (github.event_name == 'pull_request' &&
-         github.event.pull_request.draft == false &&
-         github.event.pull_request.head.repo.full_name == github.repository) ||
+        (github.event_name == 'pull_request_target' &&
+         github.event.pull_request.draft == false) ||
         (github.event_name == 'issue_comment' &&
          github.event.issue.pull_request != null &&
          github.event.comment.body != null &&
@@ -49,18 +50,13 @@ jobs:
           COMMENT_ID: ${{ github.event.comment.id }}
         run: gh api --method POST "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT_ID/reactions" -f content=eyes
 
+      # Base branch only. The PR head is never fetched or checked out: with
+      # pull_request_target the fork's files must not reach the runner.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.event.repository.default_branch }}
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 1
           persist-credentials: false
-
-      - name: Checkout the commented pull request
-        if: github.event_name == 'issue_comment'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.issue.number }}
-        run: gh pr checkout "$PR_NUMBER"
 
       - name: Cache OpenCode
         id: cache
@@ -87,21 +83,11 @@ jobs:
           if [ -z "$sha" ]; then
             sha=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
           fi
-          # Only same-repo PRs: a fork PR's diff must never reach a model holding a write token.
-          head_repo=$(gh pr view "$PR_NUMBER" --json headRepositoryOwner,headRepository \
-            --jq '"\(.headRepositoryOwner.login)/\(.headRepository.name)"')
-          same_repo=false
-          [ "$head_repo" = "$GITHUB_REPOSITORY" ] && same_repo=true
-          if [ "$same_repo" != "true" ]; then
-            echo "fork PR from $head_repo: skipping"
-          fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "same_repo=$same_repo" >> "$GITHUB_OUTPUT"
 
       - name: Prepare diff
         id: diff
-        if: steps.mode.outputs.same_repo == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
