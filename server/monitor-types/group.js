@@ -1,4 +1,4 @@
-const { UP, PENDING, DOWN } = require("../../src/util");
+const { UP, PENDING, DOWN, MAINTENANCE } = require("../../src/util");
 const { MonitorType } = require("./monitor-type");
 const Monitor = require("../model/monitor");
 
@@ -19,7 +19,9 @@ class GroupMonitorType extends MonitorType {
             return;
         }
 
-        let worstStatus = UP;
+        const anyChildUp = monitor.getConfigValue("groupMode", "all") === "any";
+        let upCount = 0;
+        let activeCount = 0;
         const downChildren = [];
         const pendingChildren = [];
 
@@ -29,37 +31,41 @@ class GroupMonitorType extends MonitorType {
                 continue;
             }
 
+            activeCount++;
             const label = child.name || `#${child.id}`;
-            const lastBeat = await Monitor.getPreviousHeartbeat(child.id);
+            const status = (await Monitor.getPreviousHeartbeat(child.id))?.status ?? PENDING;
 
-            if (!lastBeat) {
-                if (worstStatus === UP) {
-                    worstStatus = PENDING;
-                }
-                pendingChildren.push(label);
-                continue;
-            }
-
-            if (lastBeat.status === DOWN) {
-                worstStatus = DOWN;
+            if (status === UP) {
+                upCount++;
+            } else if (status === DOWN) {
                 downChildren.push(label);
-            } else if (lastBeat.status === PENDING) {
-                if (worstStatus !== DOWN) {
-                    worstStatus = PENDING;
-                }
+            } else if (status === PENDING) {
                 pendingChildren.push(label);
+            } else if (anyChildUp && status === MAINTENANCE) {
+                // Maintenance leaves availability unknown in OR mode.
+                pendingChildren.push(`${label} (maintenance)`);
             }
         }
 
-        if (worstStatus === UP) {
-            heartbeat.status = UP;
-            heartbeat.msg = "All children up and running";
+        if (anyChildUp && activeCount === 0) {
+            heartbeat.status = PENDING;
+            heartbeat.msg = "No active child monitors";
             return;
         }
 
-        if (worstStatus === PENDING) {
+        if (anyChildUp ? upCount > 0 : downChildren.length === 0 && pendingChildren.length === 0) {
+            heartbeat.status = UP;
+            heartbeat.msg = anyChildUp
+                ? `${upCount} of ${activeCount} active child monitors up`
+                : "All children up and running";
+            return;
+        }
+
+        if (pendingChildren.length > 0 && (anyChildUp || downChildren.length === 0)) {
             heartbeat.status = PENDING;
-            heartbeat.msg = `Pending child monitors: ${pendingChildren.join(", ")}`;
+            heartbeat.msg = anyChildUp
+                ? `Awaiting child monitors: ${pendingChildren.join(", ")}`
+                : `Pending child monitors: ${pendingChildren.join(", ")}`;
             return;
         }
 
