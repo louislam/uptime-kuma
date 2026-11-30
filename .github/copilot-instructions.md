@@ -127,7 +127,7 @@ npm run dev  # Frontend on port 3000, backend on port 3001
 - 4 spaces indentation, double quotes, Unix line endings (LF), semicolons required
 - Prettier enforces `printWidth: 120`; run `npm run fmt` to format (also run automatically in CI)
 - **Comments**: keep them short (one concise line explaining what/why); no multi-line essays or restating the code
-- **Commits**: one short sentence describing the change; no long body
+- **Commits**: one short sentence describing the change; no long body, no issue or PR number (the PR body carries `Fix #<number>`)
 - **Naming**: JavaScript/TypeScript (camelCase), SQLite (snake_case), CSS/SCSS (kebab-case)
 - **New code**: new files and modules are TypeScript (`*.ts`) with Zod validation for external/DB input; leave existing JavaScript files in JS unless that file is being converted for a reason
 - **No duplicate logic**: one implementation per rule; share it (e.g. an optional preloaded snapshot) instead of copying it for another caller
@@ -157,7 +157,13 @@ npm run dev  # Frontend on port 3000, backend on port 3001
 
 **Committing and Pushing**: Never commit or push without the user's confirmation.
 
+**Branch protection**: Treat `master` as protected — never push directly to it, not even for a one-line change. Every change goes through a pull request, and it is squash-merged from there.
+
 **Merging**: Never merge without the user's confirmation.
+
+**GitHub comments**: Never post comments, reviews or issue replies as the user.
+
+**Review threads**: Resolve every review thread once its point is addressed.
 
 ## Release & Post-release Checks
 
