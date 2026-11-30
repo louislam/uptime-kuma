@@ -3,6 +3,7 @@ import assert from "node:assert";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
+const axios = require("axios");
 const Monitor = require("../../server/model/monitor");
 const { MIN_INTERVAL_SECOND, RESPONSE_BODY_LENGTH_MAX } = require("../../src/util");
 
@@ -42,6 +43,26 @@ function preloadFor(id) {
         maintenanceStatus: new Map([[id, false]]),
     };
 }
+
+describe("Monitor.makeAxiosRequest()", () => {
+    test("rethrows the original oauth2-cc network error when there is no response", async () => {
+        const originalRequest = axios.request;
+        const networkError = new Error("socket hangup");
+        const monitor = monitorWith({ auth_method: "oauth2-cc" });
+        axios.request = async () => {
+            throw networkError;
+        };
+
+        try {
+            await assert.rejects(
+                monitor.makeAxiosRequest({ headers: {} }),
+                (error) => error === networkError
+            );
+        } finally {
+            axios.request = originalRequest;
+        }
+    });
+});
 
 describe("Monitor", () => {
     describe("getUrl()", () => {
