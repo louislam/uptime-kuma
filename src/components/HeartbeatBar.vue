@@ -18,13 +18,17 @@
             />
         </div>
         <div
-            v-if="!$root.isMobile && size !== 'small' && beatList.length > 4 && $root.styleElapsedTime !== 'none'"
+            v-if="!$root.isMobile && size !== 'small' && $root.styleElapsedTime !== 'none'"
             class="d-flex justify-content-between align-items-center word"
+            :class="{ 'word-placeholder': !hasTimeline }"
             :style="timeStyle"
         >
-            <div>{{ timeSinceFirstBeat }}</div>
-            <div v-if="$root.styleElapsedTime === 'with-line'" class="connecting-line"></div>
-            <div>{{ timeSinceLastBeat }}</div>
+            <template v-if="hasTimeline">
+                <div>{{ timeSinceFirstBeat }}</div>
+                <div v-if="$root.styleElapsedTime === 'with-line'" class="connecting-line"></div>
+                <div>{{ timeSinceLastBeat }}</div>
+            </template>
+            <div v-else aria-hidden="true">&nbsp;</div>
         </div>
 
         <!-- Custom Tooltip -->
@@ -40,6 +44,7 @@
 
 <script>
 import { claimHeartbeatHistory, releaseHeartbeatHistory, shouldRequestHistory } from "../heartbeat-history";
+import { hasTimelineDuration } from "../heartbeat-timeline";
 import dayjs from "dayjs";
 import { DOWN, UP, PENDING, MAINTENANCE } from "../util.ts";
 import Tooltip from "./Tooltip.vue";
@@ -96,6 +101,16 @@ export default {
          */
         normalizedHeartbeatBarDays() {
             return Math.max(0, Math.min(365, Math.floor(this.heartbeatBarDays || 0)));
+        },
+
+        /**
+         * Whether the monitor has enough heartbeats to show the elapsed-time row.
+         * The row still renders (as a placeholder) for newer monitors so cards
+         * keep equal height on status pages.
+         * @returns {boolean} true when real elapsed-time values should be shown
+         */
+        hasTimeline() {
+            return hasTimelineDuration(this.beatList?.length ?? 0);
         },
 
         /**
@@ -882,6 +897,10 @@ export default {
 .word {
     color: $secondary-text;
     font-size: 12px;
+}
+
+.word-placeholder {
+    visibility: hidden;
 }
 
 .connecting-line {
