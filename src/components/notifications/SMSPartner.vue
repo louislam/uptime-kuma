@@ -20,7 +20,7 @@
             v-model="$parent.notification.smspartnerPhoneNumber"
             type="text"
             minlength="3"
-            maxlength="20"
+            maxlength="200"
             pattern="^[\d+,]+$"
             class="form-control"
             required
