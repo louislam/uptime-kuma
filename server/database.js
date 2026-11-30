@@ -358,14 +358,7 @@ class Database {
                 user: dbConfig.username,
                 password: dbConfig.password,
                 socketPath: dbConfig.socketPath,
-                ...(dbConfig.ssl
-                    ? {
-                          ssl: {
-                              rejectUnauthorized: true,
-                              ...(dbConfig.ca && dbConfig.ca.trim() !== "" ? { ca: [dbConfig.ca] } : {}),
-                          },
-                      }
-                    : {}),
+                ...Database.getMariaDBSSLConfig(dbConfig),
             });
 
             // Set to true, so for example "uptime.kuma", becomes `uptime.kuma`, not `uptime`.`kuma`
@@ -392,14 +385,7 @@ class Database {
                         }
                         return next();
                     },
-                    ...(dbConfig.ssl
-                        ? {
-                              ssl: {
-                                  rejectUnauthorized: true,
-                                  ...(dbConfig.ca && dbConfig.ca.trim() !== "" ? { ca: [dbConfig.ca] } : {}),
-                              },
-                          }
-                        : {}),
+                    ...Database.getMariaDBSSLConfig(dbConfig),
                 },
                 pool: mariadbPoolConfig,
             };
@@ -549,6 +535,23 @@ class Database {
     }
 
     /**
+     * Get the mysql2 SSL options for an external MariaDB/MySQL connection
+     * @param {object} dbConfig The database configuration
+     * @returns {object} `{ ssl }` when SSL is enabled, otherwise an empty object
+     */
+    static getMariaDBSSLConfig(dbConfig) {
+        if (!dbConfig.ssl) {
+            return {};
+        }
+        return {
+            ssl: {
+                rejectUnauthorized: true,
+                ...(dbConfig.ca && dbConfig.ca.trim() !== "" ? { ca: [dbConfig.ca] } : {}),
+            },
+        };
+    }
+
+    /**
      * Create a database connection for better-auth, because better-auth doesn't use knex, so it needs a separate connection.
      * @param {object} dbConfig The database configuration
      * @returns {Pool|BetterSqlite3Database.Database} The database connection
@@ -564,6 +567,7 @@ class Database {
                 password: dbConfig.password,
                 timezone: "Z",
                 ...(dbConfig.socketPath ? { socketPath: dbConfig.socketPath } : {}),
+                ...Database.getMariaDBSSLConfig(dbConfig),
             });
             Database.authMariaDB = database;
         } else if (dbConfig.type === "embedded-mariadb") {
