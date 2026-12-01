@@ -1,5 +1,6 @@
 const { describe, test } = require("node:test");
 const assert = require("node:assert");
+const axios = require("axios");
 const Monitor = require("../../server/model/monitor");
 const Heartbeat = require("../../server/model/heartbeat");
 const { RESPONSE_BODY_LENGTH_DEFAULT } = require("../../src/util");
@@ -33,4 +34,15 @@ describe("Monitor response saving", () => {
 
         assert.strictEqual(await Heartbeat.decodeResponseValue(bean.response), JSON.stringify({ ok: true }));
     });
+});
+
+test("OAuth2 client credentials preserve an Axios error without a response", async () => {
+    const monitor = Object.create(Monitor.prototype);
+    monitor.auth_method = "oauth2-cc";
+    const error = new axios.AxiosError("connect ECONNRESET", "ECONNRESET");
+    const adapter = async () => {
+        throw error;
+    };
+
+    await assert.rejects(monitor.makeAxiosRequest({ adapter }), (actual) => actual === error);
 });
