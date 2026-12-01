@@ -18,8 +18,14 @@
             />
         </div>
         <div
-            v-if="!$root.isMobile && size !== 'small' && beatList.length > 4 && $root.styleElapsedTime !== 'none'"
+            v-if="
+                !$root.isMobile &&
+                size !== 'small' &&
+                $root.styleElapsedTime !== 'none' &&
+                (size === 'mid' || beatList.length > 4)
+            "
             class="d-flex justify-content-between align-items-center word"
+            :class="{ invisible: beatList.length <= 4 }"
             :style="timeStyle"
         >
             <div>{{ timeSinceFirstBeat }}</div>
