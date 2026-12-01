@@ -1783,5 +1783,13 @@
     "OpsiMate URL": "OpsiMate 地址",
     "trigvApiKeyDocs": "Trigv API key 文档",
     "trigvChannelHelp": "输入频道标识符（最多 120 个字符）。留空则使用通用设置。",
-    "trigvDefaultChannel": "General"
+    "trigvDefaultChannel": "General",
+    "kwtsmsTestModeDescription": "测试模式下，kwtSMS 会接收消息，但不会将其传递出去。请用以检查设置，完毕后将其关闭。",
+    "kwtsmsTestMode": "测试模式",
+    "kwtsmsRecipientDescription": "一个或多个采用国际通用格式的号码，以逗号分隔（例如 965XXXXXXXX）。空格以及开头的“+”或“00”会被移除。",
+    "kwtsmsSenderIdDescription": "在 kwtSMS 账户中注册的发信人 ID（Sender ID）。KWT-SMS 是一个测试用发送者标识；在生产环境中，请使用自有的发信人 ID。",
+    "kwtsmsSenderId": "发信人 ID",
+    "kwtsmsApiCredentialsDescription": "请使用 kwtSMS API 用户名和 API 密码（而非账户绑定的手机号码）。可在 kwtSMS 账户的“API”部分找到这些信息（参见 {here}）。",
+    "legacyAPIKeyMsg": "2.x 版本的旧版密钥仅适用于 Prometheus 的 `/metrics` 接口。",
+    "Legacy API Keys": "旧版 API 密钥"
 }
