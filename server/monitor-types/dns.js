@@ -40,8 +40,10 @@ class DnsMonitorType extends MonitorType {
                 break;
 
             case "TXT":
+                // A TXT record longer than 255 characters (e.g. DKIM) comes back as several strings
+                dnsRes = dnsRes.map((strings) => strings.join(""));
                 dnsMessage = `Records: ${dnsRes.join(" | ")}`;
-                conditionsResult = dnsRes.flat().some((record) => handleConditions({ record }));
+                conditionsResult = dnsRes.some((record) => handleConditions({ record }));
                 break;
 
             case "CNAME":
