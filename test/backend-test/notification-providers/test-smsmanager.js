@@ -25,4 +25,15 @@ describe("SMSManager notification provider", () => {
 
         assert.strictEqual(new URL(requestedUrls[0]).searchParams.get("gateway"), "economy");
     });
+
+    test("send() keeps &, #, % and + in the message and number", async () => {
+        await new SMSManager().send(
+            { smsmanagerApiKey: "key", numbers: "+420777123456", messageType: "high" },
+            "[R&D API] [🔴 Down] Error #5: 100% packet loss"
+        );
+
+        const params = new URL(requestedUrls[0]).searchParams;
+        assert.strictEqual(params.get("message"), "[R&D API] [ Down] Error #5: 100% packet loss");
+        assert.strictEqual(params.get("number"), "+420777123456");
+    });
 });
