@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import http from "node:http";
 import https from "node:https";
 import BetterSqlite3 from "better-sqlite3";
-import { DOWN, PENDING, UP } from "../../src/util";
+import { DOWN, MAINTENANCE, PENDING, UP } from "../../src/util";
 
 const require = createRequire(import.meta.url);
 const { UptimeKumaServer } = require("../../server/uptime-kuma-server");
@@ -422,12 +422,28 @@ describe("Group beat notifications", () => {
         { name: "does not repeat an outage after pending", history: [DOWN, PENDING], status: DOWN, alerts: [] },
         { name: "alerts on the first failure after pending", history: [PENDING], status: DOWN, alerts: [DOWN] },
         { name: "keeps the existing AND behavior", history: [DOWN, PENDING], status: UP, alerts: [], mode: "all" },
+        {
+            name: "alerts when the remaining child goes down during maintenance",
+            history: [UP],
+            status: DOWN,
+            maintenance: true,
+            alerts: [DOWN],
+        },
+        {
+            name: "resends an outage alert during maintenance when configured",
+            history: [DOWN],
+            status: DOWN,
+            maintenance: true,
+            resendInterval: 1,
+            alerts: [DOWN],
+        },
     ];
 
-    for (const { name, history, status, alerts, mode = "any" } of cases) {
+    for (const { name, history, status, alerts, mode = "any", maintenance = false, resendInterval = 0 } of cases) {
         test(name, { timeout: 5000 }, async (t) => {
             const monitor = fakeMonitor("");
             monitor.type = "group";
+            monitor.resendInterval = resendInterval;
             monitor.applyClientConfig({ groupMode: mode });
             monitor.isStop = true; // Run a single check against stored heartbeat history.
 
@@ -440,8 +456,13 @@ describe("Group beat notifications", () => {
             for (const previousStatus of history) {
                 insertBeat.run(monitor.id, previousStatus);
             }
-            const childId = monitor.id + 1;
-            insertBeat.run(childId, status);
+            const children = [{ id: monitor.id + 1, active: 1 }];
+            insertBeat.run(children[0].id, status);
+            if (maintenance) {
+                const childId = monitor.id + 2;
+                children.push({ id: childId, active: 1 });
+                insertBeat.run(childId, MAINTENANCE);
+            }
 
             const previousType = UptimeKumaServer.monitorTypeList.group;
             UptimeKumaServer.monitorTypeList.group = new GroupMonitorType();
@@ -455,7 +476,7 @@ describe("Group beat notifications", () => {
             t.mock.method(UptimeKumaServer, "getInstance", () => ({
                 sendMaintenanceListToDashboard: async () => {},
             }));
-            t.mock.method(Monitor, "getChildren", async () => [{ id: childId, active: 1 }]);
+            t.mock.method(Monitor, "getChildren", async () => children);
             t.mock.method(Monitor, "isUnderMaintenance", async () => false);
             t.mock.method(Monitor, "sendStats", async () => {});
             const notifiedStatuses: number[] = [];

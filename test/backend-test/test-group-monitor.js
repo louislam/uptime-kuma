@@ -74,13 +74,24 @@ describe("Group monitor", () => {
         assert.equal((await check()).status, PENDING);
     });
 
-    test("treats maintenance as unknown availability in OR mode", async (t) => {
-        const statuses = [DOWN, MAINTENANCE];
-        const check = setupGroup(t, statuses);
-        assert.deepEqual(await check(), { status: PENDING, msg: "Awaiting child monitors: Child 2 (maintenance)" });
+    test("uses the failure path when the only child outside maintenance is DOWN", async (t) => {
+        const check = setupGroup(t, [DOWN, MAINTENANCE]);
+        await assert.rejects(check, /Child monitors down: Child 1$/);
+    });
 
-        statuses[0] = UP;
-        assert.equal((await check()).status, UP);
+    test("reports PENDING when every active child is under maintenance", async (t) => {
+        const check = setupGroup(t, [MAINTENANCE, MAINTENANCE, UP], { paused: [2] });
+        assert.deepEqual(await check(), { status: PENDING, msg: "All active child monitors under maintenance" });
+    });
+
+    test("reports UP for a reachable child during another child's maintenance", async (t) => {
+        const check = setupGroup(t, [UP, MAINTENANCE]);
+        assert.deepEqual(await check(), { status: UP, msg: "1 of 2 active child monitors up" });
+    });
+
+    test("still reports PENDING for a child awaiting a check during maintenance", async (t) => {
+        const check = setupGroup(t, [DOWN, MAINTENANCE, PENDING, null]);
+        assert.deepEqual(await check(), { status: PENDING, msg: "Awaiting child monitors: Child 3, Child 4" });
     });
 
     test("recovers as soon as one child is UP", async (t) => {

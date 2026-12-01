@@ -22,6 +22,7 @@ class GroupMonitorType extends MonitorType {
         const anyChildUp = monitor.getConfigValue("groupMode", "all") === "any";
         let upCount = 0;
         let activeCount = 0;
+        let maintenanceCount = 0;
         const downChildren = [];
         const pendingChildren = [];
 
@@ -41,15 +42,16 @@ class GroupMonitorType extends MonitorType {
                 downChildren.push(label);
             } else if (status === PENDING) {
                 pendingChildren.push(label);
-            } else if (anyChildUp && status === MAINTENANCE) {
-                // Maintenance leaves availability unknown in OR mode.
-                pendingChildren.push(`${label} (maintenance)`);
+            } else if (status === MAINTENANCE) {
+                // Maintenance does not block a decision based on the other children.
+                maintenanceCount++;
             }
         }
 
-        if (anyChildUp && activeCount === 0) {
+        if (anyChildUp && activeCount === maintenanceCount) {
             heartbeat.status = PENDING;
-            heartbeat.msg = "No active child monitors";
+            heartbeat.msg =
+                activeCount === 0 ? "No active child monitors" : "All active child monitors under maintenance";
             return;
         }
 
