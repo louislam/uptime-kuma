@@ -101,6 +101,7 @@ const SendGrid = require("./notification-providers/send-grid");
 const TurboSMTP = require("./notification-providers/turbosmtp");
 const Brevo = require("./notification-providers/brevo");
 const Resend = require("./notification-providers/resend");
+const Sendora = require("./notification-providers/sendora");
 const YZJ = require("./notification-providers/yzj");
 const AmootSMS = require("./notification-providers/amootsms");
 const SMSPlanet = require("./notification-providers/sms-planet");
@@ -228,6 +229,7 @@ class Notification {
             new WxPusher(),
             new Brevo(),
             new Resend(),
+            new Sendora(),
             new YZJ(),
             new AmootSMS(),
             new SMSPlanet(),

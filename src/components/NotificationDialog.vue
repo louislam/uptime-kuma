@@ -295,6 +295,7 @@ export default {
                 MicrosoftGraph: this.$t("Microsoft Graph Email"),
                 Resend: "Resend",
                 SendGrid: "SendGrid",
+                Sendora: "Sendora",
                 smtp: this.$t("smtp"),
                 TurboSMTP: "TurboSMTP",
             };

@@ -1661,5 +1661,9 @@
     "kwtsmsSenderIdDescription": "A Sender ID registered in your kwtSMS account. KWT-SMS is a shared test sender; use your own Sender ID in production.",
     "kwtsmsRecipientDescription": "One or more numbers in international format, separated by a comma (for example 965XXXXXXXX). Spaces and a leading + or 00 are removed.",
     "kwtsmsTestMode": "Test mode",
-    "kwtsmsTestModeDescription": "kwtSMS accepts the message but does not deliver it. Use it to check the setup, then turn it off."
+    "kwtsmsTestModeDescription": "kwtSMS accepts the message but does not deliver it. Use it to check the setup, then turn it off.",
+    "From Name": "From Name",
+    "sendoraServerKey": "Server Key",
+    "sendoraServerKeyHelp": "Create one on the API keys tab of your server at {0}",
+    "sendoraFromEmailHelp": "An address on a domain that is verified in your Sendora account"
 }
