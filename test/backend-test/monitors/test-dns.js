@@ -1,36 +1,66 @@
-const { describe, test, afterEach, mock } = require("node:test");
+const { describe, test, before, after } = require("node:test");
 const assert = require("node:assert");
-const { R } = require("redbean-node");
+const dns2 = require("dns2");
+const TestDB = require("../../mock-testdb");
 const { UP } = require("../../../src/util");
 const { DnsMonitorType } = require("../../../server/monitor-types/dns");
 
-describe("DNS monitor TXT records", () => {
-    afterEach(() => mock.restoreAll());
+const testDb = new TestDB("./data/test-dns");
 
-    // A TXT record longer than 255 characters (e.g. a DKIM key) is returned as several strings
-    const firstChunk = "v=DKIM1; k=rsa; p=" + "A".repeat(237);
-    const secondChunk = "B".repeat(150);
-    const dkimRecord = firstChunk + secondChunk;
+describe("DNS monitor TXT records", () => {
+    // A TXT record longer than 255 characters (e.g. a DKIM key) is sent as several strings
+    const firstString = "v=DKIM1; k=rsa; p=" + "A".repeat(237);
+    const secondString = "B".repeat(150);
+    const dkimRecord = firstString + secondString;
+    const expectedMessage = `Records: ${dkimRecord} | v=spf1 -all`;
+
+    let server;
+    let port;
+
+    before(async () => {
+        await testDb.create();
+
+        const { Packet } = dns2;
+        server = dns2.createServer({
+            udp: true,
+            handle: (request, send) => {
+                const response = Packet.createResponseFromRequest(request);
+                const [question] = request.questions;
+                for (const data of [[firstString, secondString], "v=spf1 -all"]) {
+                    response.answers.push({
+                        name: question.name,
+                        type: Packet.TYPE.TXT,
+                        class: Packet.CLASS.IN,
+                        ttl: 300,
+                        data,
+                    });
+                }
+                send(response);
+            },
+        });
+        await server.listen({ udp: { port: 0, address: "127.0.0.1" } });
+        port = server.addresses().udp.port;
+    });
+
+    after(async () => {
+        await server.close();
+        await testDb.destroy();
+    });
 
     /**
-     * Run check() against a mocked TXT answer
+     * Run check() against the local DNS server
      * @param {object[]} conditions Monitor conditions
      * @returns {Promise<object>} The heartbeat
      */
     async function checkTxt(conditions) {
-        const dnsMonitor = new DnsMonitorType();
-        mock.method(dnsMonitor, "resolveDnsResolverServers", async () => ["1.1.1.1"]);
-        mock.method(dnsMonitor, "dnsResolve", async () => [[firstChunk, secondChunk], ["v=spf1 -all"]]);
-        mock.method(R, "exec", async () => {});
-
         const heartbeat = {};
-        await dnsMonitor.check(
+        await new DnsMonitorType().check(
             {
                 id: 1,
                 hostname: "selector._domainkey.example.com",
-                dns_resolve_server: "1.1.1.1",
+                dns_resolve_server: "127.0.0.1",
                 dns_resolve_type: "TXT",
-                port: 53,
+                port,
                 conditions: JSON.stringify(conditions),
             },
             heartbeat,
@@ -43,7 +73,7 @@ describe("DNS monitor TXT records", () => {
         const heartbeat = await checkTxt([]);
 
         assert.strictEqual(heartbeat.status, UP);
-        assert.strictEqual(heartbeat.msg, `Records: ${dkimRecord} | v=spf1 -all`);
+        assert.strictEqual(heartbeat.msg, expectedMessage);
     });
 
     test("check() matches a condition against the whole of a long TXT record", async () => {
