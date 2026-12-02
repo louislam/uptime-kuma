@@ -9,7 +9,7 @@ const { R } = require("redbean-node");
 const Monitor = require("../../server/model/monitor");
 const { Notification } = require("../../server/notification");
 const { Prometheus } = require("../../server/prometheus");
-const { UP, sleep } = require("../../src/util");
+const { UP, DOWN, sleep } = require("../../src/util");
 const TestDB = require("../mock-testdb");
 
 const testDb = new TestDB("./data/test-monitor-http-client");
@@ -30,6 +30,13 @@ const ENCODERS = {
 const NTLM_USER = "monitor";
 const NTLM_DOMAIN = "EXAMPLE";
 const NTLM_NT_HASH_OF_PASSWORD = Buffer.from("8846f7eaee8fb117ad06bdd830b7586c", "hex");
+const NTLM_MONITOR = {
+    auth_method: "ntlm",
+    basic_auth_user: NTLM_USER,
+    basic_auth_pass: "password",
+    authDomain: NTLM_DOMAIN,
+    authWorkstation: "WORKSTATION",
+};
 
 /**
  * Poll until fn() returns a truthy value.
@@ -156,6 +163,7 @@ let baseURL;
 let io;
 const acceptEncodingByPath = new Map();
 const ntlmChallenges = new WeakMap();
+let ntlmType3Count = 0;
 
 /**
  * Handle a request that requires NTLM authentication.
@@ -166,16 +174,13 @@ const ntlmChallenges = new WeakMap();
  */
 function handleNtlm(req, res) {
     const match = /^NTLM (\S+)$/.exec(req.headers.authorization || "");
-    if (!match) {
-        res.writeHead(401, { "WWW-Authenticate": "NTLM" });
-        res.end("unauthorized");
-        return;
-    }
-
-    const msg = Buffer.from(match[1], "base64");
+    const msg = Buffer.from(match?.[1] ?? "", "base64");
     const type = msg.toString("ascii", 0, 8) === "NTLMSSP\0" ? msg.readUInt32LE(8) : 0;
     const challenge = ntlmChallenges.get(req.socket);
     ntlmChallenges.delete(req.socket);
+    if (type === 3) {
+        ntlmType3Count++;
+    }
 
     if (type === 1) {
         const newChallenge = crypto.randomBytes(8);
@@ -185,8 +190,9 @@ function handleNtlm(req, res) {
     } else if (type === 3 && challenge && isValidType3Message(msg, challenge)) {
         sendEncoded(req, res, { status: "authenticated", keyword: KEYWORD });
     } else {
-        // Wrong credentials, type 3 on another connection than its type 1, or garbage
-        res.writeHead(403);
+        // No or garbage authorization, wrong credentials, or type 3 on another connection
+        // than its type 1. Like IIS, start over with a new NTLM challenge.
+        res.writeHead(401, { "WWW-Authenticate": "NTLM" });
         res.end("ntlm authentication failed");
     }
 }
@@ -252,6 +258,9 @@ describe("HTTP monitor client", () => {
             acceptEncodingByPath.set(path, req.headers["accept-encoding"]);
             if (path.startsWith("/ntlm")) {
                 handleNtlm(req, res);
+            } else if (path === "/forbidden") {
+                res.writeHead(403);
+                res.end("forbidden");
             } else {
                 sendEncoded(req, res, { status: "ok", keyword: KEYWORD });
             }
@@ -322,13 +331,53 @@ describe("HTTP monitor client", () => {
             jsonPath: "status",
             jsonPathOperator: "==",
             expectedValue: "authenticated",
-            auth_method: "ntlm",
-            basic_auth_user: NTLM_USER,
-            basic_auth_pass: "password",
-            authDomain: NTLM_DOMAIN,
-            authWorkstation: "WORKSTATION",
+            ...NTLM_MONITOR,
         });
 
         assert.strictEqual(heartbeat.status, UP, heartbeat.msg);
+    });
+
+    test("NTLM monitor is down after one handshake when credentials are wrong", async () => {
+        ntlmType3Count = 0;
+        const heartbeat = await runMonitor({
+            name: "ntlm-wrong-password",
+            type: "http",
+            url: `${baseURL}/ntlm`,
+            ...NTLM_MONITOR,
+            basic_auth_pass: "wrong-password",
+        });
+
+        assert.strictEqual(heartbeat.status, DOWN);
+        assert.match(heartbeat.msg, /status code 401/);
+        assert.strictEqual(ntlmType3Count, 1);
+    });
+
+    test("NTLM monitor reports the status of a response without NTLM challenge", async () => {
+        const heartbeat = await runMonitor({
+            name: "ntlm-forbidden",
+            type: "http",
+            url: `${baseURL}/forbidden`,
+            ...NTLM_MONITOR,
+        });
+
+        assert.strictEqual(heartbeat.status, DOWN);
+        assert.match(heartbeat.msg, /status code 403/);
+    });
+
+    test("NTLM monitor reports connection errors", async () => {
+        const closedServer = http.createServer();
+        await new Promise((resolve) => closedServer.listen(0, "127.0.0.1", resolve));
+        const { port } = closedServer.address();
+        await new Promise((resolve) => closedServer.close(resolve));
+
+        const heartbeat = await runMonitor({
+            name: "ntlm-connection-refused",
+            type: "http",
+            url: `http://127.0.0.1:${port}/ntlm`,
+            ...NTLM_MONITOR,
+        });
+
+        assert.strictEqual(heartbeat.status, DOWN);
+        assert.match(heartbeat.msg, /ECONNREFUSED/);
     });
 });
