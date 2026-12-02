@@ -61,7 +61,7 @@ function calculateDES(key, message) {
 	}
 
 	const des = desjs.DES.create({ type: 'encrypt', key: desKey });
-	return des.update(message);
+	return Buffer.from(des.update(message));
 }
 
 function createNTLMResponse(challenge, ntlmhash) {

@@ -25,3 +25,27 @@ describe("NTLM hash", () => {
         });
     });
 });
+
+// NTLMv1 vectors from "The NTLM Authentication Protocol and Security Support Provider" (Davenport)
+describe("NTLMv1 (DES)", () => {
+    const password = "SecREt01";
+    const challenge = Buffer.from("0123456789abcdef", "hex");
+
+    test("createLMHash() returns the documented LM hash", () => {
+        assert.strictEqual(hash.createLMHash(password).toString("hex"), "ff3750bcc2b22412c2265b23734e0dac");
+    });
+
+    test("createLMResponse() returns the documented LM response", () => {
+        assert.strictEqual(
+            hash.createLMResponse(challenge, hash.createLMHash(password)).toString("hex"),
+            "c337cd5cbd44fc9782a667af6d427c6de67c20c2d3e77c56"
+        );
+    });
+
+    test("createNTLMResponse() returns the documented NTLM response", () => {
+        assert.strictEqual(
+            hash.createNTLMResponse(challenge, hash.createNTLMHash(password)).toString("hex"),
+            "25a98c1c31e81847466b29b2df4680f39958fb8c213a9cc6"
+        );
+    });
+});
