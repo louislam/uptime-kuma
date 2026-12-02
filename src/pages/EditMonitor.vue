@@ -4246,8 +4246,17 @@ message HealthCheckResponse {
 
                 // Root zone "." is valid for DNS but not recognized by isFQDN
                 const isRootZone = this.monitor.type === "dns" && hostname === ".";
+                // Link-local IPv6 addresses with a zone ID (RFC 4007, e.g. fe80::1%eth0)
+                // are not accepted by validator's isIP()
+                const zoneIndex = hostname.indexOf("%");
+                const isIPv6WithZone =
+                    this.monitor.type === "ping" &&
+                    zoneIndex !== -1 &&
+                    isIP(hostname.slice(0, zoneIndex), 6) &&
+                    /^[a-zA-Z0-9._-]+$/.test(hostname.slice(zoneIndex + 1));
                 if (
                     !isRootZone &&
+                    !isIPv6WithZone &&
                     !isFQDN(hostname, {
                         allow_wildcard: this.monitor.type === "dns",
                         require_tld: false,

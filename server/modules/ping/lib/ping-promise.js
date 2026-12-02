@@ -28,8 +28,8 @@ function _probe(addr, config) {
     // Do not reassign function argument
     var _config = config || {};
 
-    // An IPv6 literal is only reachable over IPv6, whatever the caller asked
-    var isIPv6Literal = net.isIPv6(addr.replace(/^\[|\]$/g, ''));
+    // An IPv6 literal (with optional RFC 4007 zone ID) is only reachable over IPv6, whatever the caller asked
+    var isIPv6Literal = net.isIPv6(addr.replace(/^\[|\]$/g, '').replace(/%[^%]+$/, ''));
     if (isIPv6Literal) {
         _config.v6 = true;
     } else if (_config.v6 === undefined) {

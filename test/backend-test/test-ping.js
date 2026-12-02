@@ -88,6 +88,41 @@ describe("Monitor Type: ping", () => {
             return true;
         });
     });
+
+    test("should treat IPv6 link-local addresses with a zone ID as IPv6 literals", async () => {
+        const child = new EventEmitter();
+        child.stdout = new EventEmitter();
+        child.stderr = new EventEmitter();
+        const realSpawn = cp.spawn;
+        const realPlatform = os.platform;
+        let spawnedCmd = null;
+        let spawnedArgs = null;
+        cp.spawn = (cmd, args) => {
+            spawnedCmd = cmd;
+            spawnedArgs = args;
+            setImmediate(() => {
+                child.stdout.emit(
+                    "data",
+                    Buffer.from(
+                        "PING6(56=40+8+8 bytes) fe80::2%eth0 --> fe80::1%eth0\n" +
+                            "16 bytes from fe80::1%eth0, icmp_seq=0 hlim=64 time=0.5 ms\n"
+                    )
+                );
+                child.emit("close", 0);
+            });
+            return child;
+        };
+        os.platform = () => "darwin";
+        try {
+            const res = await ping.promise.probe("fe80::1%eth0", { v6: false, min_reply: 1 });
+            assert.strictEqual(res.alive, true);
+            assert.ok(spawnedCmd.includes("ping6"), `Expected ping6 on darwin, got ${spawnedCmd}`);
+            assert.ok(spawnedArgs.includes("fe80::1%eth0"));
+        } finally {
+            cp.spawn = realSpawn;
+            os.platform = realPlatform;
+        }
+    });
 });
 
 describe("Ping output encoding on Windows", () => {
