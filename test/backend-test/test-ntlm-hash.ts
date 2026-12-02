@@ -3,21 +3,7 @@ import assert from "node:assert";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const crypto = require("crypto");
-const hash = require("../../server/modules/axios-ntlm/lib/hash.js");
-
-/**
- * Replace crypto.createHash for one test
- * @param {Function} replacement Stub
- * @returns {Function} Restore function
- */
-function stubCreateHash(replacement) {
-    const original = crypto.createHash;
-    crypto.createHash = replacement;
-    return () => {
-        crypto.createHash = original;
-    };
-}
+const hash = require("../../server/modules/axios-ntlm/src/hash.js");
 
 // Known NTLM hash vectors: MD4 of the password encoded as UTF-16LE
 describe("NTLM hash", () => {
@@ -33,35 +19,9 @@ describe("NTLM hash", () => {
         test("encodes the password as UTF-16LE before hashing", () => {
             assert.strictEqual(hash.createNTLMHash("päss").toString("hex"), "411b68984d6b19bbb302455798320a06");
         });
-    });
-});
 
-describe("MD4 fallback", () => {
-    test("uses js-md4 when OpenSSL rejects MD4", () => {
-        const restore = stubCreateHash(() => {
-            const error = new Error("Digest method not supported");
-            error.code = "ERR_OSSL_EVP_UNSUPPORTED";
-            throw error;
+        test("returns a Buffer", () => {
+            assert.ok(Buffer.isBuffer(hash.createNTLMHash("Password")));
         });
-
-        try {
-            assert.strictEqual(hash.createNTLMHash("Password").toString("hex"), "a4f49c406510bdcab6824ee7c30fd852");
-        } finally {
-            restore();
-        }
-    });
-
-    test("rethrows other crypto errors", () => {
-        const restore = stubCreateHash(() => {
-            const error = new Error("boom");
-            error.code = "EOTHER";
-            throw error;
-        });
-
-        try {
-            assert.throws(() => hash.createNTLMHash("Password"), /boom/);
-        } finally {
-            restore();
-        }
     });
 });

@@ -16,7 +16,7 @@ import type { TLSSocket } from "tls";
 const { R } = require("redbean-node");
 const { log, badgeConstants } = require("../src/util");
 const chroma = require("chroma-js");
-const { NtlmClient } = require("./modules/axios-ntlm/lib/ntlmClient.js");
+const { NtlmClient } = require("./modules/axios-ntlm/src/ntlmClient");
 const { Settings } = require("./settings");
 const RadiusClient = require("./radius-client");
 const oidc = require("openid-client");
