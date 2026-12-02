@@ -86,6 +86,14 @@ export function currentLocale() {
             if (regionalLocale in messages) {
                 return regionalLocale;
             }
+            // The region code is not always the upper-cased language code,
+            // e.g. "cs" is registered as "cs-CZ", so try any regional variant
+            const regionalFallback = Object.keys(messages)
+                .sort()
+                .find((key) => key.startsWith(`${locale}-`));
+            if (regionalFallback) {
+                return regionalFallback;
+            }
         } else {
             // Some locales are further specified such as "en-US".
             // If we only have a generic locale for this, we can use it too
