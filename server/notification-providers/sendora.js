@@ -1,9 +1,6 @@
 const NotificationProvider = require("./notification-provider");
 const axios = require("axios");
 
-// Sendora refuses a longer subject, as RFC 5322 limits a line to 998 characters
-const MAX_SUBJECT_LENGTH = 998;
-
 class Sendora extends NotificationProvider {
     name = "Sendora";
 
@@ -20,16 +17,14 @@ class Sendora extends NotificationProvider {
         if (heartbeatJSON) {
             body = `${msg}\nTime (${heartbeatJSON["timezone"]}): ${heartbeatJSON["localDateTime"]}`;
         }
-        if ((monitorJSON && heartbeatJSON) || msg.endsWith("Testing")) {
-            const customSubject = notification.customSubject?.trim() || "";
-            const customBody = notification.customBody?.trim() || "";
-            if (customSubject !== "") {
-                subject = await this.renderTemplate(customSubject, msg, monitorJSON, heartbeatJSON);
-            }
-            if (customBody !== "") {
-                useHTMLBody = notification.htmlBody || false;
-                body = await this.renderTemplate(customBody, msg, monitorJSON, heartbeatJSON);
-            }
+        const customSubject = notification.customSubject?.trim() || "";
+        const customBody = notification.customBody?.trim() || "";
+        if (customSubject !== "") {
+            subject = await this.renderTemplate(customSubject, msg, monitorJSON, heartbeatJSON);
+        }
+        if (customBody !== "") {
+            useHTMLBody = notification.htmlBody || false;
+            body = await this.renderTemplate(customBody, msg, monitorJSON, heartbeatJSON);
         }
 
         const fromEmail = notification.sendoraFromEmail?.trim();
@@ -39,7 +34,8 @@ class Sendora extends NotificationProvider {
             to: this.parseAddresses(notification.sendoraToEmail),
             cc: this.parseAddresses(notification.sendoraCcEmail),
             bcc: this.parseAddresses(notification.sendoraBccEmail),
-            subject: this.limitSubject(subject),
+            // Sendora rejects a subject longer than 998 characters
+            subject: subject.slice(0, 998),
             [useHTMLBody ? "html" : "text"]: body,
         };
 
@@ -50,10 +46,7 @@ class Sendora extends NotificationProvider {
                     "Content-Type": "application/json",
                 },
             });
-            const result = await axios.post("https://api.sendora.se/v1/email", data, config);
-            if (result.data?.test === true) {
-                return "Accepted by a Sendora test server, which delivers no email.";
-            }
+            await axios.post("https://api.sendora.se/v1/email", data, config);
             return okMsg;
         } catch (error) {
             this.throwGeneralAxiosError(error);
@@ -73,20 +66,6 @@ class Sendora extends NotificationProvider {
             .split(",")
             .map((address) => address.trim())
             .filter((address) => address !== "");
-    }
-
-    /**
-     * Shortens a subject to the length Sendora accepts
-     * @param {string} subject Subject to send
-     * @returns {string} The subject, at most 998 UTF-16 code units long
-     */
-    limitSubject(subject) {
-        if (subject.length <= MAX_SUBJECT_LENGTH) {
-            return subject;
-        }
-        const cut = subject.slice(0, MAX_SUBJECT_LENGTH);
-        // An emoji takes two code units, so never keep only the first
-        return /[\uD800-\uDBFF]$/.test(cut) ? cut.slice(0, -1) : cut;
     }
 }
 
