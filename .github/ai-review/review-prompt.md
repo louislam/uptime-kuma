@@ -18,14 +18,16 @@ If the diff is over 600 KB, review the first 600 KB and say so in the summary.
 
 Read `.ai-review/pr.diff` first. Read the surrounding source when the diff alone is ambiguous. Use `gh pr view $PR_NUMBER --json title,body,files` and `gh issue view` for context. Read `.github/ai-review/security-checklist.md` and apply it to the changed lines.
 
-Also read the project rules and treat them as requirements the change must satisfy: `.github/copilot-instructions.md` (style, PR requirements, CI and release constraints) and `AGENTS.md`. Skip anything about contribution policy for humans; only the technical rules matter here.
+Also read the project rules in full and treat them as requirements the change must satisfy: `.github/copilot-instructions.md` (style, PR requirements, CI and release constraints) and `AGENTS.md`. Skip anything about contribution policy for humans; only the technical rules matter here.
 
 Report only what a maintainer would block a merge for:
 
 - Correctness bugs, wrong error handling, race conditions, resource leaks, broken null handling.
 - Data loss, migration or compatibility breaks, security issues.
 - Missing validation on external or database input.
-- Tests that do not cover the change.
+- Tests that do not cover the change. For a notification provider, a test that mocks the third party's HTTP
+  call is not coverage: CI cannot reach the service, so require the Testing screenshot from
+  `PULL_REQUEST_TEMPLATE.md` (real Test button, real key, one failure case) and report its absence.
 - Regressions for existing users, config, or the release process.
 
 Never report style, formatting, naming, comment nits, refactor suggestions, or anything you cannot tie to a concrete line. Verify each line number by counting in the diff's new side. Prefer 3 solid findings over 15 weak ones; never invent one.
