@@ -358,14 +358,7 @@ class Database {
                 user: dbConfig.username,
                 password: dbConfig.password,
                 socketPath: dbConfig.socketPath,
-                ...(dbConfig.ssl
-                    ? {
-                          ssl: {
-                              rejectUnauthorized: true,
-                              ...(dbConfig.ca && dbConfig.ca.trim() !== "" ? { ca: [dbConfig.ca] } : {}),
-                          },
-                      }
-                    : {}),
+                ...Database.getMariaDBSSLConfig(dbConfig),
             });
 
             // Set to true, so for example "uptime.kuma", becomes `uptime.kuma`, not `uptime`.`kuma`
@@ -392,14 +385,7 @@ class Database {
                         }
                         return next();
                     },
-                    ...(dbConfig.ssl
-                        ? {
-                              ssl: {
-                                  rejectUnauthorized: true,
-                                  ...(dbConfig.ca && dbConfig.ca.trim() !== "" ? { ca: [dbConfig.ca] } : {}),
-                              },
-                          }
-                        : {}),
+                    ...Database.getMariaDBSSLConfig(dbConfig),
                 },
                 pool: mariadbPoolConfig,
             };
@@ -453,9 +439,6 @@ class Database {
         } else if (dbConfig.type.endsWith("mariadb")) {
             await this.initMariaDB();
         }
-
-        // Also connect better-auth
-        auth(true);
     }
 
     /**
@@ -546,6 +529,26 @@ class Database {
                 throw e;
             }
         }
+
+        // Init better-auth only after the migrations, so its schema check sees the migrated tables
+        auth(true);
+    }
+
+    /**
+     * Get the mysql2 SSL options for an external MariaDB/MySQL connection
+     * @param {object} dbConfig The database configuration
+     * @returns {object} `{ ssl }` when SSL is enabled, otherwise an empty object
+     */
+    static getMariaDBSSLConfig(dbConfig) {
+        if (!dbConfig.ssl) {
+            return {};
+        }
+        return {
+            ssl: {
+                rejectUnauthorized: true,
+                ...(dbConfig.ca && dbConfig.ca.trim() !== "" ? { ca: [dbConfig.ca] } : {}),
+            },
+        };
     }
 
     /**
@@ -564,6 +567,7 @@ class Database {
                 password: dbConfig.password,
                 timezone: "Z",
                 ...(dbConfig.socketPath ? { socketPath: dbConfig.socketPath } : {}),
+                ...Database.getMariaDBSSLConfig(dbConfig),
             });
             Database.authMariaDB = database;
         } else if (dbConfig.type === "embedded-mariadb") {
@@ -860,6 +864,11 @@ class Database {
             }
         }
         log.info("db", "Database closed");
+
+        // Stop Embedded MariaDB if this process started it, so CLI tools can exit
+        if (Database.dbConfig.type === "embedded-mariadb" && EmbeddedMariaDB.hasInstance()) {
+            EmbeddedMariaDB.getInstance().stop();
+        }
 
         process.removeListener("unhandledRejection", listener);
     }
