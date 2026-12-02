@@ -4,6 +4,7 @@ const { describe, test, before, after } = require("node:test");
 const assert = require("node:assert");
 const crypto = require("node:crypto");
 const http = require("node:http");
+const https = require("node:https");
 const zlib = require("node:zlib");
 const { R } = require("redbean-node");
 const Monitor = require("../../server/model/monitor");
@@ -11,6 +12,7 @@ const { Notification } = require("../../server/notification");
 const { Prometheus } = require("../../server/prometheus");
 const { UP, DOWN, sleep } = require("../../src/util");
 const TestDB = require("../mock-testdb");
+const { TEST_CERT, TEST_KEY } = require("../tls-test-cert");
 
 const testDb = new TestDB("./data/test-monitor-http-client");
 
@@ -159,7 +161,9 @@ function isValidType3Message(msg, challenge) {
 }
 
 let server;
+let tlsServer;
 let baseURL;
+let tlsBaseURL;
 let io;
 const acceptEncodingByPath = new Map();
 const ntlmChallenges = new WeakMap();
@@ -253,7 +257,7 @@ describe("HTTP monitor client", () => {
 
         io = { to: () => ({ emit: () => {} }), sockets: { adapter: { rooms: new Map() } } };
 
-        server = http.createServer((req, res) => {
+        const handler = (req, res) => {
             const path = new URL(req.url, "http://localhost").pathname;
             acceptEncodingByPath.set(path, req.headers["accept-encoding"]);
             if (path.startsWith("/ntlm")) {
@@ -264,14 +268,23 @@ describe("HTTP monitor client", () => {
             } else {
                 sendEncoded(req, res, { status: "ok", keyword: KEYWORD });
             }
-        });
-        await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+        };
+        server = http.createServer(handler);
+        tlsServer = https.createServer({ key: TEST_KEY, cert: TEST_CERT }, handler);
+        await Promise.all(
+            [server, tlsServer].map((srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", resolve)))
+        );
         baseURL = `http://127.0.0.1:${server.address().port}`;
+        tlsBaseURL = `https://127.0.0.1:${tlsServer.address().port}`;
     });
 
     after(async () => {
-        server?.closeAllConnections();
-        await new Promise((resolve) => server?.close(resolve));
+        await Promise.all(
+            [server, tlsServer].filter(Boolean).map((srv) => {
+                srv.closeAllConnections();
+                return new Promise((resolve) => srv.close(resolve));
+            })
+        );
         await testDb.destroy();
     });
 
@@ -323,19 +336,24 @@ describe("HTTP monitor client", () => {
         assert.strictEqual(acceptEncodingByPath.get(path), "gzip");
     });
 
-    test("NTLM monitor completes the handshake and decodes the response", async () => {
-        const heartbeat = await runMonitor({
-            name: "ntlm",
-            type: "json-query",
-            url: `${baseURL}/ntlm?encoding=zstd`,
-            jsonPath: "status",
-            jsonPathOperator: "==",
-            expectedValue: "authenticated",
-            ...NTLM_MONITOR,
-        });
+    // HTTPS monitors use a different agent (HttpsCookieAgent), which also has to keep the
+    // connection alive between the NTLM messages
+    for (const protocol of ["http", "https"]) {
+        test(`NTLM monitor completes the handshake over ${protocol} and decodes the response`, async () => {
+            const heartbeat = await runMonitor({
+                name: `ntlm-${protocol}`,
+                type: "json-query",
+                url: `${protocol === "https" ? tlsBaseURL : baseURL}/ntlm?encoding=zstd`,
+                jsonPath: "status",
+                jsonPathOperator: "==",
+                expectedValue: "authenticated",
+                ignoreTls: 1, // self-signed test certificate
+                ...NTLM_MONITOR,
+            });
 
-        assert.strictEqual(heartbeat.status, UP, heartbeat.msg);
-    });
+            assert.strictEqual(heartbeat.status, UP, heartbeat.msg);
+        });
+    }
 
     test("NTLM monitor is down after one handshake when credentials are wrong", async () => {
         ntlmType3Count = 0;
