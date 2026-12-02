@@ -4284,7 +4284,12 @@ message HealthCheckResponse {
 
                     // Special handling for MQTT, because it was wrongly used hostname field to store the URL.
                     if (this.monitor.type === "mqtt") {
-                        url = new URL(this.monitor.hostname);
+                        // The hostname may be entered without a scheme; the backend
+                        // defaults to mqtt:// in that case (server/monitor-types/mqtt.js)
+                        const mqttHostname = /^(?:http|mqtt|ws)s?:\/\//.test(this.monitor.hostname)
+                            ? this.monitor.hostname
+                            : `mqtt://${this.monitor.hostname}`;
+                        url = new URL(mqttHostname);
                     } else {
                         url = new URL(this.monitor.url);
                     }
