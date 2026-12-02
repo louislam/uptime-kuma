@@ -645,6 +645,8 @@ class Monitor extends BeanModel {
                             return checkStatusCode(status, this.getAcceptedStatuscodes());
                         },
                         signal: axiosAbortSignal((this.timeout + 10) * 1000),
+                        // axios sends "Accept-Encoding: gzip, compress, deflate, br" by default, add zstd too
+                        transitional: { advertiseZstdAcceptEncoding: true },
                     };
 
                     if (bodyValue) {
@@ -1253,25 +1255,7 @@ class Monitor extends BeanModel {
                 return this.makeAxiosRequest(options, true);
             }
 
-            // Fix #2253
-            // Read more: https://stackoverflow.com/questions/1759956/curl-error-18-transfer-closed-with-outstanding-read-data-remaining
-            if (
-                !finalCall &&
-                typeof error.message === "string" &&
-                error.message.includes("maxContentLength size of -1 exceeded")
-            ) {
-                log.debug("monitor", "makeAxiosRequest with gzip");
-                options.headers["Accept-Encoding"] = "gzip, deflate";
-                return this.makeAxiosRequest(options, true);
-            } else {
-                if (
-                    typeof error.message === "string" &&
-                    error.message.includes("maxContentLength size of -1 exceeded")
-                ) {
-                    error.message = "response timeout: incomplete response within a interval";
-                }
-                throw error;
-            }
+            throw error;
         }
     }
 
