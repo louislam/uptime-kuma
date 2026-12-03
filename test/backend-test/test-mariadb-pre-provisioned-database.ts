@@ -70,20 +70,17 @@ for (const server of servers) {
                     CREATE USER 'outsider'@'%' IDENTIFIED BY 'password';
                 `);
 
-                // Set up the tables, so the restricted user only needs to use them
                 await connectAs("creator", "kuma");
                 await Database.close();
 
                 await connectAs("restricted", "kuma");
                 await Database.close();
 
-                // A missing database is still created
                 await connectAs("creator", "kuma_new");
                 await Database.close();
                 const [rows] = await admin.query("SHOW DATABASES LIKE 'kuma_new'");
                 assert.strictEqual((rows as unknown[]).length, 1);
 
-                // Any other error still stops startup
                 await assert.rejects(connectAs("outsider", "kuma"), /Access denied for user 'outsider'/);
 
                 await admin.end();
