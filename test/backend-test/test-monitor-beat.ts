@@ -411,3 +411,77 @@ describe("Monitor beat over HTTP", () => {
         }
     });
 });
+
+describe("Push monitor check", () => {
+    const dayjs = require("dayjs");
+    dayjs.extend(require("dayjs/plugin/utc"));
+    const { MAINTENANCE, DOWN } = require("../../src/util");
+
+    /**
+     * Run the first check of a push monitor whose latest heartbeat is the given one
+     * @param {object} previousBeat Latest stored heartbeat
+     * @returns {Promise<object[]>} Heartbeats stored by the check
+     */
+    async function firstPushCheck(previousBeat) {
+        const monitor = Object.assign(fakeMonitor("https://"), {
+            type: "push",
+            interval: 1,
+            retryInterval: 1,
+        });
+        const io = fakeIo();
+        const stored = [];
+
+        R.findOne = async (table) => (table === "heartbeat" ? previousBeat : null);
+        R.dispense = () => ({
+            toJSON() {
+                return { monitor_id: this.monitor_id, status: this.status, msg: this.msg };
+            },
+        });
+        R.store = async (bean) => {
+            stored.push(bean);
+        };
+        UptimeCalculator.getUptimeCalculator = async () => ({
+            update: async () => ({ unix: () => dayjs().unix() }),
+        });
+        Monitor.sendNotification = async () => {};
+        Monitor.sendStats = async () => {};
+        Monitor.isUnderMaintenance = async () => false;
+        Prometheus.prototype.update = () => {};
+        Prometheus.prototype.remove = () => {};
+
+        try {
+            await monitor.start(io);
+            // The first check of a push monitor runs one interval after start
+            await new Promise((resolve) => setTimeout(resolve, 1600));
+        } finally {
+            monitor.stop();
+        }
+        return stored;
+    }
+
+    test("counts a recent maintenance heartbeat as received", async () => {
+        const stored = await firstPushCheck({
+            status: MAINTENANCE,
+            time: dayjs.utc().subtract(200, "ms").format("YYYY-MM-DD HH:mm:ss.SSS"),
+            retries: 0,
+            downCount: 0,
+        });
+        assert.deepStrictEqual(
+            stored.map((bean) => bean.msg),
+            [],
+            "a push that arrived during maintenance must not be reported missing"
+        );
+    });
+
+    test("reports a maintenance heartbeat older than the window as missing", async () => {
+        const stored = await firstPushCheck({
+            status: MAINTENANCE,
+            time: dayjs.utc().subtract(10, "s").format("YYYY-MM-DD HH:mm:ss.SSS"),
+            retries: 0,
+            downCount: 0,
+        });
+        assert.strictEqual(stored.length, 1);
+        assert.strictEqual(stored[0].status, DOWN);
+        assert.strictEqual(stored[0].msg, "No heartbeat in the time window");
+    });
+});
