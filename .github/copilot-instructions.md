@@ -237,6 +237,15 @@ Files to modify:
 5. `src/components/NotificationDialog.vue` (add to list)
 6. `src/lang/en.json` (add translation keys)
 
+`send()` runs for UP/DOWN (both JSONs), cert/domain expiry (`msg` only) and the Test button (`msg` only, as
+`notification.name + " Testing"`). So `msg` alone must be enough.
+
+- Never branch on the message text (`msg.endsWith("Testing")`): it skips the custom subject/body on every
+  expiry alert. Render unconditionally; `renderTemplate()` already supplies the test defaults.
+- CI cannot call the third party, so a test that mocks the HTTP call proves nothing about a real send. The
+  merge gate is the Testing row of the PR's screenshot table (`PULL_REQUEST_TEMPLATE.md`): the real Test
+  button, a real key, success plus at least one failure (wrong key or unverified sender).
+
 ### New Monitor Type
 
 Core types (`http`, `keyword`, `json-query`, `ping`, `push`, `docker`, `radius`, `kafka-producer`) are handled inline in `server/model/monitor.js`. All other types are `MonitorType` subclasses in `server/monitor-types/` registered via `UptimeKumaServer.monitorTypeList` in `server/uptime-kuma-server.ts`.
