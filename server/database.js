@@ -358,22 +358,24 @@ class Database {
                 user: dbConfig.username,
                 password: dbConfig.password,
                 socketPath: dbConfig.socketPath,
-                ...(dbConfig.ssl
-                    ? {
-                          ssl: {
-                              rejectUnauthorized: true,
-                              ...(dbConfig.ca && dbConfig.ca.trim() !== "" ? { ca: [dbConfig.ca] } : {}),
-                          },
-                      }
-                    : {}),
+                ...Database.getMariaDBSSLConfig(dbConfig),
             });
 
             // Set to true, so for example "uptime.kuma", becomes `uptime.kuma`, not `uptime`.`kuma`
             // Doc: https://github.com/mysqljs/sqlstring?tab=readme-ov-file#escaping-query-identifiers
             const escapedDBName = SqlString.escapeId(dbConfig.dbName, true);
 
-            await connection.execute("CREATE DATABASE IF NOT EXISTS " + escapedDBName + " CHARACTER SET utf8mb4");
-            connection.end();
+            // Only create the database if it is missing, as users on shared hosting may not be allowed to run CREATE DATABASE
+            try {
+                await connection.query("USE " + escapedDBName);
+            } catch (e) {
+                if (e.code !== "ER_BAD_DB_ERROR") {
+                    throw e;
+                }
+                await connection.execute("CREATE DATABASE IF NOT EXISTS " + escapedDBName + " CHARACTER SET utf8mb4");
+            } finally {
+                connection.end();
+            }
 
             config = {
                 client: "mysql2",
@@ -392,14 +394,7 @@ class Database {
                         }
                         return next();
                     },
-                    ...(dbConfig.ssl
-                        ? {
-                              ssl: {
-                                  rejectUnauthorized: true,
-                                  ...(dbConfig.ca && dbConfig.ca.trim() !== "" ? { ca: [dbConfig.ca] } : {}),
-                              },
-                          }
-                        : {}),
+                    ...Database.getMariaDBSSLConfig(dbConfig),
                 },
                 pool: mariadbPoolConfig,
             };
@@ -549,6 +544,23 @@ class Database {
     }
 
     /**
+     * Get the mysql2 SSL options for an external MariaDB/MySQL connection
+     * @param {object} dbConfig The database configuration
+     * @returns {object} `{ ssl }` when SSL is enabled, otherwise an empty object
+     */
+    static getMariaDBSSLConfig(dbConfig) {
+        if (!dbConfig.ssl) {
+            return {};
+        }
+        return {
+            ssl: {
+                rejectUnauthorized: true,
+                ...(dbConfig.ca && dbConfig.ca.trim() !== "" ? { ca: [dbConfig.ca] } : {}),
+            },
+        };
+    }
+
+    /**
      * Create a database connection for better-auth, because better-auth doesn't use knex, so it needs a separate connection.
      * @param {object} dbConfig The database configuration
      * @returns {Pool|BetterSqlite3Database.Database} The database connection
@@ -564,6 +576,7 @@ class Database {
                 password: dbConfig.password,
                 timezone: "Z",
                 ...(dbConfig.socketPath ? { socketPath: dbConfig.socketPath } : {}),
+                ...Database.getMariaDBSSLConfig(dbConfig),
             });
             Database.authMariaDB = database;
         } else if (dbConfig.type === "embedded-mariadb") {

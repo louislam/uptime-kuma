@@ -471,6 +471,11 @@ app.use(function (req, res, next) {
                 bean.validate();
 
                 await R.store(bean);
+                try {
+                    await MonitorStats.initialize(bean.id);
+                } catch (e) {
+                    log.warn("monitor", `Failed to initialize stats for new monitor ${bean.id}: ${e.message}`);
+                }
 
                 await updateMonitorNotification(bean.id, notificationIDList);
 
@@ -622,6 +627,7 @@ app.use(function (req, res, next) {
                 bean.smtpSecurity = monitor.smtpSecurity;
                 bean.snmpVersion = monitor.snmpVersion;
                 bean.snmpOid = monitor.snmpOid;
+                bean.snmp_v3_username = monitor.snmpV3Username;
                 bean.jsonPathOperator = monitor.jsonPathOperator;
                 bean.retry_only_on_status_code_failure = Boolean(monitor.retryOnlyOnStatusCodeFailure);
                 bean.timeout = monitor.timeout;
