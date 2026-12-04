@@ -11,6 +11,7 @@ const { Settings } = require("./settings");
 const { UptimeCalculator } = require("./uptime-calculator");
 const dayjs = require("dayjs");
 const { SimpleMigrationServer } = require("./utils/simple-migration-server");
+const { SqliteTempDir } = require("./utils/sqlite-temp-dir");
 const BetterSqlite3Database = require("better-sqlite3");
 const KumaColumnCompiler = require("./utils/knex/lib/dialects/mysql2/schema/mysql2-columncompiler");
 const SqlString = require("sqlstring");
@@ -506,6 +507,13 @@ class Database {
         // Still need to keep this for old versions of Uptime Kuma
         if (Database.dbConfig.type === "sqlite") {
             await this.patchSqlite();
+
+            // Name a missing writable temp directory before a migration fails
+            // with an error that points at the rollback instead.
+            const tempDir = SqliteTempDir.check();
+            if (!tempDir.writable) {
+                log.warn("db", SqliteTempDir.describe(tempDir));
+            }
         }
 
         // Using knex migrations
@@ -535,6 +543,12 @@ class Database {
                 log.warn("db", "Database migration failed, you may be downgrading Uptime Kuma.");
             } else {
                 log.error("db", "Database migration failed");
+                if (Database.dbConfig.type === "sqlite") {
+                    const tempDir = SqliteTempDir.check();
+                    if (!tempDir.writable) {
+                        log.error("db", SqliteTempDir.describe(tempDir));
+                    }
+                }
                 throw e;
             }
         }
