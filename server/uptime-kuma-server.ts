@@ -10,13 +10,14 @@ import checkVersion from "./check-version";
 import util from "node:util";
 import { Settings } from "./settings";
 import dayjs from "dayjs";
-import childProcessAsync from "promisify-child-process";
+import { execAsync } from "./util";
 import path from "node:path";
 import axios from "axios";
 import packageJson from "../package.json";
 import { isSSL, sslKey, sslCert, sslKeyPassphrase } from "./config";
 import { getSession, getDisableAuthSession } from "./better-auth";
 import { toCompactMonitor } from "./compact-monitor";
+import qs from "qs";
 import type { MonitorType } from "./monitor-types/monitor-type";
 import type Maintenance from "./model/maintenance";
 
@@ -78,6 +79,12 @@ export class UptimeKumaServer {
 
         log.info("server", "Creating express and socket.io instance");
         this.app = express();
+
+        // Keep the first value of repeated query parameters instead of an array
+        this.app.set("query parser", (queryString: string) => {
+            return qs.parse(queryString, { duplicates: "first" });
+        });
+
         if (isSSL) {
             log.info("server", "Server Type: HTTPS");
             this.httpServer = https.createServer(
@@ -543,7 +550,7 @@ export class UptimeKumaServer {
         if (process.env.UPTIME_KUMA_IS_CONTAINER) {
             try {
                 log.info("services", "Starting nscd");
-                await childProcessAsync.exec("sudo service nscd start");
+                await execAsync("sudo service nscd start");
             } catch (e) {
                 log.info("services", "Failed to start nscd");
             }
@@ -558,7 +565,7 @@ export class UptimeKumaServer {
         if (process.env.UPTIME_KUMA_IS_CONTAINER) {
             try {
                 log.info("services", "Stopping nscd");
-                await childProcessAsync.exec("sudo service nscd stop");
+                await execAsync("sudo service nscd stop");
             } catch (e) {
                 log.info("services", "Failed to stop nscd");
             }

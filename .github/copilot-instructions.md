@@ -127,9 +127,10 @@ npm run dev  # Frontend on port 3000, backend on port 3001
 - 4 spaces indentation, double quotes, Unix line endings (LF), semicolons required
 - Prettier enforces `printWidth: 120`; run `npm run fmt` to format (also run automatically in CI)
 - **Comments**: keep them short (one concise line explaining what/why); no multi-line essays or restating the code
-- **Commits**: one short sentence describing the change; no long body
+- **Commits**: one short sentence describing the change; no long body, no issue or PR number (the PR body carries `Fix #<number>`)
 - **Naming**: JavaScript/TypeScript (camelCase), SQLite (snake_case), CSS/SCSS (kebab-case)
 - **New code**: new files and modules are TypeScript (`*.ts`) with Zod validation for external/DB input; leave existing JavaScript files in JS unless that file is being converted for a reason
+- **No duplicate logic**: one implementation per rule; share it (e.g. an optional preloaded snapshot) instead of copying it for another caller
 - JSDoc is required on every function declaration and method (`jsdoc/require-jsdoc`); `*.ts` relaxes some JSDoc and `any` rules
 - Notable ESLint rules: `no-var`, `one-var: never`, `max-statements-per-line: 1`, `jsdoc/require-throws`
 - **Module system**: no `"type": "module"` in package.json — `*.js` is CommonJS (`require`), `*.mjs`/`*.mts` are ESM, and `*.ts` is executed via `tsx`
@@ -148,17 +149,28 @@ npm run dev  # Frontend on port 3000, backend on port 3001
 
 **PR Requirements**: All linters pass, tests pass, code follows style guidelines
 
+**Workflow Changes**: Any change under `.github/workflows/` must be tested in the private repo `louislam/workflow-tester` before merging. Copy the workflow there, point its `github.repository` check at `louislam/workflow-tester`, push it to `main` (`pull_request_target` uses the base branch's copy), then exercise the real events (open a PR, add labels) and check the PR state and comments with `gh`. Test-only edits stay in that repo.
+
 **After Opening a PR**: Watch CI to completion and report failures.
+
+**Linking an issue**: the PR body uses `Fix #<number>`; `Related to`, `Refs` and commit-message mentions do not count as a link.
 
 **Committing and Pushing**: Never commit or push without the user's confirmation.
 
+**Branch protection**: Treat `master` as protected — never push directly to it, not even for a one-line change. Every change goes through a pull request, and it is squash-merged from there.
+
 **Merging**: Never merge without the user's confirmation.
+
+**GitHub comments**: Never post comments, reviews or issue replies as the user.
+
+**Review threads**: Resolve every review thread once its point is addressed.
 
 ## Release & Post-release Checks
 
 Releases are cut with the **Release** workflow (`.github/workflows/release.yml`), not `npm run release-final` (that local orchestrator needs a running Docker and is the older path).
 
 - Dispatch it from `master`, not `2.5.X`: master's workflow checks out `2.5.X` and sets `RELEASE_BASE_BRANCH=2.5.X`.
+- 3.X releases use `.github/workflows/release-3.yml`, dispatched from `master`: it checks out `master` and sets `RELEASE_BASE_BRANCH=master`.
 - `2.5.X`'s copy has a 6th `update-wiki` job; master's copy does not, so a run dispatched from master never bumps the wiki.
 - Inputs: `version`, `previous_version` (previous tag), `is_beta`, `dry_run`.
 
@@ -166,7 +178,9 @@ After it succeeds, check in this order:
 
 1. **Release**: `gh release view <version> --json isDraft,publishedAt,assets` is not a draft, has `dist.tar.gz`, and `git/ref/tags/<version>` points at the squash merge commit on `2.5.X`.
 2. **Changelog**: generated from PRs only. Base-image work (Node.js version, CA store) is not a PR, so add it by hand with `gh release edit <version> --notes-file notes.md` before publishing.
-3. **Docker Hub**: `<version>`, `<version>-slim`, `<version>-rootless`, `<version>-slim-rootless`, plus the aliases `2`, `2-slim`, `2-rootless`, `next`, `next-slim`, `next-rootless` all point at the new build.
+3. **Docker Hub and GHCR**: `<version>`, `<version>-slim`, `<version>-rootless`, `<version>-slim-rootless` exist on **both** `louislam/uptime-kuma` and `ghcr.io/louislam/uptime-kuma`, with the same digest per tag (`docker buildx imagetools inspect`, or the registry HTTP API). Betas also move `beta`, `beta-slim`, `beta-rootless`, `beta-slim-rootless`; final releases move `3`, `3-slim`, `3-rootless`, `3-slim-rootless` and `next`, `next-slim`, `next-rootless`.
+   - Verify GHCR explicitly: a failed push to one registry does not fail the job (`buildImage()` in `extra/release/lib.mjs` ignores the buildx exit status), and `checkTagExists()` only looks at Docker Hub, so a green run can still be half-pushed (issue #8271).
+   - Re-running the `docker-images` job cannot repair a partial push: `checkTagExists()` exits with "Version `<version>` already exists" because the version tag is already on Docker Hub.
 4. **Node.js inside the images**: `docker run --rm --entrypoint node louislam/uptime-kuma:<version> -p process.versions.node` matches the base image (`louislam/uptime-kuma:base2`) on amd64, arm64 and arm/v7.
 5. **App version**: `package.json` on `2.5.X` is `<version>`; the server sends it over Socket.IO as `info.version` (`server/client.js`) and as `User-Agent: Uptime-Kuma/<version>` (`server/uptime-kuma-server.ts`). There is no `/api/version` route.
 6. **Wiki**: `🆙-How-to-Update.md` must contain `git checkout <version> --force`. If the `update-wiki` job did not run, run `RELEASE_VERSION=<version> GITHUB_TOKEN=<token> node extra/release/update-wiki.mjs`.
@@ -201,6 +215,7 @@ CONTRIBUTING's manual list still applies: clean Docker install on amd64/arm64/ar
 
 - **Backend**: Node.js test runner via tsx (`test/backend-test/**/*.{ts,js}`). Use `describe()`/`test()` from `node:test` and one test per scenario (see `test/backend-test/README.md`). `npm run test-backend` also prints a coverage summary via `--experimental-test-coverage`.
 - **TDD**: write the failing test first (red), watch it fail, implement the change, then confirm green before committing.
+- **No stubbed tests**: never fake the module, process or command under test. Run the real code path; if an external binary is missing, skip the test (`commandExists.sync`) instead of stubbing. Stub-based tests are not accepted.
 - **Coverage**: `npm run coverage` runs the backend suite and writes an HTML report to `private/coverage/backend/index.html` (e2e coverage is not collected).
 - Database monitor tests use Testcontainers; `npm run test-e2e-local` sets `SKIP_TESTCONTAINER=1` to skip them.
 - **E2E**: Playwright specs in `test/e2e/specs/*.spec.js`; `setup-process.once.js` is a one-time setup project every spec depends on. Requires `npx playwright install`.
@@ -221,6 +236,15 @@ Files to modify:
 4. `src/components/notifications/index.js` (register frontend)
 5. `src/components/NotificationDialog.vue` (add to list)
 6. `src/lang/en.json` (add translation keys)
+
+`send()` runs for UP/DOWN (both JSONs), cert/domain expiry (`msg` only) and the Test button (`msg` only, as
+`notification.name + " Testing"`). So `msg` alone must be enough.
+
+- Never branch on the message text (`msg.endsWith("Testing")`): it skips the custom subject/body on every
+  expiry alert. Render unconditionally; `renderTemplate()` already supplies the test defaults.
+- CI cannot call the third party, so a test that mocks the HTTP call proves nothing about a real send. The
+  merge gate is the Testing row of the PR's screenshot table (`PULL_REQUEST_TEMPLATE.md`): the real Test
+  button, a real key, success plus at least one failure (wrong key or unverified sender).
 
 ### New Monitor Type
 
