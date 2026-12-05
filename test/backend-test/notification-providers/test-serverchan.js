@@ -91,9 +91,8 @@ describe("ServerChan notification provider", () => {
 
         for (const invalidKey of invalidKeys) {
             await assert.rejects(new ServerChan().send({ serverChanSendKey: invalidKey }, "Test"), (err) => {
-                assert.match(err.message, /Invalid ServerChan Max SendKey/i);
+                assert.strictEqual(err.message, "Invalid ServerChan Max SendKey format.");
                 assert.ok(!err.message.includes(invalidKey), "Error message must not leak SendKey");
-                assert.ok(!err.message.includes("sctapi.ftqq.com"), "Error message must not mention fallback URL");
                 return true;
             });
         }
