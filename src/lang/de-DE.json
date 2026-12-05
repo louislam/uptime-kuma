@@ -1616,5 +1616,6 @@
     "maxApiUrlDescription": "Basis-API-URL für MAX Messenger. Standard: https://platform-api.max.ru",
     "Client Key": "Client Key",
     "wayToGetMaxToken": "Sie können einen MAX-Bot-Token und weitere Details von {0} erhalten.",
-    "Indigo URL": "Indigo URL"
+    "Indigo URL": "Indigo URL",
+    "indigoUrlHelptext": "Ihre Indigo Reflector-Adresse (indigodomo.net) oder der Indigo Web Server in Ihrem Netzwerk (https://IP:8176)."
 }
