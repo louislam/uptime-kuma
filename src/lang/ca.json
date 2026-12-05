@@ -1706,5 +1706,11 @@
     "kwtsmsSenderIdDescription": "Un identificador del remitent registrat al teu compte de kwtSMS. KWT-SMS és un remitent de prova compartit; en producció, fes servir el teu propi identificador del remitent.",
     "kwtsmsRecipientDescription": "Un o més números en format internacional, separats per comes (per exemple, 965XXXXXXXX). S'eliminen els espais i els prefixos inicials + o 00.",
     "kwtsmsTestMode": "Mode de prova",
-    "kwtsmsTestModeDescription": "kwtSMS accepta el missatge, però no l'entrega. Utilitzeu-lo per comprovar la configuració i, després, desactiva-lo."
+    "kwtsmsTestModeDescription": "kwtSMS accepta el missatge, però no l'entrega. Utilitzeu-lo per comprovar la configuració i, després, desactiva-lo.",
+    "Require analytics consent": "Cal el consentiment per a les analítiques",
+    "analyticsConsentRequiredDescription": "Els scripts d'analítica només es carreguen després que el visitant accepti el bàner de consentiment.",
+    "analyticsConsentBannerText": "Aquesta pàgina d'estat utilitza galetes d'analítica per entendre com s'hi accedeix. Les acceptes?",
+    "Accept": "Acceptar",
+    "Decline": "Rebutjar",
+    "Cookie preferences": "Preferències de galetes"
 }
