@@ -365,8 +365,17 @@ class Database {
             // Doc: https://github.com/mysqljs/sqlstring?tab=readme-ov-file#escaping-query-identifiers
             const escapedDBName = SqlString.escapeId(dbConfig.dbName, true);
 
-            await connection.execute("CREATE DATABASE IF NOT EXISTS " + escapedDBName + " CHARACTER SET utf8mb4");
-            connection.end();
+            // Only create the database if it is missing, as users on shared hosting may not be allowed to run CREATE DATABASE
+            try {
+                await connection.query("USE " + escapedDBName);
+            } catch (e) {
+                if (e.code !== "ER_BAD_DB_ERROR") {
+                    throw e;
+                }
+                await connection.execute("CREATE DATABASE IF NOT EXISTS " + escapedDBName + " CHARACTER SET utf8mb4");
+            } finally {
+                connection.end();
+            }
 
             config = {
                 client: "mysql2",
