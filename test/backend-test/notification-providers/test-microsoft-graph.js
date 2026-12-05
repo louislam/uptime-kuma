@@ -77,6 +77,25 @@ describe("Microsoft Graph notification provider", () => {
         assert.deepStrictEqual(message.body, { contentType: "HTML", content: "<b>Uptime Kuma Testing</b>" });
     });
 
+    test("renders custom subject and HTML body for expiry alerts", async () => {
+        await new MicrosoftGraph().send(
+            notification({
+                msGraphTo: "a@example.com",
+                customSubject: "Subject {{ msg }}",
+                customBody: "<b>{{ msg }}</b>",
+                htmlBody: true,
+            }),
+            "Domain name example.com will expire in 20 days"
+        );
+
+        const message = calls[1].data.message;
+        assert.strictEqual(message.subject, "Subject Domain name example.com will expire in 20 days");
+        assert.deepStrictEqual(message.body, {
+            contentType: "HTML",
+            content: "<b>Domain name example.com will expire in 20 days</b>",
+        });
+    });
+
     test("requires at least one recipient", async () => {
         await assert.rejects(new MicrosoftGraph().send(notification({}), "msg"), /At least one recipient/);
         assert.strictEqual(calls.length, 0);

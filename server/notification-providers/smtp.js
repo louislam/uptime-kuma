@@ -75,17 +75,15 @@ class SMTP extends NotificationProvider {
             body = `${msg}\nTime (${heartbeatJSON["timezone"]}): ${heartbeatJSON["localDateTime"]}`;
         }
         // subject and body are templated
-        if ((monitorJSON && heartbeatJSON) || msg.endsWith("Testing")) {
-            // cannot end with whitespace as this often raises spam scores
-            const customSubject = notification.customSubject?.trim() || "";
-            const customBody = notification.customBody?.trim() || "";
-            if (customSubject !== "") {
-                subject = await this.renderTemplate(customSubject, msg, monitorJSON, heartbeatJSON);
-            }
-            if (customBody !== "") {
-                useHTMLBody = notification.htmlBody || false;
-                body = await this.renderTemplate(customBody, msg, monitorJSON, heartbeatJSON);
-            }
+        // cannot end with whitespace as this often raises spam scores
+        const customSubject = notification.customSubject?.trim() || "";
+        const customBody = notification.customBody?.trim() || "";
+        if (customSubject !== "") {
+            subject = await this.renderTemplate(customSubject, msg, monitorJSON, heartbeatJSON);
+        }
+        if (customBody !== "") {
+            useHTMLBody = notification.htmlBody || false;
+            body = await this.renderTemplate(customBody, msg, monitorJSON, heartbeatJSON);
         }
 
         // send mail with defined transport object
