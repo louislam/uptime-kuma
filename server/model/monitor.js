@@ -1016,15 +1016,30 @@ class Monitor extends BeanModel {
 
             bean.retries = retries;
 
+            let previousStatus = previousBeat?.status;
+            if (
+                previousStatus === PENDING &&
+                (bean.status === UP || bean.status === DOWN) &&
+                this.type === "group" &&
+                this.getConfigValue("groupMode", "all") === "any"
+            ) {
+                // A period of unknown availability must not split an existing outage.
+                const lastNonPending = await R.getRow(
+                    "SELECT status FROM heartbeat WHERE monitor_id = ? AND id < ? AND status <> ? ORDER BY id DESC LIMIT 1",
+                    [this.id, previousBeat.id, PENDING]
+                );
+                previousStatus = lastNonPending?.status ?? previousStatus;
+            }
+
             log.debug("monitor", `[${this.name}] Check isImportant`);
-            let isImportant = Monitor.isImportantBeat(isFirstBeat, previousBeat?.status, bean.status);
+            let isImportant = Monitor.isImportantBeat(isFirstBeat, previousStatus, bean.status);
 
             // Mark as important if status changed, ignore pending pings,
             // Don't notify if disrupted changes to up
             if (isImportant) {
                 bean.important = true;
 
-                if (Monitor.isImportantForNotification(isFirstBeat, previousBeat?.status, bean.status)) {
+                if (Monitor.isImportantForNotification(isFirstBeat, previousStatus, bean.status)) {
                     log.debug("monitor", `[${this.name}] sendNotification`);
                     await Monitor.sendNotification(isFirstBeat, this, bean);
                 } else {

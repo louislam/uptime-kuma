@@ -134,6 +134,14 @@
                                 </i18n-t>
                             </div>
 
+                            <div v-if="monitor.type === 'group'" class="my-3">
+                                <label for="group-mode" class="form-label">{{ $t("groupMode") }}</label>
+                                <select id="group-mode" v-model="groupMode" class="form-select">
+                                    <option value="all">{{ $t("groupModeAll") }}</option>
+                                    <option value="any">{{ $t("groupModeAny") }}</option>
+                                </select>
+                            </div>
+
                             <div v-if="monitor.type === 'tailscale-ping'" class="alert alert-warning" role="alert">
                                 {{ $t("tailscalePingWarning") }}
                             </div>
@@ -3424,6 +3432,15 @@ export default {
     },
 
     computed: {
+        groupMode: {
+            get() {
+                return this.monitor.config.groupMode ?? "all";
+            },
+            set(value) {
+                this.monitor.config = { ...this.monitor.config, groupMode: value };
+            },
+        },
+
         timeoutStep() {
             return this.monitor.type === "ping" ? 1 : 0.1;
         },
