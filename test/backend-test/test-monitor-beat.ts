@@ -451,8 +451,17 @@ describe("Push monitor check", () => {
 
         try {
             await monitor.start(io);
-            // The first check of a push monitor runs one interval after start
-            await new Promise((resolve) => setTimeout(resolve, 1600));
+            // The first check of a push monitor runs one interval after start. Both of its
+            // outcomes, received and missing, end by scheduling the next check, which rewrites
+            // nextHeartbeatTime; wait for that so the check has certainly run.
+            const firstSchedule = monitor.nextHeartbeatTime;
+            const deadline = Date.now() + 10000;
+            while (monitor.nextHeartbeatTime === firstSchedule) {
+                if (Date.now() > deadline) {
+                    throw new Error("the first push check did not run within 10 s");
+                }
+                await new Promise((resolve) => setTimeout(resolve, 20));
+            }
         } finally {
             monitor.stop();
         }
