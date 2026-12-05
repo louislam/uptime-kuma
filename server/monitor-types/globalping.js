@@ -231,6 +231,8 @@ class GlobalpingMonitorType extends MonitorType {
             );
         }
 
+        await this.handleTLSInfo(monitor, protocol, probe, result.tls);
+
         heartbeat.msg = this.formatResponse(probe, `${result.statusCode} - ${result.statusCodeName}`);
 
         // keyword
@@ -244,8 +246,6 @@ class GlobalpingMonitorType extends MonitorType {
             await this.handleJSONQueryForHTTP(monitor, heartbeat, result, probe);
             return;
         }
-
-        await this.handleTLSInfo(monitor, protocol, probe, result.tls);
 
         heartbeat.msg = this.formatResponse(probe, "OK");
         heartbeat.status = UP;
