@@ -261,6 +261,7 @@ export default {
                 notifery: "Notifery",
                 notifyapp: "Notify!",
                 ntfy: "Ntfy",
+                opush: "Opush",
                 pinglet: "Pinglet",
                 pushbullet: "Pushbullet",
                 PushByTechulus: "Push by Techulus",

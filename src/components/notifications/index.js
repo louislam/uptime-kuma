@@ -38,6 +38,7 @@ import NextcloudTalk from "./NextcloudTalk.vue";
 import Nostr from "./Nostr.vue";
 import NotifyApp from "./NotifyApp.vue";
 import Ntfy from "./Ntfy.vue";
+import Opush from "./Opush.vue";
 import Octopush from "./Octopush.vue";
 import OneChat from "./OneChat.vue";
 import OneBot from "./OneBot.vue";
@@ -157,6 +158,7 @@ const NotificationFormList = {
     nostr: Nostr,
     notifyapp: NotifyApp,
     ntfy: Ntfy,
+    opush: Opush,
     octopush: Octopush,
     OneChat: OneChat,
     OneBot: OneBot,

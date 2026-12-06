@@ -39,6 +39,7 @@ const NextcloudTalk = require("./notification-providers/nextcloudtalk");
 const Nostr = require("./notification-providers/nostr");
 const NotifyApp = require("./notification-providers/notifyapp");
 const Ntfy = require("./notification-providers/ntfy");
+const Opush = require("./notification-providers/opush");
 const Octopush = require("./notification-providers/octopush");
 const OneChat = require("./notification-providers/onechat");
 const OneBot = require("./notification-providers/onebot");
@@ -168,6 +169,7 @@ class Notification {
             new Nostr(),
             new NotifyApp(),
             new Ntfy(),
+            new Opush(),
             new Octopush(),
             new OneChat(),
             new OneBot(),
