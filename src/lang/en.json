@@ -1667,5 +1667,9 @@
     "kwtsmsSenderIdDescription": "A Sender ID registered in your kwtSMS account. KWT-SMS is a shared test sender; use your own Sender ID in production.",
     "kwtsmsRecipientDescription": "One or more numbers in international format, separated by a comma (for example 965XXXXXXXX). Spaces and a leading + or 00 are removed.",
     "kwtsmsTestMode": "Test mode",
-    "kwtsmsTestModeDescription": "kwtSMS accepts the message but does not deliver it. Use it to check the setup, then turn it off."
+    "kwtsmsTestModeDescription": "kwtSMS accepts the message but does not deliver it. Use it to check the setup, then turn it off.",
+    "kudosityApiKeyDescription": "Your Kudosity V2 API key. Find it in the Kudosity app {here}, under Settings > API Settings.",
+    "kudositySender": "Sender",
+    "kudositySenderDescription": "A virtual number or sender ID assigned to your Kudosity account for the destination country.",
+    "kudosityRecipientDescription": "One or more mobile numbers in international format, separated by a comma (for example 61400000000). Spaces and a leading + or 00 are removed."
 }
