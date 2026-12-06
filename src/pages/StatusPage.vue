@@ -206,6 +206,20 @@
                     />
                 </div>
 
+                <div v-if="!!config.analyticsType" class="my-3 form-check form-switch">
+                    <input
+                        id="analytics-consent-required"
+                        v-model="config.analyticsConsentRequired"
+                        class="form-check-input"
+                        type="checkbox"
+                        data-testid="analytics-consent-required-checkbox"
+                    />
+                    <label class="form-check-label" for="analytics-consent-required">
+                        {{ $t("Require analytics consent") }}
+                    </label>
+                    <div class="form-text">{{ $t("analyticsConsentRequiredDescription") }}</div>
+                </div>
+
                 <!-- RSS Title -->
                 <div class="my-3">
                     <label for="rss-title" class="form-label">{{ $t("RSS Title") }}</label>
@@ -597,6 +611,17 @@
                     </a>
                 </p>
 
+                <p v-if="showConsentBanner">
+                    <a
+                        href="#"
+                        data-testid="analytics-consent-preferences"
+                        @click.prevent="$refs.analyticsConsentBanner.open()"
+                    >
+                        {{ $t("Cookie preferences") }}
+                    </a>
+                </p>
+                <AnalyticsConsentBanner v-if="showConsentBanner" ref="analyticsConsentBanner" :slug="slug" />
+
                 <div class="refresh-info mb-2">
                     <div>{{ $t("lastUpdatedAt", { date: lastUpdateTimeDisplay }) }}</div>
                     <div data-testid="update-countdown-text">
@@ -644,6 +669,7 @@ import MaintenanceTime from "../components/MaintenanceTime.vue";
 import IncidentHistory from "../components/IncidentHistory.vue";
 import IncidentManageModal from "../components/IncidentManageModal.vue";
 import IncidentEditForm from "../components/IncidentEditForm.vue";
+import AnalyticsConsentBanner from "../components/AnalyticsConsentBanner.vue";
 import { getResBaseURL } from "../util-frontend";
 import { authClient } from "../auth-client";
 import {
@@ -656,6 +682,7 @@ import {
 } from "../util.ts";
 import Tag from "../components/Tag.vue";
 import VueMultiselect from "vue-multiselect";
+import { applyHeartbeatSnapshot } from "../beat-state";
 
 const toast = useToast();
 dayjs.extend(duration);
@@ -683,6 +710,7 @@ export default {
         IncidentHistory,
         IncidentManageModal,
         IncidentEditForm,
+        AnalyticsConsentBanner,
     },
 
     // Leave Page for vue route change
@@ -716,6 +744,7 @@ export default {
             config: {
                 heartbeatBarDays: 0,
                 analyticsType: null,
+                analyticsConsentRequired: false,
             },
             heartbeatMaxBeats: null,
             aggregatedHeartbeatList: null,
@@ -811,10 +840,6 @@ export default {
             return {};
         },
 
-        incidentClass() {
-            return "bg-" + this.incident.style;
-        },
-
         maintenanceClass() {
             return "bg-maintenance";
         },
@@ -860,6 +885,10 @@ export default {
 
         isMaintenance() {
             return this.overallStatus === STATUS_PAGE_MAINTENANCE;
+        },
+
+        showConsentBanner() {
+            return !this.enableEditMode && !!this.config.analyticsType && !!this.config.analyticsConsentRequired;
         },
 
         incidentHTML() {
@@ -1063,6 +1092,7 @@ export default {
 
                 this.loading = false;
 
+                // Configure auto-refresh loop
                 feedInterval = setInterval(
                     () => {
                         this.updateHeartbeatList();
@@ -1187,14 +1217,8 @@ export default {
                     this.$root.heartbeatList = heartbeatList;
                 }
 
-                // Status pages have no socket to fill the latest beats, which the
-                // overall status and the uptime pills read
-                for (const monitorID in this.$root.heartbeatList) {
-                    const beat = this.$root.heartbeatList[monitorID].at(-1);
-                    if (beat) {
-                        this.$root.updateLastBeat(monitorID, beat);
-                    }
-                }
+                // Not the response's list, that one holds buckets when a range is configured
+                applyHeartbeatSnapshot(this.$root, this.$root.heartbeatList, this.$t.bind(this));
             }
 
             // Merge, the socket's uptime keys are still needed in edit mode

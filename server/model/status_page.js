@@ -9,7 +9,7 @@ const { Feed } = require("feed");
 const config = require("../config");
 const dayjs = require("dayjs");
 
-const { setting } = require("../util-server");
+const { setting } = require("../util");
 const {
     STATUS_PAGE_ALL_DOWN,
     STATUS_PAGE_ALL_UP,
@@ -178,6 +178,9 @@ class StatusPage extends BeanModel {
 
         if (analytics.isValidAnalyticsConfig(statusPage)) {
             let escapedAnalyticsScript = analytics.getAnalyticsScript(statusPage);
+            if (statusPage.analytics_consent_required) {
+                escapedAnalyticsScript = analytics.deferUntilConsent(escapedAnalyticsScript);
+            }
             head.append($(escapedAnalyticsScript));
         }
 
@@ -453,6 +456,7 @@ class StatusPage extends BeanModel {
             analyticsId: this.analytics_id,
             analyticsScriptUrl: this.analytics_script_url,
             analyticsType: this.analytics_type,
+            analyticsConsentRequired: !!this.analytics_consent_required,
             showCertificateExpiry: !!this.show_certificate_expiry,
             heartbeatBarDays: this.heartbeat_bar_days,
             showOnlyLastHeartbeat: !!this.show_only_last_heartbeat,
@@ -481,6 +485,7 @@ class StatusPage extends BeanModel {
             analyticsId: this.analytics_id,
             analyticsScriptUrl: this.analytics_script_url,
             analyticsType: this.analytics_type,
+            analyticsConsentRequired: !!this.analytics_consent_required,
             showCertificateExpiry: !!this.show_certificate_expiry,
             heartbeatBarDays: this.heartbeat_bar_days || 0,
             showOnlyLastHeartbeat: !!this.show_only_last_heartbeat,
