@@ -34,3 +34,40 @@ describe("Monitor response saving", () => {
         assert.strictEqual(await Heartbeat.decodeResponseValue(bean.response), JSON.stringify({ ok: true }));
     });
 });
+
+describe("Monitor OAuth2 Authorization header", () => {
+    test("missing token_type defaults to Bearer", () => {
+        const monitor = Object.create(Monitor.prototype);
+        monitor.oauthAccessToken = { access_token: "example-token", expires_in: 7200 };
+
+        assert.strictEqual(monitor.getOAuth2AuthorizationHeader(), "Bearer example-token");
+    });
+
+    test("explicit undefined token_type defaults to Bearer", () => {
+        const monitor = Object.create(Monitor.prototype);
+        monitor.oauthAccessToken = { token_type: undefined, access_token: "example-token", expires_in: 7200 };
+
+        assert.strictEqual(monitor.getOAuth2AuthorizationHeader(), "Bearer example-token");
+    });
+
+    test("empty token_type defaults to Bearer", () => {
+        const monitor = Object.create(Monitor.prototype);
+        monitor.oauthAccessToken = { token_type: "", access_token: "example-token", expires_in: 7200 };
+
+        assert.strictEqual(monitor.getOAuth2AuthorizationHeader(), "Bearer example-token");
+    });
+
+    test("provided Bearer token_type passes through unchanged", () => {
+        const monitor = Object.create(Monitor.prototype);
+        monitor.oauthAccessToken = { token_type: "Bearer", access_token: "example-token", expires_in: 7200 };
+
+        assert.strictEqual(monitor.getOAuth2AuthorizationHeader(), "Bearer example-token");
+    });
+
+    test("non-Bearer token_type passes through unchanged", () => {
+        const monitor = Object.create(Monitor.prototype);
+        monitor.oauthAccessToken = { token_type: "Basic", access_token: "example-token", expires_in: 7200 };
+
+        assert.strictEqual(monitor.getOAuth2AuthorizationHeader(), "Basic example-token");
+    });
+});
