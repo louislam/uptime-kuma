@@ -11,7 +11,13 @@ class Kudosity extends NotificationProvider {
         const okMsg = "Sent Successfully.";
         const url = "https://api.transmitmessage.com/v2/sms";
 
-        const recipients = this.parseRecipients(notification.kudosityRecipient);
+        const { recipients, invalid } = this.parseRecipients(notification.kudosityRecipient);
+        if (invalid.length > 0) {
+            // Fail loudly rather than skip a number: a skipped recipient would never get the alert.
+            throw new Error(
+                `Invalid recipient phone number(s): ${invalid.join(", ")}. Use international format, for example 61400000000.`
+            );
+        }
         if (recipients.length === 0) {
             throw new Error("No valid recipient phone number was provided.");
         }
@@ -47,16 +53,30 @@ class Kudosity extends NotificationProvider {
 
     /**
      * Turn the recipient field into a list of numbers in international format
-     * (digits only, no + or 00), which is the format the Kudosity API expects.
+     * (digits only, no + or international prefix), which is the format the Kudosity API expects.
      * @param {string} value Numbers separated by comma, semicolon or newline; spaces inside a number are ignored
-     * @returns {string[]} Unique, normalized numbers
+     * @returns {{recipients: string[], invalid: string[]}} Unique normalized numbers, and the entries that are not valid numbers
      */
     parseRecipients(value) {
-        const numbers = (value || "")
-            .split(/[,;\n]+/)
-            .map((number) => number.replace(/\D/g, "").replace(/^00/, ""))
-            .filter((number) => number.length >= 7 && number.length <= 15);
-        return [...new Set(numbers)];
+        const recipients = [];
+        const invalid = [];
+        for (const entry of (value || "").split(/[,;\n]+/)) {
+            const raw = entry.trim();
+            if (raw === "") {
+                continue;
+            }
+            // Remove spaces and punctuation, then an international dialling prefix:
+            // "0011" (Australia) or "00" (most other countries). A leading "+" is removed with the punctuation.
+            const number = raw.replace(/\D/g, "").replace(/^0011/, "").replace(/^00/, "");
+            if (/^\d{7,15}$/.test(number)) {
+                if (!recipients.includes(number)) {
+                    recipients.push(number);
+                }
+            } else {
+                invalid.push(raw);
+            }
+        }
+        return { recipients, invalid };
     }
 }
 

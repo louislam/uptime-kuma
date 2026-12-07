@@ -59,9 +59,25 @@ describe("Kudosity notification provider", () => {
         await assert.rejects(new Kudosity().send(notification, "Test"), /HTTP 401 Unauthorized/);
     });
 
+    test("send() rejects the whole request when one recipient is invalid", async () => {
+        await assert.rejects(
+            new Kudosity().send({ ...notification, kudosityRecipient: "61400000000, 6140" }, "Test"),
+            /Invalid recipient phone number\(s\): 6140\./
+        );
+        assert.strictEqual(requests.length, 0);
+    });
+
+    test("send() removes the Australian 0011 international prefix", async () => {
+        await new Kudosity().send({ ...notification, kudosityRecipient: "0011 61 400 000 000" }, "Test");
+        assert.deepStrictEqual(
+            requests.map((r) => r.data.recipient),
+            ["61400000000"]
+        );
+    });
+
     test("send() throws when no valid number is given", async () => {
         await assert.rejects(
-            new Kudosity().send({ ...notification, kudosityRecipient: "abc" }, "Test"),
+            new Kudosity().send({ ...notification, kudosityRecipient: " , ; " }, "Test"),
             /No valid recipient/
         );
         assert.strictEqual(requests.length, 0);
