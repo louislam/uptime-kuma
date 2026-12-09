@@ -12,6 +12,7 @@ const { makeBadge } = require("badge-maker");
 const { Prometheus } = require("../prometheus");
 const { UptimeCalculator } = require("../uptime-calculator");
 const { MonitorStats } = require("../monitor-stats");
+const { updatePrometheusStats } = require("../prometheus-monitor");
 const { Settings } = require("../settings");
 const { requireApiKey, readApiKey } = require("../auth");
 const { getSessionFromHeaders } = require("../better-auth");
@@ -450,7 +451,7 @@ router.all("/api/push/:pushToken", async (request, response) => {
 
         let liveStats;
         try {
-            liveStats = await MonitorStats.recordBeat(monitor.id, bean.status);
+            liveStats = await MonitorStats.recordBeat(monitor.id, bean.status, parseFloat(bean.ping));
         } catch (e) {
             log.warn("router", `Failed to update dashboard stats: ${e.message}`);
         }
@@ -495,7 +496,8 @@ router.all("/api/push/:pushToken", async (request, response) => {
         Monitor.sendStats(io, monitor.id);
 
         try {
-            new Prometheus(monitor, await monitor.getTags()).update(bean, undefined);
+            // Serve the gauges from the grouped stats cache, like scheduled monitors
+            updatePrometheusStats(new Prometheus(monitor, await monitor.getTags()), monitor.id, bean, undefined);
         } catch (e) {
             log.error("prometheus", "Please submit an issue to our GitHub repo. Prometheus update error: ", e.message);
         }
