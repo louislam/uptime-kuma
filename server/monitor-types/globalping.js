@@ -451,7 +451,7 @@ class GlobalpingMonitorType extends MonitorType {
             return;
         }
 
-        if (!monitor.ignoreTls && protocol === "HTTPS" && !tlsInfo.authorized) {
+        if (!monitor.ignoreTls && (protocol === "HTTPS" || protocol === "HTTP2") && !tlsInfo.authorized) {
             throw new Error(this.formatResponse(probe, `TLS certificate is not authorized: ${tlsInfo.error}`));
         }
 

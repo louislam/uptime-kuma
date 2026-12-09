@@ -692,6 +692,31 @@ describe("GlobalpingMonitorType", () => {
             });
         });
 
+        test("http() rejects an HTTP2 measurement when the TLS certificate is not authorized", async () => {
+            const monitorType = new GlobalpingMonitorType("test-agent/1.0");
+            const mockClient = createGlobalpingClientMock();
+            const measurement = createHttpMeasurement();
+            measurement.results[0].result.tls = { authorized: false, error: "CERT_HAS_EXPIRED" };
+
+            mockClient.createMeasurement.mock.mockImplementation(() =>
+                createMockResponse({ id: "2g8T7V3OwXG3JV6Y10011zF2v" })
+            );
+            mockClient.awaitMeasurement.mock.mockImplementation(() => createMockResponse(measurement));
+
+            const monitor = {
+                url: "https://example.com",
+                location: "North America",
+                protocol: "HTTP2",
+                accepted_statuscodes_json: JSON.stringify(["300-399"]),
+                ignoreTls: false,
+            };
+
+            await assert.rejects(monitorType.http(mockClient, monitor, { status: PENDING, msg: "" }, true), {
+                message:
+                    "New York (NY), US, NA, MASSIVEGRID (AS49683) : TLS certificate is not authorized: CERT_HAS_EXPIRED",
+            });
+        });
+
         test("should retry create measurement on status 500", async () => {
             const monitorType = new GlobalpingMonitorType("test-agent/1.0");
             const mockClient = createGlobalpingClientMock();
