@@ -16,15 +16,16 @@ class AlertNow extends NotificationProvider {
             let textMsg = "";
             let status = "open";
             let eventType = "ERROR";
-            let eventId = new Date().toISOString().slice(0, 10).replace(/-/g, "");
             // heartbeatJSON does not contain the monitor name, it is only available on monitorJSON
             const monitorName = monitorJSON?.name ?? "Unknown";
+            // Same id for open and close, so AlertNow can correlate the recovery with the alert (no date part)
+            const monitorKey = monitorJSON?.id ?? heartbeatJSON?.monitorID ?? monitorName.replace(/\s/g, "");
+            const eventId = `monitor_${monitorKey}`;
 
             if (heartbeatJSON && heartbeatJSON.status === UP) {
                 textMsg = `[${monitorName}] ✅ Application is back online`;
                 status = "close";
                 eventType = "INFO";
-                eventId += `_${monitorName.replace(/\s/g, "")}`;
             } else if (heartbeatJSON && heartbeatJSON.status === DOWN) {
                 textMsg = `[${monitorName}] 🔴 Application went down`;
             }

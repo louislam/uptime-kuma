@@ -50,7 +50,39 @@ describe("AlertNow notification provider", () => {
             sent[0].summary,
             "[My Monitor] ✅ Application is back online - Monitor is up >> https://kuma.example.com/dashboard/7"
         );
-        assert.match(sent[0].event_id, /^\d{8}_MyMonitor$/);
+        assert.strictEqual(sent[0].event_id, "monitor_7");
+    });
+
+    test("send() uses the same event_id for open and close of one monitor", async () => {
+        const alertNow = new AlertNow();
+        await alertNow.send(notification, "Monitor is down", monitor, heartbeat(DOWN));
+        await alertNow.send(notification, "Monitor is up", monitor, heartbeat(UP));
+
+        assert.strictEqual(sent[0].status, "open");
+        assert.strictEqual(sent[1].status, "close");
+        assert.strictEqual(sent[0].event_id, "monitor_7");
+        assert.strictEqual(sent[1].event_id, sent[0].event_id);
+    });
+
+    test("send() uses a different event_id for a different monitor", async () => {
+        const alertNow = new AlertNow();
+        await alertNow.send(notification, "down", monitor, heartbeat(DOWN));
+        await alertNow.send(
+            notification,
+            "down",
+            { ...monitor, id: 8, name: "Other" },
+            { ...heartbeat(DOWN), monitorID: 8 }
+        );
+
+        assert.strictEqual(sent[1].event_id, "monitor_8");
+        assert.notStrictEqual(sent[0].event_id, sent[1].event_id);
+    });
+
+    test("send() falls back to heartbeat.monitorID when monitorJSON is missing", async () => {
+        const alertNow = new AlertNow();
+        await alertNow.send(notification, "down", null, heartbeat(DOWN));
+
+        assert.strictEqual(sent[0].event_id, "monitor_7");
     });
 
     test("send() does not throw for a test message without monitor and heartbeat", async () => {
@@ -60,5 +92,6 @@ describe("AlertNow notification provider", () => {
         assert.strictEqual(sent.length, 1);
         assert.strictEqual(sent[0].summary, " - Test message");
         assert.strictEqual(sent[0].status, "open");
+        assert.strictEqual(sent[0].event_id, "monitor_Unknown");
     });
 });
