@@ -28,14 +28,18 @@
     <div class="mb-3">
         <label for="opush-down-level" class="form-label">{{ $t("opushDownLevel") }}</label>
         <select id="opush-down-level" v-model="$parent.notification.opushDownLevel" class="form-select">
-            <option v-for="level in levels" :key="level.value" :value="level.value">{{ $t(level.label) }}</option>
+            <option value="passive">{{ $t("opushLevelPassive") }}</option>
+            <option value="active">{{ $t("opushLevelActive") }}</option>
+            <option value="timeSensitive">{{ $t("opushLevelTimeSensitive") }}</option>
         </select>
     </div>
 
     <div class="mb-3">
         <label for="opush-up-level" class="form-label">{{ $t("opushUpLevel") }}</label>
         <select id="opush-up-level" v-model="$parent.notification.opushUpLevel" class="form-select">
-            <option v-for="level in levels" :key="level.value" :value="level.value">{{ $t(level.label) }}</option>
+            <option value="passive">{{ $t("opushLevelPassive") }}</option>
+            <option value="active">{{ $t("opushLevelActive") }}</option>
+            <option value="timeSensitive">{{ $t("opushLevelTimeSensitive") }}
         </select>
         <div class="form-text">{{ $t("opushLevelDescription") }}</div>
     </div>
@@ -70,15 +74,6 @@ import HiddenInput from "../HiddenInput.vue";
 export default {
     components: {
         HiddenInput,
-    },
-    data() {
-        return {
-            levels: [
-                { value: "passive", label: "opushLevelPassive" },
-                { value: "active", label: "opushLevelActive" },
-                { value: "timeSensitive", label: "opushLevelTimeSensitive" },
-            ],
-        };
     },
     mounted() {
         if (typeof this.$parent.notification.opushDownLevel === "undefined") {
