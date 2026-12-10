@@ -39,7 +39,7 @@
         <select id="opush-up-level" v-model="$parent.notification.opushUpLevel" class="form-select">
             <option value="passive">{{ $t("opushLevelPassive") }}</option>
             <option value="active">{{ $t("opushLevelActive") }}</option>
-            <option value="timeSensitive">{{ $t("opushLevelTimeSensitive") }}
+            <option value="timeSensitive">{{ $t("opushLevelTimeSensitive") }}</option>
         </select>
         <div class="form-text">{{ $t("opushLevelDescription") }}</div>
     </div>
