@@ -1762,5 +1762,11 @@
     "kwtsmsSenderIdDescription": "Un ID mittente registrato nel tuo account kwtSMS. KWT-SMS è un mittente di prova condiviso; in fase di produzione, utilizza un tuo ID mittente specifico.",
     "kwtsmsRecipientDescription": "Uno o più numeri in formato internazionale, separati da una virgola (ad esempio 965XXXXXXXX). Gli spazi e il simbolo \"+\" o la sequenza \"00\" all'inizio vengono rimossi.",
     "kwtsmsTestMode": "Modalità prova",
-    "kwtsmsTestModeDescription": "kwtSMS accetta il messaggio ma non lo recapita. Usalo per verificare la configurazione, poi disattivalo."
+    "kwtsmsTestModeDescription": "kwtSMS accetta il messaggio ma non lo recapita. Usalo per verificare la configurazione, poi disattivalo.",
+    "Require analytics consent": "Richiedi il consenso per l'analisi dei dati",
+    "analyticsConsentRequiredDescription": "Gli script di analisi vengono caricati solo dopo che il visitatore ha accettato un banner di consenso.",
+    "analyticsConsentBannerText": "Questa pagina di stato utilizza cookie di analisi per comprendere come viene visitata. Li accetti?",
+    "Accept": "Accetta",
+    "Decline": "Rifiuta",
+    "Cookie preferences": "Preferenze sui cookie"
 }
