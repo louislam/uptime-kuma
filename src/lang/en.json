@@ -94,6 +94,7 @@
     "Resend Notification if Down X times consecutively": "Resend Notification if Down X times consecutively",
     "Advanced": "Advanced",
     "checkEverySecond": "Check every {0} seconds",
+    "nextCheckIn": "(Next: {0})",
     "retryCheckEverySecond": "Retry every {0} seconds",
     "resendEveryXTimes": "Resend every {0} times",
     "resendDisabled": "Resend disabled",

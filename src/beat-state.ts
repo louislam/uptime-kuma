@@ -33,6 +33,18 @@ export function beatStatusEntry(translate: Translate, beat: { status?: number } 
     }
 }
 
+/**
+ * Check whether the next check uses the retry interval, including after the last pending beat.
+ * @param beat Latest heartbeat
+ * @param beat.status Latest heartbeat status
+ * @param beat.retries Retry count reported with the heartbeat
+ * @param maxRetries Configured retry limit
+ * @returns Whether to use the retry interval
+ */
+export function isRetryDue(beat: { status: number; retries?: number }, maxRetries: number): boolean {
+    return beat.status === PENDING && beat.retries !== undefined && beat.retries <= maxRetries;
+}
+
 /** Reactive containers the socket mixin updates per beat */
 export interface BeatState {
     lastHeartbeatList: Record<number, unknown>;

@@ -154,6 +154,9 @@
                                 secondsToHumanReadableFormat(monitor.interval)
                             }})
                         </span>
+                        <span v-if="monitor.active && timeTillNextBeat !== null" class="word">
+                            {{ $t("nextCheckIn", [timeTillNextBeat]) }}
+                        </span>
                     </div>
                     <div class="col-md-4 text-center">
                         <span
@@ -462,6 +465,8 @@ import "prismjs/components/prism-css";
 import { PrismEditor } from "vue-prism-editor";
 import "vue-prism-editor/dist/prismeditor.min.css";
 import ScreenshotDialog from "../components/ScreenshotDialog.vue";
+import { isRetryDue } from "../beat-state";
+import dayjs from "dayjs";
 
 export default {
     components: {
@@ -497,6 +502,8 @@ export default {
                 currentExample: "javascript-fetch",
                 code: "",
             },
+            updateCountdown: null,
+            timeTillNextBeat: null,
             deleteChildrenMonitors: false,
             // Full monitor loaded on demand: the dashboard list only carries its summary fields
             fetchedMonitor: null,
@@ -632,6 +639,7 @@ export default {
     mounted() {
         this.getImportantHeartbeatListLength();
         this.fetchMonitor(this.$route.params.id);
+        this.updateTimeTillNextBeat();
 
         this.$root.emitter.on("newImportantHeartbeat", this.onNewImportantHeartbeat);
 
@@ -645,6 +653,8 @@ export default {
 
     beforeUnmount() {
         this.$root.emitter.off("newImportantHeartbeat", this.onNewImportantHeartbeat);
+
+            clearInterval(this.updateCountdown);
     },
 
     methods: {
@@ -909,6 +919,36 @@ export default {
 
         secondsToHumanReadableFormat(seconds) {
             return timeDurationFormatter.secondsToHumanReadableFormat(seconds);
+        },
+
+        /**
+         * Starts a loop that reloads the time till next Heartbet
+         * Multiple Calls are idempotent
+         */
+        updateTimeTillNextBeat() {
+            clearInterval(this.updateCountdown);
+            this.updateCountdown = setInterval(() => {
+                let seconds;
+                if (isRetryDue(this.lastHeartBeat, this.monitor.maxretries)) {
+                    seconds = Math.round(
+                        dayjs
+                            .utc(this.lastHeartBeat.time)
+                            .add(Math.max(1, this.monitor.retryInterval), "seconds")
+                            .diff(dayjs()) / 1000
+                    )
+                }
+                else {
+                seconds = Math.round(
+                        dayjs
+                            .utc(this.lastHeartBeat.time)
+                            .add(Math.max(1, this.monitor.interval), "seconds")
+                            .diff(dayjs()) / 1000
+                    )
+                }
+                // Don't display sliqthly overstepped boundaries wierdly
+                if (seconds < 0) seconds = 0;
+                this.timeTillNextBeat = dayjs.duration(Math.max(1, seconds), "seconds").format("mm:ss");
+            }, 1000);
         },
     },
 };
