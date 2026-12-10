@@ -654,7 +654,7 @@ export default {
     beforeUnmount() {
         this.$root.emitter.off("newImportantHeartbeat", this.onNewImportantHeartbeat);
 
-            clearInterval(this.updateCountdown);
+        clearInterval(this.updateCountdown);
     },
 
     methods: {
@@ -935,18 +935,19 @@ export default {
                             .utc(this.lastHeartBeat.time)
                             .add(Math.max(1, this.monitor.retryInterval), "seconds")
                             .diff(dayjs()) / 1000
-                    )
-                }
-                else {
-                seconds = Math.round(
+                    );
+                } else {
+                    seconds = Math.round(
                         dayjs
                             .utc(this.lastHeartBeat.time)
                             .add(Math.max(1, this.monitor.interval), "seconds")
                             .diff(dayjs()) / 1000
-                    )
+                    );
                 }
                 // Don't display sliqthly overstepped boundaries wierdly
-                if (seconds < 0) seconds = 0;
+                if (seconds < 0) {
+                    seconds = 0;
+                }
                 this.timeTillNextBeat = dayjs.duration(Math.max(1, seconds), "seconds").format("mm:ss");
             }, 1000);
         },
