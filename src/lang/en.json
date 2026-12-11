@@ -1667,5 +1667,16 @@
     "kwtsmsSenderIdDescription": "A Sender ID registered in your kwtSMS account. KWT-SMS is a shared test sender; use your own Sender ID in production.",
     "kwtsmsRecipientDescription": "One or more numbers in international format, separated by a comma (for example 965XXXXXXXX). Spaces and a leading + or 00 are removed.",
     "kwtsmsTestMode": "Test mode",
-    "kwtsmsTestModeDescription": "kwtSMS accepts the message but does not deliver it. Use it to check the setup, then turn it off."
+    "kwtsmsTestModeDescription": "kwtSMS accepts the message but does not deliver it. Use it to check the setup, then turn it off.",
+    "opushKey": "Push key or push URL",
+    "opushKeyDescription": "The push key from the Opush app or web console, or the full push URL such as https://opu.sh/KEY. A team channel URL (https://opu.sh/c/KEY) sends to every channel member.",
+    "opushServerURLDescription": "Leave empty to use https://opu.sh. Set it only for a company's own Opush server. A full push URL in the field above already includes the server.",
+    "opushDownLevel": "Level for DOWN events",
+    "opushUpLevel": "Level for UP events",
+    "opushLevelDescription": "Other events, such as certificate expiry and the test message, are sent with the Active level.",
+    "opushLevelPassive": "Passive (no sound)",
+    "opushLevelActive": "Active",
+    "opushLevelTimeSensitive": "Time Sensitive (breaks through Focus)",
+    "opushGroup": "Group",
+    "opushSoundDescription": "Optional. A sound name such as chime or alarm. Leave empty to use the app's default sound."
 }
