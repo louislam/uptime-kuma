@@ -202,15 +202,13 @@ class UptimeCalculator {
     /**
      * @param {number} status status
      * @param {number} ping Ping
-     * @param {dayjs.Dayjs} date Date (Only for migration)
+     * @param {dayjs.Dayjs} date Date (migration, or when a live beat was observed if it is recorded late)
+     * @param {boolean} isLiveBeat Whether the beat was observed by a running monitor, so its current
+     * buckets must be continued from the database. Defaults to true only when no date is given.
      * @returns {Promise<dayjs.Dayjs>} date
      * @throws {Error} Invalid status
      */
-    async update(status, ping = 0, date) {
-        // A beat without an explicit date happens now, so its current buckets must be
-        // continued from the database. Check this before defaulting `date`.
-        const isLiveBeat = !date;
-
+    async update(status, ping = 0, date, isLiveBeat = !date) {
         if (!date) {
             date = this.getCurrentDate();
         }

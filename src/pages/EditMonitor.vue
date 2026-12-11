@@ -84,6 +84,9 @@
                                         </option>
                                         <option value="grpc-keyword">gRPC(s) - {{ $t("Keyword") }}</option>
                                         <option value="json-query">HTTP(s) - {{ $t("Json Query") }}</option>
+                                        <option value="json-query-shared">
+                                            HTTP(s) - {{ $t("Json Query") }} ({{ $t("sharedResponse") }})
+                                        </option>
                                         <option value="kafka-producer">Kafka Producer</option>
                                         <option value="mqtt">MQTT</option>
                                         <option value="ntp">NTP</option>
@@ -951,9 +954,34 @@
                                 </div>
                             </template>
 
+                            <div v-if="isSharedJsonQuery" class="my-3">
+                                <label for="sourceMonitor" class="form-label">
+                                    {{ $t("sharedResponseSourceMonitor") }}
+                                </label>
+                                <select
+                                    id="sourceMonitor"
+                                    v-model.number="monitor.config.sourceMonitorId"
+                                    class="form-select"
+                                    required
+                                >
+                                    <option v-for="source in sharedSourceOptions" :key="source.id" :value="source.id">
+                                        {{ source.pathName || source.name }}
+                                    </option>
+                                </select>
+                                <div class="form-text">
+                                    {{ $t("sharedResponseDescription") }}
+                                </div>
+                                <div v-if="sharedSourceOptions.length === 0" class="form-text text-warning">
+                                    {{ $t("sharedResponseNoSourceMonitor") }}
+                                </div>
+                            </div>
+
                             <!-- Json Query -->
                             <!-- For Json Query / SNMP -->
-                            <div v-if="monitor.type === 'json-query' || monitor.type === 'snmp'" class="my-3">
+                            <div
+                                v-if="monitor.type === 'json-query' || monitor.type === 'snmp' || isSharedJsonQuery"
+                                class="my-3"
+                            >
                                 <div class="my-2">
                                     <label for="jsonPath" class="form-label mb-0">
                                         {{ $t("Json Query Expression") }}
@@ -1588,12 +1616,17 @@
                                     required
                                     :min="minInterval"
                                     step="1"
-                                    @focus="lowIntervalConfirmation.editedValue = true"
+                                    :readonly="isSharedJsonQuery"
+                                    @focus="lowIntervalConfirmation.editedValue = !isSharedJsonQuery"
                                     @blur="finishUpdateInterval"
                                 />
 
                                 <div class="form-text">
                                     {{ monitor.humanReadableInterval }}
+                                </div>
+
+                                <div v-if="isSharedJsonQuery" class="form-text">
+                                    {{ $t("sharedResponseIntervalDescription") }}
                                 </div>
 
                                 <div v-if="monitor.interval < 20" class="form-text">
@@ -1617,7 +1650,7 @@
                                 </div>
                             </div>
 
-                            <div v-if="monitor.maxretries" class="my-3">
+                            <div v-if="monitor.maxretries && !isSharedJsonQuery" class="my-3">
                                 <label for="retry-interval" class="form-label">
                                     {{ $t("Heartbeat Retry Interval") }}
                                     <span>({{ $t("retryCheckEverySecond", [monitor.retryInterval]) }})</span>
@@ -3701,6 +3734,36 @@ message HealthCheckResponse {
         conditionVariables() {
             return this.$root.monitorTypeList[this.monitor.type]?.conditionVariables || [];
         },
+
+        /**
+         * Whether the monitor evaluates another monitor's response
+         * @returns {boolean} True for a shared JSON Query monitor
+         */
+        isSharedJsonQuery() {
+            return this.monitor.type === "json-query-shared";
+        },
+
+        /**
+         * Monitors whose response a shared JSON Query monitor can evaluate
+         * @returns {object[]} HTTP(s), keyword and JSON Query monitors, sorted by name
+         */
+        sharedSourceOptions() {
+            return Object.values(this.$root.monitorList)
+                .filter(
+                    (monitor) =>
+                        ["http", "keyword", "json-query"].includes(monitor.type) && monitor.id !== this.monitor.id
+                )
+                .sort((a, b) => (a.pathName || a.name).localeCompare(b.pathName || b.name));
+        },
+
+        /**
+         * Interval of the selected source, which a shared JSON Query monitor runs on
+         * @returns {number|undefined} Source interval in seconds
+         */
+        sharedSourceInterval() {
+            const source = this.$root.monitorList[this.monitor.config?.sourceMonitorId];
+            return this.isSharedJsonQuery ? source?.interval : undefined;
+        },
     },
     watch: {
         "$root.proxyList"() {
@@ -3717,6 +3780,13 @@ message HealthCheckResponse {
 
         "$route.fullPath"() {
             this.init();
+        },
+
+        sharedSourceInterval(interval) {
+            if (interval) {
+                this.monitor.interval = interval;
+                this.monitor.retryInterval = interval;
+            }
         },
 
         "monitor.interval"(value, oldValue) {
@@ -3869,6 +3939,11 @@ message HealthCheckResponse {
             // Set default SNMP version
             if (!this.monitor.snmpVersion) {
                 this.monitor.snmpVersion = "2c";
+            }
+
+            if (newType === "json-query-shared" && !this.monitor.config?.sourceMonitorId) {
+                this.monitor.config = { ...this.monitor.config };
+                this.monitor.config.sourceMonitorId = this.sharedSourceOptions[0]?.id;
             }
 
             // Set default jsonPath
@@ -4063,6 +4138,7 @@ message HealthCheckResponse {
             if (this.isAdd) {
                 this.monitor = {
                     ...monitorDefaults,
+                    config: {},
                     ping_count: 3,
                     ping_numeric: true,
                     packetSize: 56,

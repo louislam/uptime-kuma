@@ -122,6 +122,7 @@ const app = server.app;
 
 log.debug("server", "Importing Monitor");
 const Monitor = require("./model/monitor");
+const SharedResponse = require("./shared-response");
 
 log.debug("server", "Importing Settings");
 
@@ -470,6 +471,10 @@ app.use(function (req, res, next) {
 
                 bean.validate();
 
+                if (bean.type === SharedResponse.SHARED_TYPE) {
+                    await SharedResponse.validateSharedSource(bean);
+                }
+
                 await R.store(bean);
                 try {
                     await MonitorStats.initialize(bean.id);
@@ -657,6 +662,10 @@ app.use(function (req, res, next) {
 
                 bean.validate();
 
+                if (bean.type === SharedResponse.SHARED_TYPE) {
+                    await SharedResponse.validateSharedSource(bean);
+                }
+
                 await R.store(bean);
 
                 if (removeGroupChildren) {
@@ -670,6 +679,16 @@ app.use(function (req, res, next) {
                 }
 
                 await server.sendUpdateMonitorIntoList(socket, bean.id);
+
+                if (SharedResponse.SOURCE_TYPES.includes(bean.type)) {
+                    for (const dependentID of await SharedResponse.syncDependentIntervals(bean)) {
+                        if (dependentID in server.monitorList) {
+                            server.monitorList[dependentID].interval = bean.interval;
+                            server.monitorList[dependentID].retryInterval = bean.interval;
+                        }
+                        await server.sendUpdateMonitorIntoList(socket, dependentID);
+                    }
+                }
 
                 callback({
                     ok: true,

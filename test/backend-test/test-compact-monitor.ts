@@ -73,4 +73,22 @@ describe("toCompactMonitor()", () => {
         assert.strictEqual("url" in compact, false);
         assert.strictEqual("basic_auth_pass" in compact, false);
     });
+    test("adds sourceMonitorId only for shared JSON Query monitors", () => {
+        const config = JSON.stringify({ sourceMonitorId: 7 });
+
+        const shared = toCompactMonitor(
+            { id: 1, name: "DB", type: "json-query-shared", interval: 60, config },
+            preload()
+        );
+        const http = toCompactMonitor({ id: 1, name: "API", type: "http", interval: 60, config }, preload());
+        const broken = toCompactMonitor(
+            { id: 1, name: "DB", type: "json-query-shared", interval: 60, config: "{not json" },
+            preload()
+        );
+
+        assert.strictEqual(shared.sourceMonitorId, 7);
+        assert.strictEqual("sourceMonitorId" in http, false);
+        assert.strictEqual("config" in shared, false, "the rest of the config stays out of the list");
+        assert.strictEqual(broken.sourceMonitorId, null);
+    });
 });

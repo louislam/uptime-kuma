@@ -72,6 +72,18 @@
                     <span>{{ $t("Expected Value") }}:</span>
                     <span class="keyword">{{ monitor.expectedValue }}</span>
                 </span>
+                <span v-if="monitor.type === 'json-query-shared'">
+                    <span>{{ $t("sharedResponseSourceMonitor") }}:</span>
+                    <router-link v-if="sharedSourceId" :to="'/dashboard/' + sharedSourceId" class="source-monitor">
+                        {{ sharedSourceName }}
+                    </router-link>
+                    <br />
+                    <span>{{ $t("Json Query") }}:</span>
+                    <span class="keyword">{{ monitor.jsonPath }}</span>
+                    <br />
+                    <span>{{ $t("Expected Value") }}:</span>
+                    <span class="keyword">{{ monitor.expectedValue }}</span>
+                </span>
                 <span v-if="monitor.type === 'dns'">
                     [{{ monitor.dns_resolve_type }}] {{ monitor.hostname }}
                     <br />
@@ -410,6 +422,9 @@
                 </div>
                 <div v-else>
                     {{ $t("deleteMonitorMsg") }}
+                    <div v-if="sharedDependentCount > 0" class="mt-2 text-warning">
+                        {{ $t("sharedResponseDeleteSourceWarning", sharedDependentCount) }}
+                    </div>
                 </div>
             </Confirm>
 
@@ -519,6 +534,39 @@ export default {
             }
             const children = Object.values(this.$root.monitorList).filter((m) => m.parent === this.monitor.id);
             return children.length;
+        },
+
+        /**
+         * Source monitor of a shared JSON Query monitor
+         * @returns {number|null} Source monitor ID
+         */
+        sharedSourceId() {
+            return this.monitor?.type === "json-query-shared" ? this.monitor.config?.sourceMonitorId || null : null;
+        },
+
+        /**
+         * Display name of the source monitor of a shared JSON Query monitor
+         * @returns {string} Source name, or its ID when it is not in the list
+         */
+        sharedSourceName() {
+            const source = this.$root.monitorList[this.sharedSourceId];
+            return source ? source.pathName || source.name : `#${this.sharedSourceId}`;
+        },
+
+        /**
+         * Number of shared JSON Query monitors that evaluate this monitor's response
+         * The login list is compact (top-level sourceMonitorId); a monitor updated since has the full shape (config)
+         * @returns {number} Count of dependents
+         */
+        sharedDependentCount() {
+            if (!this.monitor) {
+                return 0;
+            }
+            return Object.values(this.$root.monitorList).filter(
+                (m) =>
+                    m.type === "json-query-shared" &&
+                    (m.sourceMonitorId ?? m.config?.sourceMonitorId) === this.monitor.id
+            ).length;
         },
 
         /**
