@@ -94,6 +94,29 @@ test.describe("Monitor list actions", () => {
         await expect(list).toContainText("Cloned Monitor");
     });
 
+    test("saves and reloads the group availability mode", async ({ page }) => {
+        await page.goto("./add");
+        await login(page);
+        await page.getByTestId("monitor-type-select").selectOption("group");
+        await page.getByTestId("friendly-name-input").fill("Redundant Group");
+
+        const mode = page.getByLabel("Group availability");
+        await expect(mode).toHaveValue("all");
+        await mode.selectOption("any");
+        await page.getByTestId("save-button").click();
+        await page.waitForURL(/\/dashboard\/\d+/);
+
+        await page.getByRole("link", { name: "Edit" }).click();
+        await expect(mode).toHaveValue("any");
+        const editUrl = page.url();
+
+        await mode.selectOption("all");
+        await page.getByTestId("save-button").click();
+        await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+        await page.goto(editUrl);
+        await expect(mode).toHaveValue("all");
+    });
+
     test("renames a group and keeps its child", async ({ page }) => {
         await addMonitor(page, { name: "Group A", type: "group" }, true);
         await addMonitor(page, { name: "Child A", parent: "Group A" });
@@ -103,7 +126,7 @@ test.describe("Monitor list actions", () => {
         await page.waitForURL("/edit/*");
         await page.getByTestId("friendly-name-input").fill("Renamed Group");
         await page.getByTestId("save-button").click();
-        await expect(page.locator(".Vue-Toastification__toast").first()).toContainText("Saved");
+        await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 
         const list = await openDashboard(page);
         await expect(list).toContainText("Renamed Group");
