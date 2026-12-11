@@ -1726,5 +1726,11 @@
     "Pinglet Topic URL": "URL темы",
     "ntpStratumThreshold": "Порог стратификации",
     "pingPacketSizeWarning": "Размер пакета меньше 16 не приводит к определению времени кругового пути в Linux",
-    "Connection Timeout": "Таймаут соединения"
+    "Connection Timeout": "Таймаут соединения",
+    "sharedResponse": "Общий ответ",
+    "sharedResponseSourceMonitor": "Исходный монитор",
+    "sharedResponseDescription": "Этот монитор не отправляет собственных запросов. Он оценивает каждый ответ выбранного HTTP(s) монитора.",
+    "sharedResponseNoSourceMonitor": "Сначала создайте HTTP(s) монитор, который будет использоваться как источник.",
+    "sharedResponseIntervalDescription": "Интервал берётся из исходного монитора и может быть изменён только там.",
+    "sharedResponseDeleteSourceWarning": "Один монитор использует этот монитор как источник и перейдёт в состояние DOWN. | {count} мониторов используют этот монитор как источник и перейдут в состояние DOWN."
 }

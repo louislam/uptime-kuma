@@ -1517,5 +1517,11 @@
     "openwaSession": "Oturum",
     "openwaChatId": "Sohbet Kimliği (Telefon Numarası / İletişim Kimliği / Grup Kimliği)",
     "wayToGetOpenwaApiUrl": "OpenWA örneğinizin URL'si.",
-    "wayToGetOpenwaApiKey": "OpenWA örneğiniz için kullanılan API anahtarı."
+    "wayToGetOpenwaApiKey": "OpenWA örneğiniz için kullanılan API anahtarı.",
+    "sharedResponse": "Paylaşılan Yanıt",
+    "sharedResponseSourceMonitor": "Kaynak Monitör",
+    "sharedResponseDescription": "Bu monitör kendi isteğini göndermez. Seçilen HTTP(s) monitörünün her yanıtını değerlendirir.",
+    "sharedResponseNoSourceMonitor": "Kaynak olarak kullanmak için önce bir HTTP(s) monitörü oluşturun.",
+    "sharedResponseIntervalDescription": "Aralık kaynak monitörden gelir ve yalnızca orada değiştirilebilir.",
+    "sharedResponseDeleteSourceWarning": "Bir monitör bu monitörü kaynak olarak kullanıyor ve DOWN durumuna geçecek. | {count} monitör bu monitörü kaynak olarak kullanıyor ve DOWN durumuna geçecek."
 }

@@ -1743,5 +1743,11 @@
     "kwtsmsSenderIdDescription": "Aitheantas Seoltóra atá cláraithe i do chuntas kwtSMS. Is seoltóir tástála comhroinnte é KWT-SMS; bain úsáid as d’Aitheantas Seoltóra féin sa timpeallacht táirgthe.",
     "kwtsmsRecipientDescription": "Uimhir amháin nó níos mó i bhformáid idirnáisiúnta, scartha le camóg (mar shampla 965XXXXXXXX). Baintear spásanna agus an comhartha + nó an réimír 00 ag an tús.",
     "kwtsmsTestMode": "Mód tástála",
-    "kwtsmsTestModeDescription": "Glacann kwtSMS leis an teachtaireacht ach ní sheachadann sé í. Bain úsáid as chun an socrú a sheiceáil, agus ansin múch é."
+    "kwtsmsTestModeDescription": "Glacann kwtSMS leis an teachtaireacht ach ní sheachadann sé í. Bain úsáid as chun an socrú a sheiceáil, agus ansin múch é.",
+    "sharedResponse": "Freagra Comhroinnte",
+    "sharedResponseSourceMonitor": "Monatóir Foinse",
+    "sharedResponseDescription": "Ní sheolann an monatóir seo iarratas dá chuid féin. Measann sé gach freagra ón monatóir HTTP(s) roghnaithe.",
+    "sharedResponseNoSourceMonitor": "Cruthaigh monatóir HTTP(s) ar dtús le húsáid mar fhoinse.",
+    "sharedResponseIntervalDescription": "Tagann an t-eatramh ón monatóir foinse agus ní féidir é a athrú ach ansin.",
+    "sharedResponseDeleteSourceWarning": "Úsáideann monatóir amháin an monatóir seo mar fhoinse agus rachaidh sé DOWN. | Úsáideann {count} monatóir an monatóir seo mar fhoinse agus rachaidh siad DOWN."
 }

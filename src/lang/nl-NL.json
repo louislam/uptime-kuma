@@ -1617,5 +1617,11 @@
     "Indigo URL": "Indigo URL",
     "Variable ID": "Variabele ID",
     "Prometheus API": "Prometheus API",
-    "apiDocumentation": "API documentatie"
+    "apiDocumentation": "API documentatie",
+    "sharedResponse": "Gedeeld antwoord",
+    "sharedResponseSourceMonitor": "Bronmonitor",
+    "sharedResponseDescription": "Deze monitor verstuurt zelf geen verzoek. Hij beoordeelt elk antwoord van de geselecteerde HTTP(s)-monitor.",
+    "sharedResponseNoSourceMonitor": "Maak eerst een HTTP(s)-monitor aan om als bron te gebruiken.",
+    "sharedResponseIntervalDescription": "Het interval komt van de bronmonitor en kan alleen daar worden gewijzigd.",
+    "sharedResponseDeleteSourceWarning": "Eén monitor gebruikt deze monitor als bron en gaat DOWN. | {count} monitors gebruiken deze monitor als bron en gaan DOWN."
 }

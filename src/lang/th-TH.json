@@ -1124,5 +1124,11 @@
     "invalidURL": "URL ไม่ถูกต้อง",
     "Certificate Chain:": "ลำดับชั้นของใบรับรอง:",
     "Examples:": "ตัวอย่าง: {0}",
-    "Clone Maintenance": "บำรุงรักษาClone"
+    "Clone Maintenance": "บำรุงรักษาClone",
+    "sharedResponse": "การตอบกลับที่ใช้ร่วมกัน",
+    "sharedResponseSourceMonitor": "มอนิเตอร์ต้นทาง",
+    "sharedResponseDescription": "มอนิเตอร์นี้ไม่ส่งคำขอของตัวเอง แต่จะประเมินทุกการตอบกลับของมอนิเตอร์ HTTP(s) ที่เลือก",
+    "sharedResponseNoSourceMonitor": "โปรดสร้างมอนิเตอร์ HTTP(s) ก่อนเพื่อใช้เป็นต้นทาง",
+    "sharedResponseIntervalDescription": "ช่วงเวลามาจากมอนิเตอร์ต้นทางและเปลี่ยนได้ที่นั่นเท่านั้น",
+    "sharedResponseDeleteSourceWarning": "มี 1 มอนิเตอร์ที่ใช้มอนิเตอร์นี้เป็นต้นทางและจะเปลี่ยนเป็น DOWN | มี {count} มอนิเตอร์ที่ใช้มอนิเตอร์นี้เป็นต้นทางและจะเปลี่ยนเป็น DOWN"
 }

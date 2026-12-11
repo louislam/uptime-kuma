@@ -1461,5 +1461,11 @@
     "noMonitorsPausedMsg": "No hay monitores pausados (ninguno estaba activo)",
     "bulkDeleteErrorMsg": "Fallo al eliminar {n} monitor | Fallo al eliminar {n} monitores",
     "Client Key": "Clave del Cliente",
-    "Channel": "Canal"
+    "Channel": "Canal",
+    "sharedResponse": "Respuesta compartida",
+    "sharedResponseSourceMonitor": "Monitor de origen",
+    "sharedResponseDescription": "Este monitor no envía ninguna solicitud propia. Evalúa cada respuesta del monitor HTTP(s) seleccionado.",
+    "sharedResponseNoSourceMonitor": "Primero crea un monitor HTTP(s) para usarlo como origen.",
+    "sharedResponseIntervalDescription": "El intervalo proviene del monitor de origen y solo se puede cambiar allí.",
+    "sharedResponseDeleteSourceWarning": "Un monitor usa este monitor como origen y pasará a DOWN. | {count} monitores usan este monitor como origen y pasarán a DOWN."
 }

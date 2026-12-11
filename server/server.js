@@ -122,6 +122,7 @@ const app = server.app;
 
 log.debug("server", "Importing Monitor");
 const Monitor = require("./model/monitor");
+const SharedResponse = require("./shared-response");
 
 log.debug("server", "Importing Settings");
 
@@ -470,6 +471,10 @@ app.use(function (req, res, next) {
 
                 bean.validate();
 
+                if (bean.type === SharedResponse.SHARED_TYPE) {
+                    await SharedResponse.validateSharedSource(bean);
+                }
+
                 await R.store(bean);
                 try {
                     await MonitorStats.initialize(bean.id);
@@ -656,6 +661,10 @@ app.use(function (req, res, next) {
                 bean.ping_per_request_timeout = monitor.ping_per_request_timeout;
 
                 bean.validate();
+
+                if (bean.type === SharedResponse.SHARED_TYPE) {
+                    await SharedResponse.validateSharedSource(bean);
+                }
 
                 await R.store(bean);
 

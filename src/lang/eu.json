@@ -748,5 +748,11 @@
     "telegramSendSilentlyDescription": "Bidali mezuak isilik. Erabiltzaileak soinurik gabeko jakinarazpena jasoko du.",
     "setupDatabaseMariaDB": "Konektatu kanpo MariaDB datu base batekin. Datu base konexioaren informazioa ezarri behar da.",
     "Json Query Expression": "Json Query espresioa",
-    "ignoredTLSError": "TLS/SSL erroreei ezikusiarena eginda"
+    "ignoredTLSError": "TLS/SSL erroreei ezikusiarena eginda",
+    "sharedResponse": "Partekatutako erantzuna",
+    "sharedResponseSourceMonitor": "Iturburu-monitorea",
+    "sharedResponseDescription": "Monitore honek ez du bere eskaerarik bidaltzen. Hautatutako HTTP(s) monitorearen erantzun bakoitza ebaluatzen du.",
+    "sharedResponseNoSourceMonitor": "Sortu lehenik HTTP(s) monitore bat iturburu gisa erabiltzeko.",
+    "sharedResponseIntervalDescription": "Tartea iturburu-monitoretik dator eta han bakarrik alda daiteke.",
+    "sharedResponseDeleteSourceWarning": "Monitore batek monitore hau iturburu gisa erabiltzen du eta DOWN egoerara igaroko da. | {count} monitorek monitore hau iturburu gisa erabiltzen dute eta DOWN egoerara igaroko dira."
 }

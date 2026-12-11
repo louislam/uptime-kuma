@@ -499,5 +499,11 @@
     "versionIs": "Versão: {version}",
     "Pin this incident": "Fixar este incidente",
     "now": "agora",
-    "time ago": "Há {0}"
+    "time ago": "Há {0}",
+    "sharedResponse": "Resposta partilhada",
+    "sharedResponseSourceMonitor": "Monitor de origem",
+    "sharedResponseDescription": "Este monitor não envia nenhum pedido próprio. Avalia cada resposta do monitor HTTP(s) selecionado.",
+    "sharedResponseNoSourceMonitor": "Crie primeiro um monitor HTTP(s) para usar como origem.",
+    "sharedResponseIntervalDescription": "O intervalo vem do monitor de origem e só pode ser alterado lá.",
+    "sharedResponseDeleteSourceWarning": "Um monitor usa este monitor como origem e ficará DOWN. | {count} monitores usam este monitor como origem e ficarão DOWN."
 }

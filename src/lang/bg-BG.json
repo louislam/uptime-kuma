@@ -1780,5 +1780,11 @@
     "opsimateApiTokenDescription": "Стойността на настройката API_TOKEN на вашия OpsiMate сървър (по подразбиране: opsimate).",
     "trigvDefaultChannel": "общ",
     "trigvChannelHelp": "Въведете слъг на вашия канал (до 120 знака). Оставете празно, за да използвате общ.",
-    "trigvApiKeyDocs": "Документация за Trigv API ключ"
+    "trigvApiKeyDocs": "Документация за Trigv API ключ",
+    "sharedResponse": "Споделен отговор",
+    "sharedResponseSourceMonitor": "Изходен монитор",
+    "sharedResponseDescription": "Този монитор не изпраща собствена заявка. Той оценява всеки отговор на избрания HTTP(s) монитор.",
+    "sharedResponseNoSourceMonitor": "Първо създайте HTTP(s) монитор, който да използвате като източник.",
+    "sharedResponseIntervalDescription": "Интервалът идва от изходния монитор и може да бъде променен само там.",
+    "sharedResponseDeleteSourceWarning": "Един монитор използва този монитор като източник и ще премине в DOWN. | {count} монитора използват този монитор като източник и ще преминат в DOWN."
 }

@@ -645,5 +645,11 @@
     "ignoredTLSError": "Lỗi TLS/SSL đã được bỏ qua",
     "Ignore Sec-WebSocket-Accept header": "Đã bỏ qua {0} header",
     "saveResponseForNotifications": "Lưu phản hồi thành công của HTTP để Thông báo",
-    "saveErrorResponseForNotifications": "Lưu phản hồi thất bại của HTTP để Thông báo"
+    "saveErrorResponseForNotifications": "Lưu phản hồi thất bại của HTTP để Thông báo",
+    "sharedResponse": "Phản hồi dùng chung",
+    "sharedResponseSourceMonitor": "Monitor nguồn",
+    "sharedResponseDescription": "Monitor này không tự gửi yêu cầu. Nó đánh giá mọi phản hồi của monitor HTTP(s) đã chọn.",
+    "sharedResponseNoSourceMonitor": "Hãy tạo một monitor HTTP(s) trước để dùng làm nguồn.",
+    "sharedResponseIntervalDescription": "Khoảng thời gian được lấy từ monitor nguồn và chỉ có thể thay đổi ở đó.",
+    "sharedResponseDeleteSourceWarning": "Một monitor dùng monitor này làm nguồn và sẽ chuyển sang DOWN. | {count} monitor dùng monitor này làm nguồn và sẽ chuyển sang DOWN."
 }

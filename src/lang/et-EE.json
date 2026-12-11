@@ -313,5 +313,11 @@
     "Switch to Light Theme": "Vaheta heledale teemale",
     "Discard": "Loobu",
     "deleteStatusPageMsg": "Kas Sa oled kindel, et soovid kustutada seda staatuse lehte?",
-    "Resend Notification if Down X times consecutively": "Saada teavitus uuesti kui monitor on rikkis X korda järjest"
+    "Resend Notification if Down X times consecutively": "Saada teavitus uuesti kui monitor on rikkis X korda järjest",
+    "sharedResponse": "Jagatud vastus",
+    "sharedResponseSourceMonitor": "Allikamonitor",
+    "sharedResponseDescription": "See monitor ei saada oma päringut. See hindab valitud HTTP(s) monitori iga vastust.",
+    "sharedResponseNoSourceMonitor": "Loo esmalt HTTP(s) monitor, mida allikana kasutada.",
+    "sharedResponseIntervalDescription": "Intervall võetakse allikamonitorist ja seda saab muuta ainult seal.",
+    "sharedResponseDeleteSourceWarning": "Üks monitor kasutab seda monitori allikana ja läheb olekusse DOWN. | {count} monitori kasutavad seda monitori allikana ja lähevad olekusse DOWN."
 }

@@ -1459,5 +1459,11 @@
     "monitorTypeGameServer": "Server Game",
     "monitorTypeDatabase": "Tipe Database Monitor",
     "monitorTypeSpecial": "Spesial",
-    "oracledbConnectionString": "Database Oracle: {connectionString}"
+    "oracledbConnectionString": "Database Oracle: {connectionString}",
+    "sharedResponse": "Respons Bersama",
+    "sharedResponseSourceMonitor": "Monitor Sumber",
+    "sharedResponseDescription": "Monitor ini tidak mengirim permintaan sendiri. Monitor ini mengevaluasi setiap respons dari monitor HTTP(s) yang dipilih.",
+    "sharedResponseNoSourceMonitor": "Buat monitor HTTP(s) terlebih dahulu untuk digunakan sebagai sumber.",
+    "sharedResponseIntervalDescription": "Interval berasal dari monitor sumber dan hanya dapat diubah di sana.",
+    "sharedResponseDeleteSourceWarning": "Satu monitor menggunakan monitor ini sebagai sumber dan akan menjadi DOWN. | {count} monitor menggunakan monitor ini sebagai sumber dan akan menjadi DOWN."
 }
