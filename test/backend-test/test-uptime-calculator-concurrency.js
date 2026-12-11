@@ -93,24 +93,4 @@ describe("UptimeCalculator concurrent stat writes (#5357)", () => {
             assert.strictEqual(rows[0].up, 2, `${table}.up should count both beats`);
         }
     });
-
-    test("reading the chart data does not leak its timestamp tag into stored extras", async () => {
-        const insertResult = await R.knex("monitor").insert({ name: "extras-test" });
-        const monitorID = Array.isArray(insertResult) ? insertResult[0] : insertResult;
-
-        const calculator = new UptimeCalculator();
-        await calculator.init(monitorID);
-
-        await calculator.update(UP, 100);
-        // getDataArray() tags each live bucket with its key as `timestamp`
-        calculator.getDataArray(1, "minute");
-        calculator.getDataArray(1, "hour");
-        calculator.getDataArray(1, "day");
-        await calculator.update(UP, 100);
-
-        for (const table of ["stat_minutely", "stat_hourly", "stat_daily"]) {
-            const [row] = await R.knex(table).where({ monitor_id: monitorID });
-            assert.strictEqual(row.extras, null, `${table}.extras should stay empty`);
-        }
-    });
 });

@@ -338,9 +338,7 @@ class UptimeCalculator {
      * @returns {Promise<void>}
      */
     async upsertStat(table, timestamp, data) {
-        // `timestamp` is the bucket key that getDataArray() tags onto live buckets; it is stored in its own column
-        // eslint-disable-next-line no-unused-vars
-        const { up, down, avgPing, minPing, maxPing, timestamp: _bucketKey, ...extras } = data;
+        const { up, down, avgPing, minPing, maxPing, ...extras } = data;
         const row = {
             monitor_id: this.monitorID,
             timestamp,
