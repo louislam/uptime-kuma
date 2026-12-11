@@ -1,6 +1,6 @@
 services:
   uptime-kuma:
-    image: louislam/uptime-kuma:2
+    image: louislam/uptime-kuma:2-slim@sha256:4028be66c425621731407e992343d486f7b74e4e28956de032ce85552285beaa
     restart: unless-stopped
     volumes:
       - ./data:/app/data

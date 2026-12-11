@@ -53,10 +53,13 @@ Uptime Kuma is now running on all network interfaces (e.g. http://localhost:3001
 > [!WARNING]
 > File Systems like **NFS** (Network File System) are **NOT** supported. Please map to a local directory or volume.
 
+> [!NOTE]
+> `compose.yaml` uses the `2-slim` image, pinned by digest. It does not include Chromium or the embedded MariaDB server, so the image does not ship the Chromium packages affected by CVE-2026-125350. Real Browser monitors need a Remote Browser (Settings → Remote Browsers), and the database can be SQLite or an external MariaDB. An existing installation that already uses the embedded MariaDB cannot start on this image (`mariadbd` is not installed): keep that installation on its current image until a full `louislam/uptime-kuma:2` image with a fixed Chromium is published. To update, replace the digest with the current `2-slim` digest from Docker Hub.
+
 ### 🐳 Docker Command
 
 ```bash
-docker run -d --restart=always -p 3001:3001 -v uptime-kuma:/app/data --name uptime-kuma louislam/uptime-kuma:2
+docker run -d --restart=always -p 3001:3001 -v uptime-kuma:/app/data --name uptime-kuma louislam/uptime-kuma:2-slim@sha256:4028be66c425621731407e992343d486f7b74e4e28956de032ce85552285beaa
 ```
 
 Uptime Kuma is now running on all network interfaces (e.g. http://localhost:3001 or http://your-ip:3001).
