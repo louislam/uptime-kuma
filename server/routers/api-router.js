@@ -496,7 +496,6 @@ router.all("/api/push/:pushToken", async (request, response) => {
         Monitor.sendStats(io, monitor.id);
 
         try {
-            // Serve the gauges from the grouped stats cache, like scheduled monitors
             updatePrometheusStats(new Prometheus(monitor, await monitor.getTags()), monitor.id, bean, undefined);
         } catch (e) {
             log.error("prometheus", "Please submit an issue to our GitHub repo. Prometheus update error: ", e.message);
