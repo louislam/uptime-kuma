@@ -532,7 +532,7 @@ class GlobalpingMonitorType extends MonitorType {
                 monitor.oauthAccessToken = oAuthAccessToken;
             }
             return {
-                Authorization: monitor.oauthAccessToken.token_type + " " + monitor.oauthAccessToken.access_token,
+                Authorization: monitor.getOAuth2AuthorizationHeader(),
             };
         } catch (e) {
             throw new Error("The oauth config is invalid. " + e.message);
