@@ -1678,11 +1678,11 @@
     "milkySafetyTips": "Saugumo tikslais būtina nustatyti prieigos raktą",
     "smsgatewayUrlHelptext": "Jūsų SMS šliuzo bazinis URL be API kelio.",
     "smsgatewayTo": "Telefono numeris (-iai)",
-    "smsgatewayToHelptext": "Kableliais atskirtas gavėjų telefono numerių sąrašas tarptautiniu formatu (pvz., +15551234567)",
     "sharedResponse": "Bendras atsakas",
     "sharedResponseSourceMonitor": "Šaltinio stebėjimas",
     "sharedResponseDescription": "Šis stebėjimas nesiunčia savo užklausos. Jis įvertina kiekvieną pasirinkto HTTP(s) stebėjimo atsaką.",
     "sharedResponseNoSourceMonitor": "Pirmiausia sukurkite HTTP(s) stebėjimą, kurį naudosite kaip šaltinį.",
     "sharedResponseIntervalDescription": "Intervalas paimamas iš šaltinio stebėjimo ir gali būti pakeistas tik ten.",
-    "sharedResponseDeleteSourceWarning": "Vienas stebėjimas naudoja šį stebėjimą kaip šaltinį ir pereis į DOWN. | {count} stebėjimai naudoja šį stebėjimą kaip šaltinį ir pereis į DOWN."
+    "sharedResponseDeleteSourceWarning": "Vienas stebėjimas naudoja šį stebėjimą kaip šaltinį ir pereis į DOWN. | {count} stebėjimai naudoja šį stebėjimą kaip šaltinį ir pereis į DOWN.",
+    "smsgatewayToHelptext": "Kableliais atskirtas gavėjų telefono numerių sąrašas tarptautiniu formatu (pvz., +15551234567)"
 }

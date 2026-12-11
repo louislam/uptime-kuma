@@ -1489,11 +1489,11 @@
     "Notifications Enabled": "Meldungen san o",
     "username": "Nutzername",
     "Clear current filters": "Filter rausdo",
-    "pause": "Pause",
     "sharedResponse": "Teilte Antwort",
     "sharedResponseSourceMonitor": "Quell-Monitor",
     "sharedResponseDescription": "Der Monitor schickt koa eigene Anfrog. Er wertet jede Antwort vom ausgwählten HTTP(s)-Monitor aus.",
     "sharedResponseNoSourceMonitor": "Leg zerst an HTTP(s)-Monitor o, der ois Quelle dient.",
     "sharedResponseIntervalDescription": "Des Intervall kimmt vom Quell-Monitor und ko bloß dort g'ändert wern.",
-    "sharedResponseDeleteSourceWarning": "Oa Monitor nutzt den Monitor ois Quelle und werd DOWN. | {count} Monitore nutzen den Monitor ois Quelle und wern DOWN."
+    "sharedResponseDeleteSourceWarning": "Oa Monitor nutzt den Monitor ois Quelle und werd DOWN. | {count} Monitore nutzen den Monitor ois Quelle und wern DOWN.",
+    "pause": "Pause"
 }

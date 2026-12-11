@@ -1163,11 +1163,11 @@
     "FlashDuty Push URL": "Push URL",
     "Clear All Events": "Összes esemény törlése",
     "clearAllEventsMsg": "Biztosan törölni szeretné az összes eseményt?",
-    "SpugPush Template Code": "Sablon kód",
     "sharedResponse": "Megosztott válasz",
     "sharedResponseSourceMonitor": "Forrásfigyelő",
     "sharedResponseDescription": "Ez a figyelő nem küld saját kérést. A kiválasztott HTTP(s) figyelő minden válaszát kiértékeli.",
     "sharedResponseNoSourceMonitor": "Először hozzon létre egy HTTP(s) figyelőt, amelyet forrásként használhat.",
     "sharedResponseIntervalDescription": "Az intervallum a forrásfigyelőtől származik, és csak ott módosítható.",
-    "sharedResponseDeleteSourceWarning": "Egy figyelő használja ezt a figyelőt forrásként, és DOWN állapotba kerül. | {count} figyelő használja ezt a figyelőt forrásként, és DOWN állapotba kerülnek."
+    "sharedResponseDeleteSourceWarning": "Egy figyelő használja ezt a figyelőt forrásként, és DOWN állapotba kerül. | {count} figyelő használja ezt a figyelőt forrásként, és DOWN állapotba kerülnek.",
+    "SpugPush Template Code": "Sablon kód"
 }

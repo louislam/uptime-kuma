@@ -1533,11 +1533,11 @@
     "indigoVariableIdHelptext": "Ta wiadomość jest przypisana do tej zmiennej.",
     "Action Group ID": "ID Grupy akcji",
     "indigoActionGroupIdHelptext": "Zostanie wykonane po zaktualizowaniu zmiennej. Ustaw zmienną, grupę akcji lub oba. Skopiuj ID z Indigo klikając prawym przyciskiem myszy → Kopiuj ID.",
-    "Go to Extensions → Apps Script": "Idź do Rozszerzenia → Skrypty aplikacji",
     "sharedResponse": "Współdzielona odpowiedź",
     "sharedResponseSourceMonitor": "Monitor źródłowy",
     "sharedResponseDescription": "Ten monitor nie wysyła własnego żądania. Ocenia każdą odpowiedź wybranego monitora HTTP(s).",
     "sharedResponseNoSourceMonitor": "Najpierw utwórz monitor HTTP(s), który posłuży jako źródło.",
     "sharedResponseIntervalDescription": "Interwał pochodzi z monitora źródłowego i można go zmienić tylko tam.",
-    "sharedResponseDeleteSourceWarning": "Jeden monitor używa tego monitora jako źródła i przejdzie w stan DOWN. | {count} monitorów używa tego monitora jako źródła i przejdzie w stan DOWN."
+    "sharedResponseDeleteSourceWarning": "Jeden monitor używa tego monitora jako źródła i przejdzie w stan DOWN. | {count} monitorów używa tego monitora jako źródła i przejdzie w stan DOWN.",
+    "Go to Extensions → Apps Script": "Idź do Rozszerzenia → Skrypty aplikacji"
 }

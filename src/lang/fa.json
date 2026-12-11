@@ -1296,11 +1296,11 @@
     "smsgatewayToHelptext": "فهرستی از شماره‌تلفن‌های گیرندگان با فرمت بین‌المللی (مثلاً 15551234567+) که با , از هم جدا شده‌اند",
     "Line Number": "شماره سطر",
     "Use Pattern": "الگوی استفاده",
-    "Use Own Line for Pattern": "برای الگو از خط اختصاصی استفاده کنید",
     "sharedResponse": "پاسخ مشترک",
     "sharedResponseSourceMonitor": "مانیتور منبع",
     "sharedResponseDescription": "این مانیتور هیچ درخواستی از خودش ارسال نمی‌کند و هر پاسخ مانیتور HTTP(s) انتخاب‌شده را ارزیابی می‌کند.",
     "sharedResponseNoSourceMonitor": "ابتدا یک مانیتور HTTP(s) بسازید تا به عنوان منبع استفاده شود.",
     "sharedResponseIntervalDescription": "بازه از مانیتور منبع گرفته می‌شود و فقط در آنجا قابل تغییر است.",
-    "sharedResponseDeleteSourceWarning": "یک مانیتور از این مانیتور به عنوان منبع استفاده می‌کند و DOWN خواهد شد. | {count} مانیتور از این مانیتور به عنوان منبع استفاده می‌کنند و DOWN خواهند شد."
+    "sharedResponseDeleteSourceWarning": "یک مانیتور از این مانیتور به عنوان منبع استفاده می‌کند و DOWN خواهد شد. | {count} مانیتور از این مانیتور به عنوان منبع استفاده می‌کنند و DOWN خواهند شد.",
+    "Use Own Line for Pattern": "برای الگو از خط اختصاصی استفاده کنید"
 }

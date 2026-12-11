@@ -76,7 +76,10 @@ describe("toCompactMonitor()", () => {
     test("adds sourceMonitorId only for shared JSON Query monitors", () => {
         const config = JSON.stringify({ sourceMonitorId: 7 });
 
-        const shared = toCompactMonitor({ id: 1, name: "DB", type: "json-query-shared", interval: 60, config }, preload());
+        const shared = toCompactMonitor(
+            { id: 1, name: "DB", type: "json-query-shared", interval: 60, config },
+            preload()
+        );
         const http = toCompactMonitor({ id: 1, name: "API", type: "http", interval: 60, config }, preload());
         const broken = toCompactMonitor(
             { id: 1, name: "DB", type: "json-query-shared", interval: 60, config: "{not json" },

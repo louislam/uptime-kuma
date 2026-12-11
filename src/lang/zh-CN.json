@@ -1791,11 +1791,11 @@
     "kwtsmsSenderId": "发信人 ID",
     "kwtsmsApiCredentialsDescription": "请使用 kwtSMS API 用户名和 API 密码（而非账户绑定的手机号码）。可在 kwtSMS 账户的“API”部分找到这些信息（参见 {here}）。",
     "legacyAPIKeyMsg": "2.x 版本的旧版密钥仅适用于 Prometheus 的 `/metrics` 接口。",
-    "Legacy API Keys": "旧版 API 密钥",
     "sharedResponse": "共享响应",
     "sharedResponseSourceMonitor": "源监控项",
     "sharedResponseDescription": "此监控项不会发送自己的请求，而是评估所选 HTTP(s) 监控项的每个响应。",
     "sharedResponseNoSourceMonitor": "请先创建一个 HTTP(s) 监控项作为源。",
     "sharedResponseIntervalDescription": "间隔取自源监控项，只能在那里更改。",
-    "sharedResponseDeleteSourceWarning": "有 1 个监控项将此监控项用作源，将变为 DOWN。 | 有 {count} 个监控项将此监控项用作源，将变为 DOWN。"
+    "sharedResponseDeleteSourceWarning": "有 1 个监控项将此监控项用作源，将变为 DOWN。 | 有 {count} 个监控项将此监控项用作源，将变为 DOWN。",
+    "Legacy API Keys": "旧版 API 密钥"
 }

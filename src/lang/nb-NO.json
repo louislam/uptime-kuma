@@ -1549,11 +1549,11 @@
     "360messengerWayToWriteRecipient": "Skriv inn ett eller flere telefonnumre i internasjonalt format uten plusstegn foran (f.eks. {0}). Skill flere tall med komma.",
     "360messengerWayToGetUrlAndToken": "Du kan få 360messenger API-nøkkelen din fra {0}.",
     "360messengerErrorNoGroups": "Ingen WhatsApp grupper ble funnet for denne kontoen.",
-    "360messengerErrorApi": "Kan ikke laste inn WhatsApp gruppelisten (Feil {statusCode}: {message}).",
     "sharedResponse": "Delt svar",
     "sharedResponseSourceMonitor": "Kildemonitor",
     "sharedResponseDescription": "Denne monitoren sender ingen egen forespørsel. Den evaluerer hvert svar fra den valgte HTTP(s)-monitoren.",
     "sharedResponseNoSourceMonitor": "Opprett først en HTTP(s)-monitor som skal brukes som kilde.",
     "sharedResponseIntervalDescription": "Intervallet kommer fra kildemonitoren og kan bare endres der.",
-    "sharedResponseDeleteSourceWarning": "Én monitor bruker denne monitoren som kilde og vil gå DOWN. | {count} monitorer bruker denne monitoren som kilde og vil gå DOWN."
+    "sharedResponseDeleteSourceWarning": "Én monitor bruker denne monitoren som kilde og vil gå DOWN. | {count} monitorer bruker denne monitoren som kilde og vil gå DOWN.",
+    "360messengerErrorApi": "Kan ikke laste inn WhatsApp gruppelisten (Feil {statusCode}: {message})."
 }

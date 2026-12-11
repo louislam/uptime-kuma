@@ -127,7 +127,9 @@ function dispatch(sourceId, result) {
 }
 
 /**
- * Raw text of a cycle's body, or undefined when there is no text to parse
+ * Raw text of a cycle's body, or undefined when there is no text to parse.
+ * A request that bypasses the raw-body capture, such as NTLM, only has Axios' parsed data,
+ * which is serialized again.
  * @param {object} cycle Source cycle
  * @returns {string|undefined} Body text
  */
@@ -135,7 +137,6 @@ function bodyTextOf(cycle) {
     if (typeof cycle.rawBody === "string") {
         return cycle.rawBody;
     }
-    // e.g. an NTLM request, which bypasses the raw-body capture and only has Axios' parsed data
     if (cycle.data !== null && typeof cycle.data === "object" && !Buffer.isBuffer(cycle.data)) {
         return JSON.stringify(cycle.data);
     }
@@ -166,6 +167,7 @@ function isFailedCycle(cycle) {
  * Add a cycle to a dependent's waiting cycles, oldest first. When the queue is full, the oldest
  * waiting cycles are folded into one overflow entry at its head instead of being dropped, so a
  * stalled dependent cannot grow without limit and the gap still reaches its history.
+ * The overflow entry is stored at the time of the newest cycle it replaces.
  * @param {object[]} queue Waiting entries of one dependent, oldest first
  * @param {object} cycle Cycle handed over by dispatch()
  * @param {string} monitorName Dependent name, for the warning
@@ -182,7 +184,6 @@ function enqueueCycle(queue, cycle, monitorName) {
         if (isFailedCycle(skipped)) {
             overflow.failed++;
         }
-        // The overflow beat is stored at the time of the newest cycle it replaces
         overflow.time = skipped.time;
         queue.unshift(overflow);
         log.warn(
@@ -265,6 +266,31 @@ async function validateSharedSource(monitor) {
 }
 
 /**
+ * Copy a source's interval to its shared JSON Query dependents after the source is edited,
+ * so their stored and displayed interval matches the cadence they are evaluated at.
+ * @param {object} source Source monitor bean
+ * @returns {Promise<number[]>} IDs of the dependents whose interval changed
+ */
+async function syncDependentIntervals(source) {
+    const dependents = await R.find("monitor", " type = ? AND user_id = ? ", [SHARED_TYPE, source.user_id]);
+    const updated = [];
+    for (const dependent of dependents) {
+        if (Number(dependent.getConfigValue("sourceMonitorId")) !== Number(source.id)) {
+            continue;
+        }
+        if (dependent.interval === source.interval && dependent.retryInterval === source.interval) {
+            continue;
+        }
+        await R.knex("monitor").where("id", dependent.id).update({
+            interval: source.interval,
+            retry_interval: source.interval,
+        });
+        updated.push(dependent.id);
+    }
+    return updated;
+}
+
+/**
  * Explain why no cycle arrived from the source, or report maintenance.
  * @param {object} monitor Dependent monitor
  * @param {object} bean Heartbeat being built
@@ -297,6 +323,8 @@ async function explainMissingCycle(monitor, bean, waitedMs, isUnderMaintenance) 
 /**
  * Evaluate one waiting entry (a source cycle or an overflow summary) for a dependent
  * and fill in the heartbeat.
+ * An overflow without failures is PENDING, never UP, because the skipped results are unknown.
+ * The body is parsed here first, because evaluateJsonQuery silently treats invalid JSON as a string.
  * @param {object} monitor Dependent monitor (jsonPath, jsonPathOperator, expectedValue)
  * @param {object} bean Heartbeat being built
  * @param {object} cycle Entry taken from the dependent's queue
@@ -310,7 +338,6 @@ async function evaluateSharedCycle(monitor, bean, cycle, evaluateJsonQuery) {
         if (cycle.failed > 0) {
             throw new SharedSourceError(msg);
         }
-        // Nothing is known about the skipped cycles' results, so this is never UP
         bean.status = PENDING;
         bean.msg = msg;
         return;
@@ -328,7 +355,6 @@ async function evaluateSharedCycle(monitor, bean, cycle, evaluateJsonQuery) {
 
     bean.ping = cycle.ping;
 
-    // Parse the raw text ourselves: evaluateJsonQuery silently falls back to a string for invalid JSON
     const body = bodyTextOf(cycle);
     try {
         JSON.parse(body);
@@ -368,6 +394,7 @@ module.exports = {
     errorKindOf,
     watchdogMs,
     validateSharedSource,
+    syncDependentIntervals,
     explainMissingCycle,
     evaluateSharedCycle,
 };

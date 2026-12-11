@@ -1737,11 +1737,11 @@
     "opsimateApiTokenDescription": "Hodnota nastavení API_TOKEN vašeho serveru OpsiMate (výchozí hodnota: opsimate).",
     "trigvDefaultChannel": "obecný",
     "trigvChannelHelp": "Zadejte slug svého kanálu (maximálně 120 znaků). Pokud pole ponecháte prázdné, použije se výchozí název.",
-    "trigvApiKeyDocs": "Dokumentace k API klíči Trigv",
     "sharedResponse": "Sdílená odpověď",
     "sharedResponseSourceMonitor": "Zdrojový monitor",
     "sharedResponseDescription": "Tento monitor neodesílá vlastní požadavek. Vyhodnocuje každou odpověď vybraného HTTP(s) monitoru.",
     "sharedResponseNoSourceMonitor": "Nejprve vytvořte HTTP(s) monitor, který použijete jako zdroj.",
     "sharedResponseIntervalDescription": "Interval se přebírá ze zdrojového monitoru a lze jej změnit pouze tam.",
-    "sharedResponseDeleteSourceWarning": "Jeden monitor používá tento monitor jako zdroj a přejde do stavu DOWN. | {count} monitorů používá tento monitor jako zdroj a přejdou do stavu DOWN."
+    "sharedResponseDeleteSourceWarning": "Jeden monitor používá tento monitor jako zdroj a přejde do stavu DOWN. | {count} monitorů používá tento monitor jako zdroj a přejdou do stavu DOWN.",
+    "trigvApiKeyDocs": "Dokumentace k API klíči Trigv"
 }

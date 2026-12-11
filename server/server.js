@@ -680,6 +680,16 @@ app.use(function (req, res, next) {
 
                 await server.sendUpdateMonitorIntoList(socket, bean.id);
 
+                if (SharedResponse.SOURCE_TYPES.includes(bean.type)) {
+                    for (const dependentID of await SharedResponse.syncDependentIntervals(bean)) {
+                        if (dependentID in server.monitorList) {
+                            server.monitorList[dependentID].interval = bean.interval;
+                            server.monitorList[dependentID].retryInterval = bean.interval;
+                        }
+                        await server.sendUpdateMonitorIntoList(socket, dependentID);
+                    }
+                }
+
                 callback({
                     ok: true,
                     msg: "Saved.",

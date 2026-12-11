@@ -544,6 +544,10 @@ export default {
             return this.monitor?.type === "json-query-shared" ? this.monitor.config?.sourceMonitorId || null : null;
         },
 
+        /**
+         * Display name of the source monitor of a shared JSON Query monitor
+         * @returns {string} Source name, or its ID when it is not in the list
+         */
         sharedSourceName() {
             const source = this.$root.monitorList[this.sharedSourceId];
             return source ? source.pathName || source.name : `#${this.sharedSourceId}`;

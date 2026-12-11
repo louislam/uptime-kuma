@@ -1747,11 +1747,11 @@
     "kwtsmsSenderIdDescription": "Identifikátor odosielateľa zaregistrovaný vo vašom účte kwtSMS. KWT-SMS je zdieľaný testovací odosielateľ; v produkčnom prostredí používajte svoj vlastný identifikátor odosielateľa.",
     "kwtsmsRecipientDescription": "Jedno alebo viac čísel v medzinárodnom formáte, oddelených čiarkou (napríklad 965XXXXXXXX). Medzery a úvodné znamienko + alebo 00 sa odstránia.",
     "kwtsmsTestMode": "Testovací režim",
-    "kwtsmsTestModeDescription": "kwtSMS správu prijme, ale nedoručí ju. Použite túto funkciu na skontrolovanie nastavenia a potom ju vypnite.",
     "sharedResponse": "Zdieľaná odpoveď",
     "sharedResponseSourceMonitor": "Zdrojový monitor",
     "sharedResponseDescription": "Tento monitor neodosiela vlastnú požiadavku. Vyhodnocuje každú odpoveď vybraného HTTP(s) monitora.",
     "sharedResponseNoSourceMonitor": "Najprv vytvorte HTTP(s) monitor, ktorý použijete ako zdroj.",
     "sharedResponseIntervalDescription": "Interval sa preberá zo zdrojového monitora a dá sa zmeniť iba tam.",
-    "sharedResponseDeleteSourceWarning": "Jeden monitor používa tento monitor ako zdroj a prejde do stavu DOWN. | {count} monitorov používa tento monitor ako zdroj a prejdú do stavu DOWN."
+    "sharedResponseDeleteSourceWarning": "Jeden monitor používa tento monitor ako zdroj a prejde do stavu DOWN. | {count} monitorov používa tento monitor ako zdroj a prejdú do stavu DOWN.",
+    "kwtsmsTestModeDescription": "kwtSMS správu prijme, ale nedoručí ju. Použite túto funkciu na skontrolovanie nastavenia a potom ju vypnite."
 }

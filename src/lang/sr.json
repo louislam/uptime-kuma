@@ -1141,11 +1141,11 @@
     "LunaSea Device ID": "LunaSea ID уређаја",
     "Show Clickable Link": "Прикажи везе које се могу кликнути",
     "Reverse Proxy": "Повратни прокси",
-    "Coming Soon": "Стиже ускоро",
     "sharedResponse": "Дељени одговор",
     "sharedResponseSourceMonitor": "Изворни монитор",
     "sharedResponseDescription": "Овај монитор не шаље сопствени захтев. Процењује сваки одговор изабраног HTTP(s) монитора.",
     "sharedResponseNoSourceMonitor": "Прво направите HTTP(s) монитор који ћете користити као извор.",
     "sharedResponseIntervalDescription": "Интервал се преузима из изворног монитора и може се променити само тамо.",
-    "sharedResponseDeleteSourceWarning": "Један монитор користи овај монитор као извор и прећи ће у DOWN. | {count} монитора користи овај монитор као извор и прећи ће у DOWN."
+    "sharedResponseDeleteSourceWarning": "Један монитор користи овај монитор као извор и прећи ће у DOWN. | {count} монитора користи овај монитор као извор и прећи ће у DOWN.",
+    "Coming Soon": "Стиже ускоро"
 }

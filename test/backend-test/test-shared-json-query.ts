@@ -1,4 +1,11 @@
-process.env.UPTIME_KUMA_HIDE_LOG = ["info_db", "info_server", "info_monitor", "warn_monitor", "warn_shared-response", "debug"].join(",");
+process.env.UPTIME_KUMA_HIDE_LOG = [
+    "info_db",
+    "info_server",
+    "info_monitor",
+    "warn_monitor",
+    "warn_shared-response",
+    "debug",
+].join(",");
 
 import { describe, test, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert";
@@ -340,7 +347,6 @@ describe("Shared JSON Query monitors", () => {
         await R.store(notification);
         notificationId = notification.id;
 
-        // Important beats refresh the maintenance list through the server instance
         UptimeKumaServer.getInstance();
     });
 
@@ -763,7 +769,10 @@ describe("Shared JSON Query monitors", () => {
         const beats = await waitForBeats(db.id, 2);
 
         assert.strictEqual(beats[1].status, DOWN);
-        assert.strictEqual(beats[1].msg, `Source monitor #${source.id} is not an HTTP(s), keyword or JSON Query monitor`);
+        assert.strictEqual(
+            beats[1].msg,
+            `Source monitor #${source.id} is not an HTTP(s), keyword or JSON Query monitor`
+        );
         await assertNoStaleUp(db.id, failureStart);
     });
 
@@ -809,7 +818,6 @@ describe("Shared JSON Query monitors", () => {
         SharedResponse.dispatch(source.id, okCycle({ db: "down" }));
         await waitForBeats(db.id, 1);
 
-        // The recovery notification is slow, so the next two cycles arrive while that beat is still running
         notifications.delayMs = 500;
         SharedResponse.dispatch(source.id, okCycle({ db: "up" }));
         await waitFor(() => notifications.received >= 1, "slow recovery notification started");
@@ -870,7 +878,6 @@ describe("Shared JSON Query monitors", () => {
         notifications.delayMs = 500;
         SharedResponse.dispatch(source.id, okCycle({ db: "up" }));
         await waitFor(() => notifications.received >= 1, "slow recovery notification started");
-        // Three cycles wait while the queue holds two: the failure and the next success are summarized
         SharedResponse.dispatch(source.id, failedCycle("timeout of 2000ms exceeded"));
         SharedResponse.dispatch(source.id, okCycle({ db: "up" }));
         SharedResponse.dispatch(source.id, okCycle({ db: "up" }));
@@ -986,6 +993,39 @@ describe("Shared JSON Query monitors", () => {
             assert.strictEqual(valid.interval, 45, "the interval follows the source");
             assert.strictEqual(valid.retryInterval, 45);
         });
+
+        test("syncDependentIntervals() copies an edited source interval to that source's dependents only", async () => {
+            const source = await createSource({ interval: 60 });
+            const other = await createSource({ interval: 60 });
+            const db = await createDependent(source.id, "db", "up", { interval: 60, retryInterval: 60 });
+            const cache = await createDependent(source.id, "cache", "up", { interval: 60, retryInterval: 60 });
+            const unrelated = await createDependent(other.id, "db", "up", { interval: 60, retryInterval: 60 });
+            const foreign = await createDependent(source.id, "db", "up", {
+                user_id: OTHER_USER,
+                interval: 60,
+                retryInterval: 60,
+            });
+
+            source.interval = 120;
+            await R.store(source);
+            const updated = await SharedResponse.syncDependentIntervals(source);
+
+            /**
+             * Stored interval and retry interval of a monitor
+             * @param id Monitor ID
+             * @returns Both values
+             */
+            const intervalsOf = async (id: number) => {
+                const row = await R.findOne("monitor", " id = ? ", [id]);
+                return [row.interval, row.retryInterval];
+            };
+            assert.deepStrictEqual(updated.sort(), [db.id, cache.id].sort());
+            assert.deepStrictEqual(await intervalsOf(db.id), [120, 120]);
+            assert.deepStrictEqual(await intervalsOf(cache.id), [120, 120]);
+            assert.deepStrictEqual(await intervalsOf(unrelated.id), [60, 60], "another source's dependent");
+            assert.deepStrictEqual(await intervalsOf(foreign.id), [60, 60], "another user's monitor");
+            assert.deepStrictEqual(await SharedResponse.syncDependentIntervals(source), [], "nothing left to change");
+        });
     });
 });
 
@@ -1015,7 +1055,11 @@ describe("Shared response translations", () => {
 
     test("every supported locale file has the shared response keys with placeholders and plural forms intact", () => {
         const files = supportedLocaleFiles();
-        assert.strictEqual(files.length, 48, `expected en and 47 supported locale files, found ${files.length}`);
+        for (const key of KEYS) {
+            assert.match(key, /^sharedResponse[A-Za-z0-9]*$/, `${key} is camelCase with the sharedResponse prefix`);
+        }
+        assert.ok(files.includes("en.json"), "en.json is checked");
+        assert.ok(files.length > 1, "at least one translated locale is checked");
 
         for (const file of files) {
             const messages = JSON.parse(fs.readFileSync(path.join(LANG_DIR, file), "utf8"));

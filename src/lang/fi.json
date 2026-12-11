@@ -1213,11 +1213,11 @@
     "steamApiKeyDescriptionAt": "Steam-pelipalvelimen valvontaan tarvitaan Steam Web API -avain. Voit rekisteröidä API-avaimesi osoitteessa {url}",
     "mqttWebsocketPathExplanation": "WebSocket-polku MQTT:n WebSocket-yhteyksille (esim. /mqtt)",
     "mqttWebsocketPathInvalid": "Käytä kelvollista WebSocket-polun muotoa",
-    "invalidHostnameOrIP": "Virheellinen isäntänimi tai IP-osoite. Isäntänimen on oltava kelvollinen FQDN-nimi. Jokerimerkkejä ei voi käyttää. Nimi voi sisältää alaviivan tai päättyä pisteeseen.",
     "sharedResponse": "Jaettu vastaus",
     "sharedResponseSourceMonitor": "Lähdeseuranta",
     "sharedResponseDescription": "Tämä seuranta ei lähetä omaa pyyntöä. Se arvioi valitun HTTP(s)-seurannan jokaisen vastauksen.",
     "sharedResponseNoSourceMonitor": "Luo ensin HTTP(s)-seuranta käytettäväksi lähteenä.",
     "sharedResponseIntervalDescription": "Aikaväli tulee lähdeseurannasta, ja sen voi muuttaa vain siellä.",
-    "sharedResponseDeleteSourceWarning": "Yksi seuranta käyttää tätä seurantaa lähteenään ja menee tilaan DOWN. | {count} seurantaa käyttää tätä seurantaa lähteenään ja menee tilaan DOWN."
+    "sharedResponseDeleteSourceWarning": "Yksi seuranta käyttää tätä seurantaa lähteenään ja menee tilaan DOWN. | {count} seurantaa käyttää tätä seurantaa lähteenään ja menee tilaan DOWN.",
+    "invalidHostnameOrIP": "Virheellinen isäntänimi tai IP-osoite. Isäntänimen on oltava kelvollinen FQDN-nimi. Jokerimerkkejä ei voi käyttää. Nimi voi sisältää alaviivan tai päättyä pisteeseen."
 }

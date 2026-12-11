@@ -954,7 +954,6 @@
                                 </div>
                             </template>
 
-                            <!-- Source monitor of a shared JSON Query monitor -->
                             <div v-if="isSharedJsonQuery" class="my-3">
                                 <label for="sourceMonitor" class="form-label">
                                     {{ $t("sharedResponseSourceMonitor") }}
@@ -978,7 +977,7 @@
                             </div>
 
                             <!-- Json Query -->
-                            <!-- For Json Query / SNMP / shared JSON Query -->
+                            <!-- For Json Query / SNMP -->
                             <div
                                 v-if="monitor.type === 'json-query' || monitor.type === 'snmp' || isSharedJsonQuery"
                                 class="my-3"
@@ -3736,6 +3735,10 @@ message HealthCheckResponse {
             return this.$root.monitorTypeList[this.monitor.type]?.conditionVariables || [];
         },
 
+        /**
+         * Whether the monitor evaluates another monitor's response
+         * @returns {boolean} True for a shared JSON Query monitor
+         */
         isSharedJsonQuery() {
             return this.monitor.type === "json-query-shared";
         },
@@ -3753,6 +3756,10 @@ message HealthCheckResponse {
                 .sort((a, b) => (a.pathName || a.name).localeCompare(b.pathName || b.name));
         },
 
+        /**
+         * Interval of the selected source, which a shared JSON Query monitor runs on
+         * @returns {number|undefined} Source interval in seconds
+         */
         sharedSourceInterval() {
             const source = this.$root.monitorList[this.monitor.config?.sourceMonitorId];
             return this.isSharedJsonQuery ? source?.interval : undefined;
@@ -3775,7 +3782,6 @@ message HealthCheckResponse {
             this.init();
         },
 
-        // A shared JSON Query monitor runs on its source's cadence
         sharedSourceInterval(interval) {
             if (interval) {
                 this.monitor.interval = interval;
@@ -3935,7 +3941,6 @@ message HealthCheckResponse {
                 this.monitor.snmpVersion = "2c";
             }
 
-            // Preselect a source for a shared JSON Query monitor
             if (newType === "json-query-shared" && !this.monitor.config?.sourceMonitorId) {
                 this.monitor.config = { ...this.monitor.config };
                 this.monitor.config.sourceMonitorId = this.sharedSourceOptions[0]?.id;

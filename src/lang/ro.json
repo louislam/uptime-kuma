@@ -1088,11 +1088,11 @@
     "mariadbCaCertificateLabel": "Certificat CA",
     "No incidents recorded": "Nu au fost înregistrate incidente",
     "Load More": "Încărcați mai mult",
-    "versionIs": "Versiune: {version}",
     "sharedResponse": "Răspuns partajat",
     "sharedResponseSourceMonitor": "Monitor sursă",
     "sharedResponseDescription": "Acest monitor nu trimite nicio cerere proprie. Evaluează fiecare răspuns al monitorului HTTP(s) selectat.",
     "sharedResponseNoSourceMonitor": "Creează mai întâi un monitor HTTP(s) pe care să îl folosești ca sursă.",
     "sharedResponseIntervalDescription": "Intervalul provine de la monitorul sursă și poate fi modificat doar acolo.",
-    "sharedResponseDeleteSourceWarning": "Un monitor folosește acest monitor ca sursă și va trece în DOWN. | {count} monitoare folosesc acest monitor ca sursă și vor trece în DOWN."
+    "sharedResponseDeleteSourceWarning": "Un monitor folosește acest monitor ca sursă și va trece în DOWN. | {count} monitoare folosesc acest monitor ca sursă și vor trece în DOWN.",
+    "versionIs": "Versiune: {version}"
 }

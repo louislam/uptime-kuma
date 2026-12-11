@@ -1756,11 +1756,11 @@
     "kwtsmsSenderIdDescription": "Um Sender ID (identificador de remetente) registrado em sua conta kwtSMS. O KWT-SMS é um remetente de teste compartilhado; utilize seu próprio Sender ID em ambiente de produção.",
     "kwtsmsRecipientDescription": "Um ou mais números em formato internacional, separados por vírgula (por exemplo, 965XXXXXXXX). Espaços e o sinal \"+\" ou \"00\" no início são removidos.",
     "kwtsmsTestMode": "Modo de teste",
-    "kwtsmsTestModeDescription": "O kwtSMS aceita a mensagem, mas não a entrega. Use-o para verificar a configuração e, em seguida, desative-o.",
     "sharedResponse": "Resposta compartilhada",
     "sharedResponseSourceMonitor": "Monitor de origem",
     "sharedResponseDescription": "Este monitor não envia nenhuma requisição própria. Ele avalia cada resposta do monitor HTTP(s) selecionado.",
     "sharedResponseNoSourceMonitor": "Crie primeiro um monitor HTTP(s) para usar como origem.",
     "sharedResponseIntervalDescription": "O intervalo vem do monitor de origem e só pode ser alterado lá.",
-    "sharedResponseDeleteSourceWarning": "Um monitor usa este monitor como origem e ficará DOWN. | {count} monitores usam este monitor como origem e ficarão DOWN."
+    "sharedResponseDeleteSourceWarning": "Um monitor usa este monitor como origem e ficará DOWN. | {count} monitores usam este monitor como origem e ficarão DOWN.",
+    "kwtsmsTestModeDescription": "O kwtSMS aceita a mensagem, mas não a entrega. Use-o para verificar a configuração e, em seguida, desative-o."
 }

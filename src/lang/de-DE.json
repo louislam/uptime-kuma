@@ -1616,11 +1616,11 @@
     "maxApiUrlDescription": "Basis-API-URL für MAX Messenger. Standard: https://platform-api.max.ru",
     "Client Key": "Client Key",
     "wayToGetMaxToken": "Sie können einen MAX-Bot-Token und weitere Details von {0} erhalten.",
-    "Indigo URL": "Indigo URL",
     "sharedResponse": "Geteilte Antwort",
     "sharedResponseSourceMonitor": "Quell-Monitor",
     "sharedResponseDescription": "Dieser Monitor sendet keine eigene Anfrage. Er wertet jede Antwort des ausgewählten HTTP(s)-Monitors aus.",
     "sharedResponseNoSourceMonitor": "Erstelle zuerst einen HTTP(s)-Monitor, der als Quelle dient.",
     "sharedResponseIntervalDescription": "Das Intervall stammt vom Quell-Monitor und kann nur dort geändert werden.",
-    "sharedResponseDeleteSourceWarning": "Ein Monitor verwendet diesen Monitor als Quelle und wird DOWN. | {count} Monitore verwenden diesen Monitor als Quelle und werden DOWN."
+    "sharedResponseDeleteSourceWarning": "Ein Monitor verwendet diesen Monitor als Quelle und wird DOWN. | {count} Monitore verwenden diesen Monitor als Quelle und werden DOWN.",
+    "Indigo URL": "Indigo URL"
 }

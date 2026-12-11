@@ -48,7 +48,6 @@ test.describe("Shared JSON Query monitor", () => {
         await page.waitForURL(/\/dashboard\/\d+/);
         const sourceId = page.url().split("/").pop();
 
-        // The form hides request settings and takes the interval from the source
         await page.goto("./add");
         await page.getByTestId("monitor-type-select").selectOption("json-query-shared");
         await page.locator("#sourceMonitor").selectOption({ label: sourceName });
@@ -73,7 +72,6 @@ test.describe("Shared JSON Query monitor", () => {
         await page.getByTestId("save-button").click();
         await expect(page.locator(".Vue-Toastification__toast").first()).toContainText("Saved");
 
-        // Added in-app, so the count must include a monitor the list only knows from a live update
         await addDependent(page, "Queue Check", sourceName, "queue", "up", true);
 
         await page.locator(".url a.source-monitor").click();

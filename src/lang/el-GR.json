@@ -817,11 +817,11 @@
     "saveErrorResponseForNotifications": "Αποθήκευση απάντησης σφάλματος HTTP για ειδοποιήσεις",
     "minutes": "{n} λεπτά| {n} λεπτά",
     "ignoreSecWebsocketAcceptHeaderDescription": "Επιτρέπει στον διακομιστή να μην απαντήσει με την κεφαλίδα Sec-WebSocket-Accept, εάν η αναβάθμιση σε WebSocket ολοκληρωθεί με επιτυχία.",
-    "oracledbConnectionString": "Βάση Δεδομένων Oracle: {connectionString}",
     "sharedResponse": "Κοινόχρηστη απόκριση",
     "sharedResponseSourceMonitor": "Παρακολούθηση προέλευσης",
     "sharedResponseDescription": "Αυτή η παρακολούθηση δεν στέλνει δικό της αίτημα. Αξιολογεί κάθε απόκριση της επιλεγμένης παρακολούθησης HTTP(s).",
     "sharedResponseNoSourceMonitor": "Δημιουργήστε πρώτα μια παρακολούθηση HTTP(s) για χρήση ως προέλευση.",
     "sharedResponseIntervalDescription": "Το διάστημα προέρχεται από την παρακολούθηση προέλευσης και μπορεί να αλλάξει μόνο εκεί.",
-    "sharedResponseDeleteSourceWarning": "Μία παρακολούθηση χρησιμοποιεί αυτήν ως προέλευση και θα γίνει DOWN. | {count} παρακολουθήσεις χρησιμοποιούν αυτήν ως προέλευση και θα γίνουν DOWN."
+    "sharedResponseDeleteSourceWarning": "Μία παρακολούθηση χρησιμοποιεί αυτήν ως προέλευση και θα γίνει DOWN. | {count} παρακολουθήσεις χρησιμοποιούν αυτήν ως προέλευση και θα γίνουν DOWN.",
+    "oracledbConnectionString": "Βάση Δεδομένων Oracle: {connectionString}"
 }

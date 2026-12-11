@@ -73,7 +73,6 @@ export function toCompactMonitor(
         weight: monitor.weight ?? null,
     };
 
-    // The delete dialog counts the dependents of a source from this list
     if (monitor.type === "json-query-shared") {
         compact.sourceMonitorId = readSourceMonitorId(monitor.config);
     }

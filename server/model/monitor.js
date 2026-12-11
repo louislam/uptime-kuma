@@ -500,7 +500,6 @@ class Monitor extends BeanModel {
         const beat = async () => {
             let beatInterval = this.interval;
 
-            // Take the oldest waiting source cycle, so each cycle is evaluated once and in order
             let sharedCycle = null;
             if (this.type === SharedResponse.SHARED_TYPE) {
                 sharedCycle = this.sharedCycles?.shift() ?? null;
@@ -536,7 +535,6 @@ class Monitor extends BeanModel {
             bean.status = DOWN;
             bean.downCount = previousBeat?.downCount || 0;
 
-            // A shared cycle is recorded when the source observed it, even if it waited in the queue
             let observedAt;
             if (sharedCycle?.time) {
                 bean.time = sharedCycle.time;
@@ -553,7 +551,6 @@ class Monitor extends BeanModel {
                 this.timeout = this.interval * 0.8;
             }
 
-            // HTTP(s), keyword and JSON Query monitors share each cycle with json-query-shared dependents
             const isSharedSource = SharedResponse.SOURCE_TYPES.includes(this.type);
             const sourceTiming = { interval: this.interval, retryInterval: this.retryInterval, timeout: this.timeout };
             let sourceCycle = null;
@@ -567,7 +564,6 @@ class Monitor extends BeanModel {
                         sourceCycle = { ...sourceTiming, time: bean.time, maintenance: true, ok: false };
                     }
                 } else if (this.type === SharedResponse.SHARED_TYPE) {
-                    // Never makes a request: evaluates the cycle handed over by the source
                     if (sharedCycle) {
                         await SharedResponse.evaluateSharedCycle(this, bean, sharedCycle, evaluateJsonQuery);
                     } else {
@@ -680,7 +676,6 @@ class Monitor extends BeanModel {
                             return checkStatusCode(status, this.getAcceptedStatuscodes());
                         },
                         signal: axiosAbortSignal((this.timeout + 10) * 1000),
-                        // Keep the raw body for shared dependents, then apply Axios' usual parsing
                         transformResponse: [
                             (data) => {
                                 rawBody = data;
@@ -761,7 +756,6 @@ class Monitor extends BeanModel {
                     bean.msg = `${res.status} - ${res.statusText}`;
                     bean.ping = dayjs().valueOf() - startTime;
 
-                    // Any accepted status code (e.g. a configured 503) is shared for evaluation
                     sourceCycle = {
                         ...sourceTiming,
                         ok: true,
@@ -1031,7 +1025,6 @@ class Monitor extends BeanModel {
                     bean.msg = error.message;
                 }
 
-                // The request itself failed (a keyword/JSON check failure still shares the response)
                 if (isSharedSource && !sourceCycle) {
                     sourceCycle = {
                         ...sourceTiming,
@@ -1043,7 +1036,6 @@ class Monitor extends BeanModel {
                     };
                 }
 
-                // A failed source or an invalid shared body is never UP, even in upside-down mode
                 if (error?.sharedSourceFailure) {
                     bean.status = DOWN;
                 }
@@ -1223,7 +1215,6 @@ class Monitor extends BeanModel {
                 let intervalRemainingMs = Math.max(1, beatInterval * 1000 - dayjs().diff(dayjs.utc(bean.time)));
 
                 if (this.type === SharedResponse.SHARED_TYPE) {
-                    // The next cycle of the source triggers the next beat; this is only the watchdog
                     this.sharedWatchdogMs = SharedResponse.watchdogMs(this.sharedSourceTiming);
                     intervalRemainingMs = this.sharedWatchdogMs;
                 }
