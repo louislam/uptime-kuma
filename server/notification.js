@@ -30,6 +30,7 @@ const Indigo = require("./notification-providers/indigo");
 const HeiiOnCall = require("./notification-providers/heii-oncall");
 const Keep = require("./notification-providers/keep");
 const Kook = require("./notification-providers/kook");
+const Kudosity = require("./notification-providers/kudosity");
 const Kwtsms = require("./notification-providers/kwtsms");
 const Line = require("./notification-providers/line");
 const LunaSea = require("./notification-providers/lunasea");
@@ -159,6 +160,7 @@ class Notification {
             new HeiiOnCall(),
             new Keep(),
             new Kook(),
+            new Kudosity(),
             new Kwtsms(),
             new Line(),
             new LunaSea(),
