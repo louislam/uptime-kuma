@@ -1142,7 +1142,7 @@
     "ntfyNotificationTemplateFallback": "Deixeu-ho en blanc per utilitzar el format predeterminat d'Uptime Kuma",
     "Device ID or Group ID": "ID de dispositiu o ID de grup",
     "notifyAppDeviceIdDescription": "L'ID del dispositiu de l'aplicació Notify!, o un ID de grup per alertar tots els dispositius d'un grup alhora.",
-    "notifyAppSetup": "Obriu Notify! i cerqueu el vostre ID de dispositiu i testimoni a Configuració. No cal cap compte. Més informació a {0}.",
+    "notifyAppSetup": "Obriu Notify! i cerqueu el vostre ID de dispositiu i token a Configuració. No cal cap compte. Més informació a {0}.",
     "telnyxApiKey": "Clau API (V2)",
     "telnyxApiKeyHelptext": "La vostra clau API V2 de Telnyx del Portal de Telnyx a Claus API",
     "telnyxPhoneNumber": "Número d'origen",
@@ -1706,5 +1706,11 @@
     "kwtsmsSenderIdDescription": "Un identificador del remitent registrat al teu compte de kwtSMS. KWT-SMS és un remitent de prova compartit; en producció, fes servir el teu propi identificador del remitent.",
     "kwtsmsRecipientDescription": "Un o més números en format internacional, separats per comes (per exemple, 965XXXXXXXX). S'eliminen els espais i els prefixos inicials + o 00.",
     "kwtsmsTestMode": "Mode de prova",
-    "kwtsmsTestModeDescription": "kwtSMS accepta el missatge, però no l'entrega. Utilitzeu-lo per comprovar la configuració i, després, desactiva-lo."
+    "kwtsmsTestModeDescription": "kwtSMS accepta el missatge, però no l'entrega. Utilitzeu-lo per comprovar la configuració i, després, desactiva-lo.",
+    "Require analytics consent": "Requerir el consentiment per a les analítiques",
+    "analyticsConsentRequiredDescription": "Els scripts d'analítica només es carreguen després que el visitant accepti el bàner de consentiment.",
+    "analyticsConsentBannerText": "Aquesta pàgina d'estat utilitza cookies d'analítica per entendre com s'hi accedeix. Les acceptes?",
+    "Accept": "Acceptar",
+    "Decline": "Rebutjar",
+    "Cookie preferences": "Preferències de cookies"
 }

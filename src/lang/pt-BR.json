@@ -1756,5 +1756,11 @@
     "kwtsmsSenderIdDescription": "Um Sender ID (identificador de remetente) registrado em sua conta kwtSMS. O KWT-SMS é um remetente de teste compartilhado; utilize seu próprio Sender ID em ambiente de produção.",
     "kwtsmsRecipientDescription": "Um ou mais números em formato internacional, separados por vírgula (por exemplo, 965XXXXXXXX). Espaços e o sinal \"+\" ou \"00\" no início são removidos.",
     "kwtsmsTestMode": "Modo de teste",
-    "kwtsmsTestModeDescription": "O kwtSMS aceita a mensagem, mas não a entrega. Use-o para verificar a configuração e, em seguida, desative-o."
+    "kwtsmsTestModeDescription": "O kwtSMS aceita a mensagem, mas não a entrega. Use-o para verificar a configuração e, em seguida, desative-o.",
+    "Require analytics consent": "Exigir consentimento para análises",
+    "analyticsConsentRequiredDescription": "Os scripts de análise só são carregados após o visitante aceitar um aviso de consentimento.",
+    "analyticsConsentBannerText": "Esta página de status utiliza cookies de análise para entender como ela é visitada. Você os aceita?",
+    "Accept": "Aceitar",
+    "Decline": "Recusar",
+    "Cookie preferences": "Preferências de cookies"
 }
