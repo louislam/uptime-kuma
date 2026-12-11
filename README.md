@@ -42,10 +42,12 @@ It is a temporary live demo, all data will be deleted after 10 minutes. Sponsore
 ### 🐳 Docker Compose
 
 ```bash
+git clone --depth 1 https://github.com/ustaworkhq/uptime-kuma.git uptime-kuma-src
 mkdir uptime-kuma
+cp uptime-kuma-src/compose.yaml uptime-kuma/
 cd uptime-kuma
-curl -o compose.yaml https://raw.githubusercontent.com/louislam/uptime-kuma/master/compose.yaml
-docker compose up -d
+grep "FROM " compose.yaml
+docker compose up -d --build
 ```
 
 Uptime Kuma is now running on all network interfaces (e.g. http://localhost:3001 or http://your-ip:3001).
@@ -54,13 +56,16 @@ Uptime Kuma is now running on all network interfaces (e.g. http://localhost:3001
 > File Systems like **NFS** (Network File System) are **NOT** supported. Please map to a local directory or volume.
 
 > [!NOTE]
-> `compose.yaml` uses the `2-slim` image, pinned by digest. It does not include Chromium or the embedded MariaDB server, so the image does not ship the Chromium packages affected by CVE-2026-125350. Real Browser monitors need a Remote Browser (Settings → Remote Browsers), and the database can be SQLite or an external MariaDB. An existing installation that already uses the embedded MariaDB cannot start on this image (`mariadbd` is not installed): keep that installation on its current image until a full `louislam/uptime-kuma:2` image with a fixed Chromium is published. To update, replace the digest with the current `2-slim` digest from Docker Hub.
+> This uses the `compose.yaml` of this repository, not the upstream one. `grep "FROM " compose.yaml` prints the base image it builds from: `louislam/uptime-kuma:2-slim`, pinned by digest. Compose builds a local image, `uptime-kuma:2-slim-mariadb`, from it and adds the MariaDB server. The image does not include Chromium, so it does not ship the Chromium packages affected by CVE-2026-125350, and Real Browser monitors need a Remote Browser (Settings → Remote Browsers). The database can be SQLite, the embedded MariaDB or an external MariaDB, and an existing installation that already uses the embedded MariaDB keeps its data and starts as before. To update, replace the digest in `compose.yaml` with the current `2-slim` digest from Docker Hub and run `docker compose up -d --build`.
 
 ### 🐳 Docker Command
 
 ```bash
 docker run -d --restart=always -p 3001:3001 -v uptime-kuma:/app/data --name uptime-kuma louislam/uptime-kuma:2-slim@sha256:4028be66c425621731407e992343d486f7b74e4e28956de032ce85552285beaa
 ```
+
+> [!NOTE]
+> This image has no embedded MariaDB server. If your installation uses the embedded MariaDB, build the image from this repository's `compose.yaml` first (`docker compose build` in the folder that contains it), then use `uptime-kuma:2-slim-mariadb` instead of the image in the command above.
 
 Uptime Kuma is now running on all network interfaces (e.g. http://localhost:3001 or http://your-ip:3001).
 

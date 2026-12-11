@@ -1,6 +1,19 @@
 services:
   uptime-kuma:
-    image: louislam/uptime-kuma:2-slim@sha256:4028be66c425621731407e992343d486f7b74e4e28956de032ce85552285beaa
+    # The 2-slim image does not include Chromium. The MariaDB server is added back,
+    # so installations that already use the embedded MariaDB keep working.
+    build:
+      dockerfile_inline: |
+        FROM louislam/uptime-kuma:2-slim@sha256:4028be66c425621731407e992343d486f7b74e4e28956de032ce85552285beaa
+        ENV UPTIME_KUMA_ENABLE_EMBEDDED_MARIADB=1
+        RUN apt update && \
+            apt --yes --no-install-recommends install mariadb-server && \
+            rm -rf /var/lib/apt/lists/* && \
+            apt --yes autoremove && \
+            rm -rf /var/lib/mysql/* && \
+            chown -R node:node /var/lib/mysql
+      tags:
+        - uptime-kuma:2-slim-mariadb
     restart: unless-stopped
     volumes:
       - ./data:/app/data
