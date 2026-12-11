@@ -841,7 +841,7 @@ export function encodeBase64(user: string | null, pass: string | null): string {
  * @returns
  */
 export async function checkCertExpiryNotifications(monitor: object, tlsInfoObject: object): Promise<void> {
-    if (!tlsInfoObject || !tlsInfoObject.certInfo || !tlsInfoObject.certInfo.daysRemaining) {
+    if (!tlsInfoObject || !tlsInfoObject.certInfo || tlsInfoObject.certInfo.daysRemaining == null) {
         return;
     }
 
