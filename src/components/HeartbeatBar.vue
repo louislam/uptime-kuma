@@ -18,7 +18,7 @@
             />
         </div>
         <div
-            v-if="!$root.isMobile && size !== 'small' && beatList.length > 4 && $root.styleElapsedTime !== 'none'"
+            v-if="!$root.isMobile && size !== 'small' && beatList?.length > 4 && $root.styleElapsedTime !== 'none'"
             class="d-flex justify-content-between align-items-center word"
             :style="timeStyle"
         >
@@ -26,6 +26,12 @@
             <div v-if="$root.styleElapsedTime === 'with-line'" class="connecting-line"></div>
             <div>{{ timeSinceLastBeat }}</div>
         </div>
+        <div
+            v-else-if="!$root.isMobile && size === 'mid' && $root.styleElapsedTime !== 'none'"
+            class="word"
+            style="min-height: 1lh"
+            aria-hidden="true"
+        ></div>
 
         <!-- Custom Tooltip -->
         <Tooltip
