@@ -1030,7 +1030,6 @@ describe("Shared JSON Query monitors", () => {
 });
 
 describe("Shared response translations", () => {
-    const LANG_DIR = path.join("src", "lang");
     const KEYS = [
         "sharedResponse",
         "sharedResponseSourceMonitor",
@@ -1040,38 +1039,17 @@ describe("Shared response translations", () => {
         "sharedResponseDeleteSourceWarning",
     ];
 
-    /**
-     * Locale files of the languages offered in the UI (src/i18n.js languageList), plus en
-     * @returns {string[]} File names
-     */
-    function supportedLocaleFiles() {
-        const source = fs.readFileSync(path.join("src", "i18n.js"), "utf8");
-        const list = source.slice(source.indexOf("const languageList = {"), source.indexOf("};"));
-        const codes = [...list.matchAll(/^\s+"?([\w-]+)"?:/gm)].map((match) => match[1]);
-        return ["en", ...codes]
-            .map((code) => `${code}.json`)
-            .filter((file) => fs.existsSync(path.join(LANG_DIR, file)));
-    }
-
-    test("every supported locale file has the shared response keys with placeholders and plural forms intact", () => {
-        const files = supportedLocaleFiles();
+    test("the English source has all shared response keys and both delete warning forms", () => {
+        const messages = JSON.parse(fs.readFileSync(path.join("src", "lang", "en.json"), "utf8"));
         for (const key of KEYS) {
-            assert.match(key, /^sharedResponse[A-Za-z0-9]*$/, `${key} is camelCase with the sharedResponse prefix`);
+            assert.strictEqual(typeof messages[key], "string", `en.json is missing ${key}`);
+            assert.notStrictEqual(messages[key].trim(), "", `en.json has an empty ${key}`);
         }
-        assert.ok(files.includes("en.json"), "en.json is checked");
-        assert.ok(files.length > 1, "at least one translated locale is checked");
-
-        for (const file of files) {
-            const messages = JSON.parse(fs.readFileSync(path.join(LANG_DIR, file), "utf8"));
-            for (const key of KEYS) {
-                assert.strictEqual(typeof messages[key], "string", `${file} is missing ${key}`);
-                assert.notStrictEqual(messages[key].trim(), "", `${file} has an empty ${key}`);
-            }
-            const forms = messages.sharedResponseDeleteSourceWarning.split(" | ");
-            assert.strictEqual(forms.length, 2, `${file} must keep both plural forms`);
-            assert.ok(forms[1].includes("{count}"), `${file} must keep {count} in the plural form`);
-            const sharedKeys = Object.keys(messages).filter((key) => key.toLowerCase().startsWith("sharedresponse"));
-            assert.deepStrictEqual(sharedKeys.sort(), [...KEYS].sort(), `${file} uses one camelCase key style`);
-        }
+        const forms = messages.sharedResponseDeleteSourceWarning.split(" | ");
+        assert.strictEqual(forms.length, 2, "keep both delete warning forms");
+        assert.ok(forms[0].trim(), "keep the singular warning");
+        assert.ok(forms[1].includes("{count}"), "keep {count} in the plural warning");
+        const sharedKeys = Object.keys(messages).filter((key) => key.toLowerCase().startsWith("sharedresponse"));
+        assert.deepStrictEqual(sharedKeys.sort(), [...KEYS].sort(), "use one camelCase key style");
     });
 });

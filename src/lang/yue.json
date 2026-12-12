@@ -106,11 +106,5 @@
     "dbName": "資料庫名稱",
     "Home": "首頁",
     "Cannot connect to the socket server": "連唔到 Socket 伺服器",
-    "sharedResponse": "共用回應",
-    "sharedResponseSourceMonitor": "來源監測器",
-    "sharedResponseDescription": "呢個監測器唔會自己發送請求，而係評估所揀 HTTP(s) 監測器嘅每個回應。",
-    "sharedResponseNoSourceMonitor": "請先建立一個 HTTP(s) 監測器做來源。",
-    "sharedResponseIntervalDescription": "間隔係由來源監測器決定，只可以喺嗰度更改。",
-    "sharedResponseDeleteSourceWarning": "有 1 個監測器用緊呢個監測器做來源，會變成 DOWN。 | 有 {count} 個監測器用緊呢個監測器做來源，會變成 DOWN。",
     "Reconnecting...": "重新連線中..."
 }

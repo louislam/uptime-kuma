@@ -820,11 +820,5 @@
     "versionIs": "Version: {version}",
     "enableSSL": "Slå SSL/TLS til",
     "mariadbUseSSLHelptext": "Slå krypteret forbindelse til mod databasen. Påkrævet for de fleste cloud databaser.",
-    "sharedResponse": "Delt svar",
-    "sharedResponseSourceMonitor": "Kildemonitor",
-    "sharedResponseDescription": "Denne monitor sender ingen egen forespørgsel. Den evaluerer hvert svar fra den valgte HTTP(s)-monitor.",
-    "sharedResponseNoSourceMonitor": "Opret først en HTTP(s)-monitor, der skal bruges som kilde.",
-    "sharedResponseIntervalDescription": "Intervallet kommer fra kildemonitoren og kan kun ændres der.",
-    "sharedResponseDeleteSourceWarning": "Én monitor bruger denne monitor som kilde og vil gå DOWN. | {count} monitorer bruger denne monitor som kilde og vil gå DOWN.",
     "mariadbCaCertificateLabel": "CA certifikat"
 }

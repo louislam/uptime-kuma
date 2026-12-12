@@ -1716,11 +1716,5 @@
     "sshPrivateKeyHelpText": "Zalijepite sadržaj datoteke s privatnim ključem (npr. id_rsa ili id_ed25519).",
     "sshPassphraseHelpText": "Neobvezno. Potrebno samo ako je privatni ključ šifriran pristupnom frazom.",
     "optional": "neobvezno",
-    "sharedResponse": "Dijeljeni odgovor",
-    "sharedResponseSourceMonitor": "Izvorni monitor",
-    "sharedResponseDescription": "Ovaj monitor ne šalje vlastiti zahtjev. Procjenjuje svaki odgovor odabranog HTTP(s) monitora.",
-    "sharedResponseNoSourceMonitor": "Najprije stvorite HTTP(s) monitor koji ćete koristiti kao izvor.",
-    "sharedResponseIntervalDescription": "Interval se preuzima iz izvornog monitora i može se promijeniti samo tamo.",
-    "sharedResponseDeleteSourceWarning": "Jedan monitor koristi ovaj monitor kao izvor i prijeći će u DOWN. | {count} monitora koristi ovaj monitor kao izvor i prijeći će u DOWN.",
     "openwaSession": "Sjednica"
 }

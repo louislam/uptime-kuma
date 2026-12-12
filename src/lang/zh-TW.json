@@ -1262,11 +1262,5 @@
     "API Token": "API Token",
     "See Jira Cloud Docs": "請參閱 Jira Cloud 文檔",
     "certHostnameMismatch": "憑證主機名稱與監控 URL 不符。",
-    "sharedResponse": "共用回應",
-    "sharedResponseSourceMonitor": "來源監控",
-    "sharedResponseDescription": "此監控不會發送自己的請求，而是評估所選 HTTP(s) 監控的每個回應。",
-    "sharedResponseNoSourceMonitor": "請先建立一個 HTTP(s) 監控作為來源。",
-    "sharedResponseIntervalDescription": "間隔取自來源監控，只能在該處變更。",
-    "sharedResponseDeleteSourceWarning": "有 1 個監控以此監控作為來源，將會變為 DOWN。 | 有 {count} 個監控以此監控作為來源，將會變為 DOWN。",
     "sipsakPingWarning": "要使用 SIP Options Ping 監視器，您需要在不安裝 Docker 的情況下安裝 Uptime Kuma，並在伺服器上安裝 Sipsak 用戶端。"
 }

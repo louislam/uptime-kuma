@@ -1300,11 +1300,5 @@
     "Client Key": "Clientキー",
     "Action Group ID": "アクショングループID",
     "Indigo URL": "インディゴURL",
-    "sharedResponse": "共有レスポンス",
-    "sharedResponseSourceMonitor": "ソースモニター",
-    "sharedResponseDescription": "このモニターは独自のリクエストを送信しません。選択した HTTP(s) モニターのすべてのレスポンスを評価します。",
-    "sharedResponseNoSourceMonitor": "まずソースとして使用する HTTP(s) モニターを作成してください。",
-    "sharedResponseIntervalDescription": "間隔はソースモニターから取得され、そちらでのみ変更できます。",
-    "sharedResponseDeleteSourceWarning": "1 件のモニターがこのモニターをソースとして使用しており、DOWN になります。 | {count} 件のモニターがこのモニターをソースとして使用しており、DOWN になります。",
     "Variable ID": "変数ID"
 }

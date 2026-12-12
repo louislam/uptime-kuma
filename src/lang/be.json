@@ -974,11 +974,5 @@
     "cacheBusterParam": "Дадайце параметр {0}",
     "defaultFriendlyName": "Новы манiтор",
     "Path": "Шлях",
-    "sharedResponse": "Агульны адказ",
-    "sharedResponseSourceMonitor": "Крынічны манітор",
-    "sharedResponseDescription": "Гэты манітор не адпраўляе ўласных запытаў. Ён ацэньвае кожны адказ выбранага HTTP(s) манітора.",
-    "sharedResponseNoSourceMonitor": "Спачатку стварыце HTTP(s) манітор, каб выкарыстоўваць яго як крыніцу.",
-    "sharedResponseIntervalDescription": "Інтэрвал бярэцца з крынічнага манітора і можа быць зменены толькі там.",
-    "sharedResponseDeleteSourceWarning": "Адзін манітор выкарыстоўвае гэты манітор як крыніцу і перайдзе ў стан DOWN. | {count} маніторы выкарыстоўваюць гэты манітор як крыніцу і пяройдуць у стан DOWN.",
     "Add Tags": "Дадаць тэгi"
 }

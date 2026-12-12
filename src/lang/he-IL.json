@@ -776,11 +776,5 @@
     "Invert Keyword": "הפוך מילת מפתח",
     "filterActive": "פעיל",
     "Expected Value": "ערך צפוי",
-    "sharedResponse": "תגובה משותפת",
-    "sharedResponseSourceMonitor": "מוניטור מקור",
-    "sharedResponseDescription": "מוניטור זה אינו שולח בקשה משלו. הוא מעריך כל תגובה של מוניטור ה-HTTP(s) שנבחר.",
-    "sharedResponseNoSourceMonitor": "צרו קודם מוניטור HTTP(s) לשימוש כמקור.",
-    "sharedResponseIntervalDescription": "המרווח נלקח ממוניטור המקור וניתן לשנותו רק שם.",
-    "sharedResponseDeleteSourceWarning": "מוניטור אחד משתמש במוניטור זה כמקור ויעבור ל-DOWN. | {count} מוניטורים משתמשים במוניטור זה כמקור ויעברו ל-DOWN.",
     "Json Query": "שאילתת Json"
 }

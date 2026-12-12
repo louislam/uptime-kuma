@@ -628,11 +628,5 @@
     "Days Remaining:": "Preostali dnevi:",
     "Issuer:": "Izdajatelj:",
     "Fingerprint:": "Prstni odtis:",
-    "sharedResponse": "Deljeni odziv",
-    "sharedResponseSourceMonitor": "Izvorni monitor",
-    "sharedResponseDescription": "Ta monitor ne pošilja lastne zahteve. Ovrednoti vsak odziv izbranega monitorja HTTP(s).",
-    "sharedResponseNoSourceMonitor": "Najprej ustvarite monitor HTTP(s), ki ga boste uporabili kot vir.",
-    "sharedResponseIntervalDescription": "Interval se prevzame iz izvornega monitorja in ga je mogoče spremeniti le tam.",
-    "sharedResponseDeleteSourceWarning": "En monitor uporablja ta monitor kot vir in bo prešel v DOWN. | {count} monitorjev uporablja ta monitor kot vir in bodo prešli v DOWN.",
     "No Proxy": "Ni proxy-ja"
 }

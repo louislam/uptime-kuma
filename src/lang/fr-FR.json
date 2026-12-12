@@ -1789,11 +1789,5 @@
     "kwtsmsRecipientDescription": "Un ou plusieurs nombres au format international, séparés par une virgule (par exemple 965XXXXXX). Les espaces et le signe + ou 00 sont retirés.",
     "kwtsmsTestMode": "Mode de test",
     "kwtsmsTestModeDescription": "kwtSMS accepte le message mais ne le transmet pas. Utilisez-le pour vérifier la configuration, puis désactivez-le.",
-    "sharedResponse": "Réponse partagée",
-    "sharedResponseSourceMonitor": "Sonde source",
-    "sharedResponseDescription": "Cette sonde n'envoie aucune requête. Elle évalue chaque réponse de la sonde HTTP(s) sélectionnée.",
-    "sharedResponseNoSourceMonitor": "Créez d'abord une sonde HTTP(s) à utiliser comme source.",
-    "sharedResponseIntervalDescription": "L'intervalle provient de la sonde source et ne peut être modifié que là.",
-    "sharedResponseDeleteSourceWarning": "Une sonde utilise cette sonde comme source et passera à DOWN. | {count} sondes utilisent cette sonde comme source et passeront à DOWN.",
     "Legacy API Keys": "Clés API héritées"
 }

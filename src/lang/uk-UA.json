@@ -1742,11 +1742,5 @@
     "msGraphClientSecretDescription": "Дізнайтеся, як {clientSecret} для реєстрації вашої програми.",
     "msGraphClientSecretLink": "створити секрет клієнта",
     "apiDocumentation": "Документація API",
-    "sharedResponse": "Спільна відповідь",
-    "sharedResponseSourceMonitor": "Вихідний монітор",
-    "sharedResponseDescription": "Цей монітор не надсилає власних запитів. Він оцінює кожну відповідь вибраного HTTP(s) монітора.",
-    "sharedResponseNoSourceMonitor": "Спочатку створіть HTTP(s) монітор, який використовуватиметься як джерело.",
-    "sharedResponseIntervalDescription": "Інтервал береться з вихідного монітора і може бути змінений лише там.",
-    "sharedResponseDeleteSourceWarning": "Один монітор використовує цей монітор як джерело і перейде в стан DOWN. | {count} моніторів використовують цей монітор як джерело і перейдуть у стан DOWN.",
     "apiDescription": "Відкриває доступ до кінцевих точок /api та MCP-сервера. Для цього потрібен ключ API. За замовчуванням функцію вимкнено, оскільки API все ще перебуває на стадії альфа-тестування та може змінюватися без попередження."
 }

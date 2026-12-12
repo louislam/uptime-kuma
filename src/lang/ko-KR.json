@@ -980,11 +980,5 @@
     "Loading...": "불러오는 중...",
     "Monitors": "{n} 모니터 | {n} 모니터",
     "days": "{n} 일 | {n} 일",
-    "sharedResponse": "공유 응답",
-    "sharedResponseSourceMonitor": "소스 모니터",
-    "sharedResponseDescription": "이 모니터는 자체 요청을 보내지 않습니다. 선택한 HTTP(s) 모니터의 모든 응답을 평가합니다.",
-    "sharedResponseNoSourceMonitor": "소스로 사용할 HTTP(s) 모니터를 먼저 만드세요.",
-    "sharedResponseIntervalDescription": "간격은 소스 모니터에서 가져오며 그곳에서만 변경할 수 있습니다.",
-    "sharedResponseDeleteSourceWarning": "모니터 1개가 이 모니터를 소스로 사용하며 DOWN 상태가 됩니다. | 모니터 {count}개가 이 모니터를 소스로 사용하며 DOWN 상태가 됩니다.",
     "hours": "{n} 시간 | {n} 시간"
 }

@@ -1287,11 +1287,5 @@
     "domainExpiryDescription": "Benachrichtigung auslösen, wenn Domainnamen abläuft. In:",
     "wsCodeDescription": "Für mehr Informationen über die verfügbaren Statuscodes siehe {rfc6455}",
     "Subprotocol(s)": "Unterprotokoll(e)",
-    "sharedResponse": "Geteilte Antwort",
-    "sharedResponseSourceMonitor": "Quell-Monitor",
-    "sharedResponseDescription": "Dieser Monitor sendet keine eigene Anfrage. Er wertet jede Antwort des ausgewählten HTTP(s)-Monitors aus.",
-    "sharedResponseNoSourceMonitor": "Erstelle zuerst einen HTTP(s)-Monitor, der als Quelle dient.",
-    "sharedResponseIntervalDescription": "Das Intervall stammt vom Quell-Monitor und kann nur dort geändert werden.",
-    "sharedResponseDeleteSourceWarning": "Ein Monitor verwendet diesen Monitor als Quelle und wird DOWN. | {count} Monitore verwenden diesen Monitor als Quelle und werden DOWN.",
     "hostnameCannotBeIP": "Der DNS-Hostname darf keine IP-Adresse sein. Resolver-Feld verwenden?"
 }

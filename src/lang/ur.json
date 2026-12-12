@@ -565,11 +565,5 @@
     "Refresh Interval Description": "اسٹیٹس کا صفحہ ہر {0} سیکنڈ میں مکمل سائٹ ریفریش کرے گا",
     "ignoreTLSErrorGeneral": "کنکشن کے لیے TLS/SSL کی خرابی کو نظر انداز کریں",
     "locally configured mail transfer agent": "مقامی طور پر ترتیب شدہ میل ٹرانسفر ایجنٹ",
-    "sharedResponse": "مشترکہ جواب",
-    "sharedResponseSourceMonitor": "ماخذ مانیٹر",
-    "sharedResponseDescription": "یہ مانیٹر اپنی کوئی درخواست نہیں بھیجتا۔ یہ منتخب HTTP(s) مانیٹر کے ہر جواب کا جائزہ لیتا ہے۔",
-    "sharedResponseNoSourceMonitor": "ماخذ کے طور پر استعمال کرنے کے لیے پہلے ایک HTTP(s) مانیٹر بنائیں۔",
-    "sharedResponseIntervalDescription": "وقفہ ماخذ مانیٹر سے آتا ہے اور صرف وہیں تبدیل کیا جا سکتا ہے۔",
-    "sharedResponseDeleteSourceWarning": "ایک مانیٹر اس مانیٹر کو ماخذ کے طور پر استعمال کرتا ہے اور DOWN ہو جائے گا۔ | {count} مانیٹر اس مانیٹر کو ماخذ کے طور پر استعمال کرتے ہیں اور DOWN ہو جائیں گے۔",
     "Either enter the hostname of the server you want to connect to or localhost if you intend to use a locally configured mail transfer agent": "یا تو اس سرور کا میزبان نام درج کریں جس سے آپ جڑنا چاہتے ہیں یا اگر آپ {local_mta} استعمال کرنا چاہتے ہیں تو {localhost}"
 }

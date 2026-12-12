@@ -1741,11 +1741,5 @@
     "kwtsmsSenderIdDescription": "Ett avsändar-ID som är registrerat på ditt kwtSMS-konto. KWT-SMS är en delad testavsändare; använd ditt eget avsändar-ID i produktionsmiljö.",
     "kwtsmsRecipientDescription": "Ett eller flera nummer i internationellt format, separerade med kommatecken (till exempel 965XXXXXXXX). Mellanslag samt inledande + eller 00 tas bort.",
     "kwtsmsTestMode": "Testläge",
-    "sharedResponse": "Delat svar",
-    "sharedResponseSourceMonitor": "Källövervakare",
-    "sharedResponseDescription": "Den här övervakaren skickar ingen egen förfrågan. Den utvärderar varje svar från den valda HTTP(s)-övervakaren.",
-    "sharedResponseNoSourceMonitor": "Skapa först en HTTP(s)-övervakare att använda som källa.",
-    "sharedResponseIntervalDescription": "Intervallet kommer från källövervakaren och kan bara ändras där.",
-    "sharedResponseDeleteSourceWarning": "En övervakare använder den här övervakaren som källa och kommer att gå DOWN. | {count} övervakare använder den här övervakaren som källa och kommer att gå DOWN.",
     "kwtsmsTestModeDescription": "kwtSMS tar emot meddelandet men levererar det inte. Använd funktionen för att kontrollera konfigurationen och stäng sedan av den."
 }

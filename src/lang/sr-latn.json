@@ -178,11 +178,5 @@
     "example": "Primer",
     "webhookAdditionalHeadersTitle": "Dodatna zaglavlja",
     "records": "izveštaji",
-    "sharedResponse": "Deljeni odgovor",
-    "sharedResponseSourceMonitor": "Izvorni monitor",
-    "sharedResponseDescription": "Ovaj monitor ne šalje sopstveni zahtev. Procenjuje svaki odgovor izabranog HTTP(s) monitora.",
-    "sharedResponseNoSourceMonitor": "Prvo napravite HTTP(s) monitor koji ćete koristiti kao izvor.",
-    "sharedResponseIntervalDescription": "Interval se preuzima iz izvornog monitora i može se promeniti samo tamo.",
-    "sharedResponseDeleteSourceWarning": "Jedan monitor koristi ovaj monitor kao izvor i preći će u DOWN. | {count} monitora koristi ovaj monitor kao izvor i preći će u DOWN.",
     "Maintenance": "Održavanje"
 }

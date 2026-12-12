@@ -1090,11 +1090,5 @@
     "enableSSL": "啟用 SSL/TLS",
     "mariadbUseSSLHelptext": "啟用加密連線至您的資料庫。多數雲端資料庫皆強制要求此設定。",
     "mariadbCaCertificateLabel": "CA 憑證",
-    "sharedResponse": "共用回應",
-    "sharedResponseSourceMonitor": "來源監測器",
-    "sharedResponseDescription": "此監測器不會發送自己的請求，而是評估所選 HTTP(s) 監測器的每個回應。",
-    "sharedResponseNoSourceMonitor": "請先建立一個 HTTP(s) 監測器作為來源。",
-    "sharedResponseIntervalDescription": "間隔取自來源監測器，只能在該處更改。",
-    "sharedResponseDeleteSourceWarning": "有 1 個監測器以此監測器作為來源，將會變為 DOWN。 | 有 {count} 個監測器以此監測器作為來源，將會變為 DOWN。",
     "mariadbCaCertificateHelptext": "貼上 PEM 格式的 CA 憑證，以配合自簽憑證使用。若你的資料庫使用由公開 CA（憑證授權單位）簽發的憑證，則請留空。"
 }
