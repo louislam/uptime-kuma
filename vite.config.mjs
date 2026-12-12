@@ -18,9 +18,13 @@ export default defineConfig({
     },
     plugins: [
         vue(),
-        visualizer({
-            filename: "tmp/dist-stats.html",
-        }),
+        ...(process.env.ANALYZE === "true"
+            ? [
+                  visualizer({
+                      filename: "tmp/dist-stats.html",
+                  }),
+              ]
+            : []),
         viteCompression({
             algorithm: "gzip",
             filter: viteCompressionFilter,

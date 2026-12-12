@@ -117,10 +117,8 @@ export async function generateChangelog(previousVersion, categorizedMap) {
     const prList = await getPullRequestList(previousVersion);
     const list = [];
 
-    let i = 1;
     for (const pr of prList) {
-        console.log(`Progress: ${i++}/${prList.length}`);
-        let authorSet = await getAuthorList(pr.number);
+        let authorSet = getAuthorList(pr.commits);
         authorSet = await mainAuthorToFront(pr.author.login, authorSet);
 
         if (mergeList.includes(pr.title)) {
@@ -313,6 +311,8 @@ export async function getPullRequestList(previousVersion, removeAuthor = false) 
         );
     }
 
+    const fields = removeAuthor ? "number,title" : "number,title,author,commits";
+
     const ghProcess = childProcess.spawnSync(
         "gh",
         [
@@ -325,7 +325,7 @@ export async function getPullRequestList(previousVersion, removeAuthor = false) 
             "--search",
             `merged:>=${previousVersionDate}`,
             "--json",
-            "number,title,author",
+            fields,
             "--limit",
             "1000",
         ],
@@ -342,41 +342,19 @@ export async function getPullRequestList(previousVersion, removeAuthor = false) 
         throw new Error(`gh command failed with status ${ghProcess.status}: ${ghProcess.stderr}`);
     }
 
-    const obj = JSON.parse(ghProcess.stdout);
-
-    if (removeAuthor) {
-        for (const pr of obj) {
-            delete pr.author;
-        }
-    }
-
-    return obj;
+    return JSON.parse(ghProcess.stdout);
 }
 
 /**
- * @param {number} prID Pull Request ID
- * @returns {Promise<Set<string>>} Set of Authors' GitHub Usernames
+ * Extract unique, sorted commit authors from a PR's commit list.
+ * @param {Array<{authors?: Array<{login?: string}>}>} commits Commits returned by `gh pr list --json commits`
+ * @returns {Set<string>} Set of Authors' GitHub Usernames
  */
-async function getAuthorList(prID) {
-    const ghProcess = childProcess.spawnSync("gh", ["pr", "view", prID, "--json", "commits"], {
-        encoding: "utf-8",
-    });
-
-    if (ghProcess.error) {
-        throw ghProcess.error;
-    }
-
-    if (ghProcess.status !== 0) {
-        throw new Error(`gh command failed with status ${ghProcess.status}: ${ghProcess.stderr}`);
-    }
-
-    const prInfo = JSON.parse(ghProcess.stdout);
-    const commits = prInfo.commits;
-
+function getAuthorList(commits) {
     const set = new Set();
 
-    for (const commit of commits) {
-        for (const author of commit.authors) {
+    for (const commit of commits ?? []) {
+        for (const author of commit.authors ?? []) {
             if (author.login && !ignoreList.includes(author.login)) {
                 set.add(author.login);
             }

@@ -1,0 +1,7 @@
+{
+    "private": true,
+    "dependencies": {
+        "semver": "~7.5.4",
+        "tar": "~7.5.22"
+    }
+}

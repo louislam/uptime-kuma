@@ -471,23 +471,6 @@ export function buildAllImages(repoNames, version, isBeta) {
 }
 
 /**
- * Press any key to continue
- * @returns {Promise<void>}
- */
-export function pressAnyKey() {
-    console.log("Git Push and Publish the release note on github, then press any key to continue");
-    process.stdin.setRawMode(true);
-    process.stdin.resume();
-    return new Promise((resolve) =>
-        process.stdin.once("data", (data) => {
-            process.stdin.setRawMode(false);
-            process.stdin.pause();
-            resolve();
-        })
-    );
-}
-
-/**
  * Append version identifier
  * e.g. 2.5.12 + slim -> 2.5.12-slim, 3.0.0-beta.1 + slim -> 3.0.0-beta.1-slim
  * @param {string} version Version
@@ -503,61 +486,6 @@ export function ver(version, identifier) {
 
     // Keep the whole prerelease intact, so a suffix never lands inside it (3.0.0-beta-slim.1)
     return `${obj.format()}-${identifier}`;
-}
-
-/**
- * Upload artifacts to GitHub
- * docker buildx build -f docker/dockerfile --platform linux/amd64 -t louislam/uptime-kuma:upload-artifact --build-arg VERSION --build-arg GITHUB_TOKEN --target upload-artifact . --progress plain
- * @param {string} version Version
- * @param {string} githubToken GitHub token
- * @returns {void}
- * @deprecated
- */
-export function uploadArtifacts(version, githubToken) {
-    let args = [
-        "buildx",
-        "build",
-        "-f",
-        "docker/dockerfile",
-        "--platform",
-        "linux/amd64",
-        "-t",
-        "louislam/uptime-kuma:upload-artifact",
-        "--build-arg",
-        `VERSION=${version}`,
-        "--build-arg",
-        "GITHUB_TOKEN",
-        "--target",
-        "upload-artifact",
-        ".",
-        "--progress",
-        "plain",
-    ];
-
-    if (!dryRun) {
-        childProcess.spawnSync("docker", args, {
-            stdio: "inherit",
-            env: {
-                ...process.env,
-                GITHUB_TOKEN: githubToken,
-            },
-        });
-    } else {
-        console.log(`[DRY RUN] docker ${args.join(" ")}`);
-    }
-}
-
-/**
- * Execute a command
- * @param {string} cmd Command to execute
- * @returns {void}
- */
-export function execSync(cmd) {
-    if (!dryRun) {
-        childProcess.execSync(cmd, { stdio: "inherit" });
-    } else {
-        console.info(`[DRY RUN] ${cmd}`);
-    }
 }
 
 /**
@@ -685,25 +613,4 @@ The \`dist.tar.gz\` archive will be available as an artifact in the [workflow ru
 
     console.log("Successfully created pull request");
     return prNumber;
-}
-
-/**
- * Create a draft release, optionally with dist.tar.gz uploaded as an asset
- * @param {string} version Version tag
- * @param {string} changelog Changelog content
- * @param {boolean} isBeta Mark as pre-release
- * @param {string} distTarGz If empty, it will not be uploaded to the release
- * @returns {Promise<void>}
- */
-export async function createRelease(version, changelog, isBeta = false, distTarGz = undefined) {
-    await createDraftRelease(version, changelog, isBeta);
-
-    if (distTarGz) {
-        if (!fs.existsSync(distTarGz)) {
-            console.error(`dist.tar.gz not found: ${distTarGz}`);
-            process.exit(1);
-        }
-
-        await uploadReleaseAssets(version, [distTarGz]);
-    }
 }

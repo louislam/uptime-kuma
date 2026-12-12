@@ -67,16 +67,11 @@ export default defineConfig({
             use: { ...devices["Desktop Chrome"] },
             dependencies: ["run-once setup"],
         },
-        /*
-        {
-            name: "firefox",
-            use: { browserName: "firefox" }
-        },*/
     ],
 
     // Run your local dev server before starting the tests.
     webServer: {
-        command: `node extra/remove-playwright-test-data.js && cross-env NODE_ENV=development E2E_TEST=1 node --import=tsx server/server.js --port=${port} --data-dir=./data/playwright-test`,
+        command: `node -e "require('fs').rmSync('./data/playwright-test', { recursive: true, force: true })" && cross-env NODE_ENV=development E2E_TEST=1 node --import=tsx server/server.js --port=${port} --data-dir=./data/playwright-test`,
         url,
         reuseExistingServer: false,
         cwd: "./",
