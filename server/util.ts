@@ -195,17 +195,8 @@ export function kafkaProducerAsync(
  * @returns NTLM response
  */
 export function httpNtlm(options: object, ntlmOptions: object): Promise<string[] | object[] | object> {
-    return new Promise((resolve, reject) => {
-        let client = NtlmClient(ntlmOptions);
-
-        client(options)
-            .then((resp) => {
-                resolve(resp);
-            })
-            .catch((err) => {
-                reject(err);
-            });
-    });
+    const client = NtlmClient(ntlmOptions);
+    return client(options);
 }
 
 /**

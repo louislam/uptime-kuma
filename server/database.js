@@ -597,12 +597,6 @@ class Database {
     }
 
     /**
-     * TODO
-     * @returns {Promise<void>}
-     */
-    static async rollbackLatestPatch() {}
-
-    /**
      * Patch the database for SQLite
      * @returns {Promise<void>}
      * @deprecated

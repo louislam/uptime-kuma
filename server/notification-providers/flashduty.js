@@ -100,12 +100,6 @@ class FlashDuty extends NotificationProvider {
         }
 
         let result = await axios.request(options);
-        if (result.status == null) {
-            throw new Error("FlashDuty notification failed with invalid response!");
-        }
-        if (result.status < 200 || result.status >= 300) {
-            throw new Error("FlashDuty notification failed with status code " + result.status);
-        }
         if (result.statusText != null) {
             return "FlashDuty notification succeed: " + result.statusText;
         }

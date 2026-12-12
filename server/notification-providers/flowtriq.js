@@ -63,11 +63,7 @@ class Flowtriq extends NotificationProvider {
                 headers: headers,
             });
 
-            let result = await axios.post(notification.flowtriqWebhookUrl, data, config);
-
-            if (result.status < 200 || result.status >= 300) {
-                throw new Error("Flowtriq notification failed with status code " + result.status);
-            }
+            await axios.post(notification.flowtriqWebhookUrl, data, config);
 
             return okMsg;
         } catch (error) {

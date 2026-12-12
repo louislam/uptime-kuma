@@ -150,29 +150,6 @@ function userAuthorizer(username: string, password: string, callback: AuthCallba
 }
 
 /**
- * Use basic auth if auth is not disabled
- * @param req Express request object
- * @param res Express response object
- * @param next Next handler in chain
- * @returns Promise resolved when the middleware is done
- */
-export async function basicAuth(req: express.Request, res: express.Response, next: express.NextFunction) {
-    const middleware = expressBasicAuth({
-        authorizer: userAuthorizer,
-        authorizeAsync: true,
-        challenge: true,
-    });
-
-    const disabledAuth = await Settings.get("disableAuth");
-
-    if (!disabledAuth) {
-        middleware(req, res, next);
-    } else {
-        next();
-    }
-}
-
-/**
  * Use use API Key if API keys enabled, else use basic auth
  * @param req Express request object
  * @param res Express response object

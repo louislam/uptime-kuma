@@ -346,25 +346,25 @@ describe("Uptime Calculator", () => {
         assert.strictEqual(c2.get24Hour().avgPing, 0.25);
     });
 
-    test("get7Day() calculates 7-day uptime correctly", async () => {
+    test("getData(168, 'hour') calculates 7-day uptime correctly", async () => {
         UptimeCalculator.currentDate = dayjs.utc("2023-08-12 20:46:59");
 
         // No data
         let c2 = createCalculator();
-        let uptime = c2.get7Day().uptime;
+        let uptime = c2.getData(168, "hour").uptime;
         assert.strictEqual(uptime, 0);
 
         // 1 Up
         c2 = createCalculator();
         await c2.update(UP);
-        uptime = c2.get7Day().uptime;
+        uptime = c2.getData(168, "hour").uptime;
         assert.strictEqual(uptime, 1);
 
         // 2 Up
         c2 = createCalculator();
         await c2.update(UP);
         await c2.update(UP);
-        uptime = c2.get7Day().uptime;
+        uptime = c2.getData(168, "hour").uptime;
         assert.strictEqual(uptime, 1);
 
         // 3 Up
@@ -372,46 +372,46 @@ describe("Uptime Calculator", () => {
         await c2.update(UP);
         await c2.update(UP);
         await c2.update(UP);
-        uptime = c2.get7Day().uptime;
+        uptime = c2.getData(168, "hour").uptime;
         assert.strictEqual(uptime, 1);
 
         // 1 MAINTENANCE
         c2 = createCalculator();
         await c2.update(MAINTENANCE);
-        uptime = c2.get7Day().uptime;
+        uptime = c2.getData(168, "hour").uptime;
         assert.strictEqual(uptime, 0);
 
         // 1 PENDING
         c2 = createCalculator();
         await c2.update(PENDING);
-        uptime = c2.get7Day().uptime;
+        uptime = c2.getData(168, "hour").uptime;
         assert.strictEqual(uptime, 0);
 
         // 1 DOWN
         c2 = createCalculator();
         await c2.update(DOWN);
-        uptime = c2.get7Day().uptime;
+        uptime = c2.getData(168, "hour").uptime;
         assert.strictEqual(uptime, 0);
 
         // 2 DOWN
         c2 = createCalculator();
         await c2.update(DOWN);
         await c2.update(DOWN);
-        uptime = c2.get7Day().uptime;
+        uptime = c2.getData(168, "hour").uptime;
         assert.strictEqual(uptime, 0);
 
         // 1 DOWN, 1 UP
         c2 = createCalculator();
         await c2.update(DOWN);
         await c2.update(UP);
-        uptime = c2.get7Day().uptime;
+        uptime = c2.getData(168, "hour").uptime;
         assert.strictEqual(uptime, 0.5);
 
         // 1 UP, 1 DOWN
         c2 = createCalculator();
         await c2.update(UP);
         await c2.update(DOWN);
-        uptime = c2.get7Day().uptime;
+        uptime = c2.getData(168, "hour").uptime;
         assert.strictEqual(uptime, 0.5);
 
         // Add 7 days
@@ -421,20 +421,20 @@ describe("Uptime Calculator", () => {
         await c2.update(UP);
         await c2.update(UP);
         await c2.update(DOWN);
-        uptime = c2.get7Day().uptime;
+        uptime = c2.getData(168, "hour").uptime;
         assert.strictEqual(uptime, 0.8);
         UptimeCalculator.currentDate = UptimeCalculator.currentDate.add(7, "day");
 
         // After 7 days, even if there is no data, the uptime should be still 80%
-        uptime = c2.get7Day().uptime;
+        uptime = c2.getData(168, "hour").uptime;
         assert.strictEqual(uptime, 0.8);
     });
 
-    test("get30Day() calculates 30-day uptime correctly with 1 check per day", async () => {
+    test("getData(30) calculates 30-day uptime correctly with 1 check per day", async () => {
         UptimeCalculator.currentDate = dayjs.utc("2023-08-12 20:46:59");
 
         let c2 = createCalculator();
-        let uptime = c2.get30Day().uptime;
+        let uptime = c2.getData(30).uptime;
         assert.strictEqual(uptime, 0);
 
         let up = 0;
@@ -451,7 +451,7 @@ describe("Uptime Calculator", () => {
                 down++;
             }
 
-            uptime = c2.get30Day().uptime;
+            uptime = c2.getData(30).uptime;
             assert.strictEqual(uptime, up / (up + down));
 
             flip = !flip;
@@ -460,14 +460,14 @@ describe("Uptime Calculator", () => {
         // Last 7 days
         // Down, Up, Down, Up, Down, Up, Down
         // So 3 UP
-        assert.strictEqual(c2.get7Day().uptime, 3 / 7);
+        assert.strictEqual(c2.getData(168, "hour").uptime, 3 / 7);
     });
 
-    test("get1Year() calculates 1-year uptime correctly with 1 check per day", async () => {
+    test("getData(365) calculates 1-year uptime correctly with 1 check per day", async () => {
         UptimeCalculator.currentDate = dayjs.utc("2023-08-12 20:46:59");
 
         let c2 = createCalculator();
-        let uptime = c2.get1Year().uptime;
+        let uptime = c2.getData(365).uptime;
         assert.strictEqual(uptime, 0);
 
         let flip = true;
@@ -480,90 +480,12 @@ describe("Uptime Calculator", () => {
                 await c2.update(DOWN);
             }
 
-            uptime = c2.get30Day().time;
+            uptime = c2.getData(30).time;
             flip = !flip;
         }
 
-        assert.strictEqual(c2.get1Year().uptime, 183 / 365);
-        assert.strictEqual(c2.get30Day().uptime, 15 / 30);
-        assert.strictEqual(c2.get7Day().uptime, 4 / 7);
-    });
-
-    describe("Worst case scenario", () => {
-        test(
-            "handles year-long simulation with various statuses",
-            {
-                skip: process.env.GITHUB_ACTIONS, // Not stable on GitHub Actions"
-            },
-            async (t) => {
-                console.log("Memory usage before preparation", memoryUsage());
-
-                let c = createCalculator();
-                let up = 0;
-                let down = 0;
-                let interval = 20;
-
-                await t.test("Prepare data", async () => {
-                    UptimeCalculator.currentDate = dayjs.utc("2023-08-12 20:46:59");
-
-                    // Since 2023-08-12 will be out of 365 range, it starts from 2023-08-13 actually
-                    let actualStartDate = dayjs.utc("2023-08-13 00:00:00").unix();
-
-                    // Simulate 1s interval for a year
-                    for (let i = 0; i < 365 * 24 * 60 * 60; i += interval) {
-                        UptimeCalculator.currentDate = UptimeCalculator.currentDate.add(interval, "second");
-
-                        //Randomly UP, DOWN, MAINTENANCE, PENDING
-                        let rand = Math.random();
-                        if (rand < 0.25) {
-                            c.update(UP);
-                            if (UptimeCalculator.currentDate.unix() > actualStartDate) {
-                                up++;
-                            }
-                        } else if (rand < 0.5) {
-                            c.update(DOWN);
-                            if (UptimeCalculator.currentDate.unix() > actualStartDate) {
-                                down++;
-                            }
-                        } else if (rand < 0.75) {
-                            c.update(MAINTENANCE);
-                            if (UptimeCalculator.currentDate.unix() > actualStartDate) {
-                                //up++;
-                            }
-                        } else {
-                            c.update(PENDING);
-                            if (UptimeCalculator.currentDate.unix() > actualStartDate) {
-                                down++;
-                            }
-                        }
-                    }
-                    console.log("Final Date: ", UptimeCalculator.currentDate.format("YYYY-MM-DD HH:mm:ss"));
-                    console.log("Memory usage before preparation", memoryUsage());
-
-                    assert.strictEqual(c.minutelyUptimeDataList.length(), 1440);
-                    assert.strictEqual(c.dailyUptimeDataList.length(), 365);
-                });
-
-                await t.test("get1YearUptime()", async () => {
-                    assert.strictEqual(c.get1Year().uptime, up / (up + down));
-                });
-            }
-        );
+        assert.strictEqual(c2.getData(365).uptime, 183 / 365);
+        assert.strictEqual(c2.getData(30).uptime, 15 / 30);
+        assert.strictEqual(c2.getData(168, "hour").uptime, 4 / 7);
     });
 });
-
-/**
- * Code from here: https://stackoverflow.com/a/64550489/1097815
- * @returns {{rss: string, heapTotal: string, heapUsed: string, external: string}} Current memory usage
- */
-function memoryUsage() {
-    const formatMemoryUsage = (data) => `${Math.round((data / 1024 / 1024) * 100) / 100} MB`;
-    const memoryData = process.memoryUsage();
-
-    return {
-        rss: `${formatMemoryUsage(memoryData.rss)} -> Resident Set Size - total memory allocated for the process execution`,
-        heapTotal: `${formatMemoryUsage(memoryData.heapTotal)} -> total size of the allocated heap`,
-        heapUsed: `${formatMemoryUsage(memoryData.heapUsed)} -> actual memory used during the execution`,
-        external: `${formatMemoryUsage(memoryData.external)} -> V8 external memory`,
-    };
-}

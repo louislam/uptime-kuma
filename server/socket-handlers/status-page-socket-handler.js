@@ -1,8 +1,8 @@
+const fs = require("fs");
 const { R } = require("redbean-node");
 const { checkLogin } = require("../util");
 const dayjs = require("dayjs");
 const { log } = require("../../src/util");
-const ImageDataURI = require("../image-data-uri");
 const Database = require("../database");
 const apicache = require("../utils/response-cache");
 const StatusPage = require("../model/status_page");
@@ -315,7 +315,8 @@ module.exports.statusPageSocketHandler = (socket) => {
                 const filename = `logo${statusPage.id}.png`;
 
                 // Convert to file
-                await ImageDataURI.outputFile(imgDataUrl, Database.uploadDir + filename);
+                const base64Data = imgDataUrl.slice(header.length);
+                await fs.promises.writeFile(Database.uploadDir + filename, Buffer.from(base64Data, "base64"));
                 config.logo = `/upload/${filename}?t=` + Date.now();
             } else {
                 config.logo = imgDataUrl;

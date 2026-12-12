@@ -36,21 +36,6 @@ class Splunk extends NotificationProvider {
     }
 
     /**
-     * Check if result is successful, result code should be in range 2xx
-     * @param {object} result Axios response object
-     * @returns {void}
-     * @throws {Error} The status code is not in range 2xx
-     */
-    checkResult(result) {
-        if (result.status == null) {
-            throw new Error("Splunk notification failed with invalid response!");
-        }
-        if (result.status < 200 || result.status >= 300) {
-            throw new Error("Splunk notification failed with status code " + result.status);
-        }
-    }
-
-    /**
      * Send the message
      * @param {BeanModel} notification Message title
      * @param {string} title Message title
@@ -101,7 +86,6 @@ class Splunk extends NotificationProvider {
         }
 
         let result = await axios.request(options);
-        this.checkResult(result);
         if (result.statusText != null) {
             return "Splunk notification succeed: " + result.statusText;
         }

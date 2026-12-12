@@ -90,13 +90,7 @@ class JiraServiceManagement extends NotificationProvider {
     async post(notification, url, data) {
         let config = this.getConfig(notification);
 
-        let res = await axios.post(url, data, config);
-        if (res.status == null) {
-            return "Jira Service Management notification failed with invalid response!";
-        }
-        if (res.status < 200 || res.status >= 300) {
-            return `Jira Service Management notification failed with status code ${res.status}`;
-        }
+        await axios.post(url, data, config);
 
         return okMsg;
     }

@@ -3,25 +3,31 @@ const axios = require("axios");
 const dayjs = require("dayjs");
 const { DOWN, UP } = require("../../src/util");
 
+// Discord Message Flags
+// @see https://discord.com/developers/docs/resources/message#message-object-message-flags
+// This message will not trigger push and desktop notifications
+const SUPPRESS_NOTIFICATIONS_FLAG = 1 << 12;
+const DEFAULT_AVATAR_URL = "https://github.com/louislam/uptime-kuma/raw/master/public/icon.png";
+
 class Discord extends NotificationProvider {
     name = "discord";
+    fieldPrefix = "discord";
+    supportsThreads = true;
+    supportsSuppressNotifications = true;
+    includeEmbedTimestamp = true;
 
     /**
      * @inheritdoc
      */
     async send(notification, msg, monitorJSON = null, heartbeatJSON = null) {
         const okMsg = "Sent Successfully.";
-
-        // Discord Message Flags
-        // @see https://discord.com/developers/docs/resources/message#message-object-message-flags
-        // This message will not trigger push and desktop notifications
-        const SUPPRESS_NOTIFICATIONS_FLAG = 1 << 12;
+        const prefix = this.fieldPrefix;
 
         try {
             let config = this.getAxiosConfigWithProxy({});
-            const discordDisplayName = notification.discordUsername || "Uptime Kuma";
-            const webhookUrl = new URL(notification.discordWebhookUrl);
-            if (notification.discordChannelType === "postToThread") {
+            const displayName = notification[`${prefix}Username`] || "Uptime Kuma";
+            const webhookUrl = new URL(notification[`${prefix}WebhookUrl`]);
+            if (this.supportsThreads && notification.discordChannelType === "postToThread") {
                 webhookUrl.searchParams.append("thread_id", notification.threadId);
             }
 
@@ -35,35 +41,38 @@ class Discord extends NotificationProvider {
                 webhookHasAvatar = true;
             }
 
+            const sendPayload = async (payload) => {
+                if (!webhookHasAvatar) {
+                    payload.avatar_url = DEFAULT_AVATAR_URL;
+                }
+                if (this.supportsThreads && notification.discordChannelType === "createNewForumPost") {
+                    payload.thread_name = notification.postName;
+                }
+                if (this.supportsSuppressNotifications && notification.discordSuppressNotifications) {
+                    payload.flags = SUPPRESS_NOTIFICATIONS_FLAG;
+                }
+                await axios.post(webhookUrl.toString(), payload, config);
+                return okMsg;
+            };
+
             const messageFormat =
-                notification.discordMessageFormat || (notification.discordUseMessageTemplate ? "custom" : "normal");
+                notification[`${prefix}MessageFormat`] ||
+                (notification[`${prefix}UseMessageTemplate`] ? "custom" : "normal");
+            const messageTemplate = notification[`${prefix}MessageTemplate`]?.trim() || "";
+            const prefixMessage = notification[`${prefix}PrefixMessage`];
 
             // If heartbeatJSON is null, assume we're testing.
             if (heartbeatJSON == null) {
                 let content = msg;
                 if (messageFormat === "minimalist") {
                     content = "Test: " + msg;
-                } else if (messageFormat === "custom") {
-                    const customMessage = notification.discordMessageTemplate?.trim() || "";
-                    if (customMessage !== "") {
-                        content = await this.renderTemplate(customMessage, msg, monitorJSON, heartbeatJSON);
-                    }
+                } else if (messageFormat === "custom" && messageTemplate !== "") {
+                    content = await this.renderTemplate(messageTemplate, msg, monitorJSON, heartbeatJSON);
                 }
-                let discordtestdata = {
-                    username: discordDisplayName,
+                return await sendPayload({
+                    username: displayName,
                     content: content,
-                };
-                if (!webhookHasAvatar) {
-                    discordtestdata.avatar_url = "https://github.com/louislam/uptime-kuma/raw/master/public/icon.png";
-                }
-                if (notification.discordChannelType === "createNewForumPost") {
-                    discordtestdata.thread_name = notification.postName;
-                }
-                if (notification.discordSuppressNotifications) {
-                    discordtestdata.flags = SUPPRESS_NOTIFICATIONS_FLAG;
-                }
-                await axios.post(webhookUrl.toString(), discordtestdata, config);
-                return okMsg;
+                });
             }
 
             // If heartbeatJSON is not null, we go into the normal alerting loop.
@@ -75,105 +84,71 @@ class Discord extends NotificationProvider {
                     heartbeatJSON["status"] === DOWN
                         ? "🔴 " + monitorJSON["name"] + " is down."
                         : "🟢 " + monitorJSON["name"] + " is up.";
-                let payload = {
-                    username: discordDisplayName,
+                return await sendPayload({
+                    username: displayName,
                     content: content,
-                };
-                if (!webhookHasAvatar) {
-                    payload.avatar_url = "https://github.com/louislam/uptime-kuma/raw/master/public/icon.png";
-                }
-                if (notification.discordChannelType === "createNewForumPost") {
-                    payload.thread_name = notification.postName;
-                }
-                if (notification.discordSuppressNotifications) {
-                    payload.flags = SUPPRESS_NOTIFICATIONS_FLAG;
-                }
-                await axios.post(webhookUrl.toString(), payload, config);
-                return okMsg;
+                });
             }
 
             // Custom template: send only content (no embeds)
-            const useCustomTemplate =
-                messageFormat === "custom" && (notification.discordMessageTemplate?.trim() || "") !== "";
-            if (useCustomTemplate) {
-                const content = await this.renderTemplate(
-                    notification.discordMessageTemplate.trim(),
-                    msg,
-                    monitorJSON,
-                    heartbeatJSON
-                );
-                let payload = {
-                    username: discordDisplayName,
+            if (messageFormat === "custom" && messageTemplate !== "") {
+                const content = await this.renderTemplate(messageTemplate, msg, monitorJSON, heartbeatJSON);
+                return await sendPayload({
+                    username: displayName,
                     content: content,
-                };
-                if (!webhookHasAvatar) {
-                    payload.avatar_url = "https://github.com/louislam/uptime-kuma/raw/master/public/icon.png";
-                }
-                if (notification.discordChannelType === "createNewForumPost") {
-                    payload.thread_name = notification.postName;
-                }
-                if (notification.discordSuppressNotifications) {
-                    payload.flags = SUPPRESS_NOTIFICATIONS_FLAG;
-                }
-                await axios.post(webhookUrl.toString(), payload, config);
-                return okMsg;
+                });
             }
+
+            const serviceAddressFields =
+                !notification.disableUrl && addess
+                    ? [
+                          {
+                              name: monitorJSON["type"] === "push" ? "Service Type" : "Service URL",
+                              value: addess,
+                          },
+                      ]
+                    : [];
 
             if (heartbeatJSON["status"] === DOWN) {
                 const wentOfflineTimestamp = dayjs.utc(heartbeatJSON["time"]).unix();
 
-                let discorddowndata = {
-                    username: discordDisplayName,
-                    embeds: [
+                const embed = {
+                    title: "❌ Your service " + monitorJSON["name"] + " went down. ❌",
+                    color: 16711680,
+                    fields: [
                         {
-                            title: "❌ Your service " + monitorJSON["name"] + " went down. ❌",
-                            color: 16711680,
-                            timestamp: heartbeatJSON["time"],
-                            fields: [
-                                {
-                                    name: "Service Name",
-                                    value: monitorJSON["name"],
-                                },
-                                ...(!notification.disableUrl && addess
-                                    ? [
-                                          {
-                                              name: monitorJSON["type"] === "push" ? "Service Type" : "Service URL",
-                                              value: addess,
-                                          },
-                                      ]
-                                    : []),
-                                {
-                                    name: "Went Offline",
-                                    // F for full date/time
-                                    value: `<t:${wentOfflineTimestamp}:F>`,
-                                },
-                                {
-                                    name: `Time (${heartbeatJSON["timezone"]})`,
-                                    value: heartbeatJSON["localDateTime"],
-                                },
-                                {
-                                    name: "Error",
-                                    value: heartbeatJSON["msg"] == null ? "N/A" : heartbeatJSON["msg"],
-                                },
-                            ],
+                            name: "Service Name",
+                            value: monitorJSON["name"],
+                        },
+                        ...serviceAddressFields,
+                        {
+                            name: "Went Offline",
+                            // F for full date/time
+                            value: `<t:${wentOfflineTimestamp}:F>`,
+                        },
+                        {
+                            name: `Time (${heartbeatJSON["timezone"]})`,
+                            value: heartbeatJSON["localDateTime"],
+                        },
+                        {
+                            name: "Error",
+                            value: heartbeatJSON["msg"] == null ? "N/A" : heartbeatJSON["msg"],
                         },
                     ],
                 };
-                if (!webhookHasAvatar) {
-                    discorddowndata.avatar_url = "https://github.com/louislam/uptime-kuma/raw/master/public/icon.png";
-                }
-                if (notification.discordChannelType === "createNewForumPost") {
-                    discorddowndata.thread_name = notification.postName;
-                }
-                if (notification.discordPrefixMessage) {
-                    discorddowndata.content = notification.discordPrefixMessage;
-                }
-                if (notification.discordSuppressNotifications) {
-                    discorddowndata.flags = SUPPRESS_NOTIFICATIONS_FLAG;
+                if (this.includeEmbedTimestamp) {
+                    embed.timestamp = heartbeatJSON["time"];
                 }
 
-                await axios.post(webhookUrl.toString(), discorddowndata, config);
-                return okMsg;
+                const payload = {
+                    username: displayName,
+                    embeds: [embed],
+                };
+                if (prefixMessage) {
+                    payload.content = prefixMessage;
+                }
+
+                return await sendPayload(payload);
             } else if (heartbeatJSON["status"] === UP) {
                 const backOnlineTimestamp = dayjs.utc(heartbeatJSON["time"]).unix();
                 let downtimeDuration = null;
@@ -183,77 +158,60 @@ class Discord extends NotificationProvider {
                     downtimeDuration = this.formatDuration(backOnlineTimestamp - wentOfflineTimestamp);
                 }
 
-                let discordupdata = {
-                    username: discordDisplayName,
-                    embeds: [
+                const embed = {
+                    title: "✅ Your service " + monitorJSON["name"] + " is up! ✅",
+                    color: 65280,
+                    fields: [
                         {
-                            title: "✅ Your service " + monitorJSON["name"] + " is up! ✅",
-                            color: 65280,
-                            timestamp: heartbeatJSON["time"],
-                            fields: [
-                                {
-                                    name: "Service Name",
-                                    value: monitorJSON["name"],
-                                },
-                                ...(!notification.disableUrl && addess
-                                    ? [
-                                          {
-                                              name: monitorJSON["type"] === "push" ? "Service Type" : "Service URL",
-                                              value: addess,
-                                          },
-                                      ]
-                                    : []),
-                                ...(wentOfflineTimestamp
-                                    ? [
-                                          {
-                                              name: "Went Offline",
-                                              // F for full date/time
-                                              value: `<t:${wentOfflineTimestamp}:F>`,
-                                          },
-                                      ]
-                                    : []),
-                                ...(downtimeDuration
-                                    ? [
-                                          {
-                                              name: "Downtime Duration",
-                                              value: downtimeDuration,
-                                          },
-                                      ]
-                                    : []),
-                                // Show server timezone for parity with the DOWN notification embed
-                                {
-                                    name: `Time (${heartbeatJSON["timezone"]})`,
-                                    value: heartbeatJSON["localDateTime"],
-                                },
-                                ...(heartbeatJSON["ping"] != null
-                                    ? [
-                                          {
-                                              name: "Ping",
-                                              value: heartbeatJSON["ping"] + " ms",
-                                          },
-                                      ]
-                                    : []),
-                            ],
+                            name: "Service Name",
+                            value: monitorJSON["name"],
                         },
+                        ...serviceAddressFields,
+                        ...(wentOfflineTimestamp
+                            ? [
+                                  {
+                                      name: "Went Offline",
+                                      // F for full date/time
+                                      value: `<t:${wentOfflineTimestamp}:F>`,
+                                  },
+                              ]
+                            : []),
+                        ...(downtimeDuration
+                            ? [
+                                  {
+                                      name: "Downtime Duration",
+                                      value: downtimeDuration,
+                                  },
+                              ]
+                            : []),
+                        // Show server timezone for parity with the DOWN notification embed
+                        {
+                            name: `Time (${heartbeatJSON["timezone"]})`,
+                            value: heartbeatJSON["localDateTime"],
+                        },
+                        ...(heartbeatJSON["ping"] != null
+                            ? [
+                                  {
+                                      name: "Ping",
+                                      value: heartbeatJSON["ping"] + " ms",
+                                  },
+                              ]
+                            : []),
                     ],
                 };
-                if (!webhookHasAvatar) {
-                    discordupdata.avatar_url = "https://github.com/louislam/uptime-kuma/raw/master/public/icon.png";
+                if (this.includeEmbedTimestamp) {
+                    embed.timestamp = heartbeatJSON["time"];
                 }
 
-                if (notification.discordChannelType === "createNewForumPost") {
-                    discordupdata.thread_name = notification.postName;
+                const payload = {
+                    username: displayName,
+                    embeds: [embed],
+                };
+                if (prefixMessage) {
+                    payload.content = prefixMessage;
                 }
 
-                if (notification.discordPrefixMessage) {
-                    discordupdata.content = notification.discordPrefixMessage;
-                }
-                if (notification.discordSuppressNotifications) {
-                    discordupdata.flags = SUPPRESS_NOTIFICATIONS_FLAG;
-                }
-
-                await axios.post(webhookUrl.toString(), discordupdata, config);
-                return okMsg;
+                return await sendPayload(payload);
             }
         } catch (error) {
             this.throwGeneralAxiosError(error);

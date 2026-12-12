@@ -781,27 +781,6 @@ class UptimeCalculator {
     }
 
     /**
-     * @returns {UptimeDataResult} UptimeDataResult
-     */
-    get7Day() {
-        return this.getData(168, "hour");
-    }
-
-    /**
-     * @returns {UptimeDataResult} UptimeDataResult
-     */
-    get30Day() {
-        return this.getData(30);
-    }
-
-    /**
-     * @returns {UptimeDataResult} UptimeDataResult
-     */
-    get1Year() {
-        return this.getData(365);
-    }
-
-    /**
      * @returns {dayjs.Dayjs} Current datetime in UTC
      */
     getCurrentDate() {

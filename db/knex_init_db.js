@@ -119,6 +119,28 @@ async function createTables() {
         table.integer("resend_interval").notNullable().defaultTo(0);
         table.integer("packet_size").notNullable().defaultTo(56);
         table.string("game", 255);
+        table.string("http_body_encoding", 25);
+        table.text("description").defaultTo(null);
+        table.text("tls_ca").defaultTo(null);
+        table.text("tls_cert").defaultTo(null);
+        table.text("tls_key").defaultTo(null);
+        table.integer("parent").unsigned().references("id").inTable("monitor").onDelete("SET NULL").onUpdate("CASCADE");
+        table.boolean("invert_keyword").defaultTo(0).notNullable();
+        table.text("json_path");
+        table.string("expected_value", 255);
+        table.string("kafka_producer_topic", 255);
+        table.text("kafka_producer_brokers");
+        table.boolean("kafka_producer_ssl").defaultTo(0).notNullable();
+        table.boolean("kafka_producer_allow_auto_topic_creation").defaultTo(0).notNullable();
+        table.text("kafka_producer_sasl_options");
+        table.text("kafka_producer_message");
+        table.text("oauth_client_id").defaultTo(null);
+        table.text("oauth_client_secret").defaultTo(null);
+        table.text("oauth_token_url").defaultTo(null);
+        table.text("oauth_scopes").defaultTo(null);
+        table.text("oauth_auth_method").defaultTo(null);
+        table.double("timeout").defaultTo(0).notNullable();
+        table.boolean("gamedig_given_port_only").defaultTo(1).notNullable();
     });
 
     // heartbeat
@@ -175,6 +197,9 @@ async function createTables() {
         table.string("weekdays", 250).defaultTo("[]");
         table.text("days_of_month").defaultTo("[]");
         table.integer("interval_day");
+        table.text("cron");
+        table.string("timezone", 255);
+        table.integer("duration");
 
         table.index("active");
         table.index(["strategy", "active"], "manual_active");
@@ -199,6 +224,7 @@ async function createTables() {
         table.text("custom_css");
         table.boolean("show_powered_by").notNullable().defaultTo(true);
         table.string("google_analytics_tag_id");
+        table.boolean("show_certificate_expiry").defaultTo(0).notNullable();
     });
 
     // maintenance_status_page
@@ -222,26 +248,6 @@ async function createTables() {
             .inTable("maintenance")
             .onDelete("CASCADE")
             .onUpdate("CASCADE");
-    });
-
-    // maintenance_timeslot
-    await knex.schema.createTable("maintenance_timeslot", (table) => {
-        table.increments("id");
-        table
-            .integer("maintenance_id")
-            .unsigned()
-            .notNullable()
-            .references("id")
-            .inTable("maintenance")
-            .onDelete("CASCADE")
-            .onUpdate("CASCADE");
-        table.datetime("start_date").notNullable();
-        table.datetime("end_date");
-        table.boolean("generated_next").defaultTo(false);
-
-        table.index("maintenance_id");
-        table.index(["maintenance_id", "start_date", "end_date"], "active_timeslot_index");
-        table.index("generated_next", "generated_next_index");
     });
 
     // monitor_group
@@ -400,46 +406,8 @@ async function createTables() {
         table.string("domain").notNullable().unique().collate("utf8_general_ci");
     });
 
-    /*********************
-     * Converted Patch here
-     *********************/
-
-    // 2023-06-30-1348-http-body-encoding.js
-    // ALTER TABLE monitor ADD http_body_encoding VARCHAR(25);
-    // UPDATE monitor SET http_body_encoding = 'json' WHERE (type = 'http' or type = 'keyword') AND http_body_encoding IS NULL;
-    await knex.schema.table("monitor", function (table) {
-        table.string("http_body_encoding", 25);
-    });
-
-    await knex("monitor")
-        .where(function () {
-            this.where("type", "http").orWhere("type", "keyword");
-        })
-        .whereNull("http_body_encoding")
-        .update({
-            http_body_encoding: "json",
-        });
-
-    // 2023-06-30-1354-add-description-monitor.js
-    // ALTER TABLE monitor ADD description TEXT default null;
-    await knex.schema.table("monitor", function (table) {
-        table.text("description").defaultTo(null);
-    });
-
-    // 2023-06-30-1357-api-key-table.js
-    /*
-        CREATE TABLE [api_key] (
-            [id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-            [key] VARCHAR(255) NOT NULL,
-            [name] VARCHAR(255) NOT NULL,
-            [user_id] INTEGER NOT NULL,
-            [created_date] DATETIME DEFAULT (DATETIME('now')) NOT NULL,
-            [active] BOOLEAN DEFAULT 1 NOT NULL,
-            [expires] DATETIME DEFAULT NULL,
-            CONSTRAINT FK_user FOREIGN KEY ([user_id]) REFERENCES [user]([id]) ON DELETE CASCADE ON UPDATE CASCADE
-        );
-     */
-    await knex.schema.createTable("api_key", function (table) {
+    // api_key
+    await knex.schema.createTable("api_key", (table) => {
         table.increments("id").primary();
         table.string("key", 255).notNullable();
         table.string("name", 255).notNullable();
@@ -454,153 +422,6 @@ async function createTables() {
         table.dateTime("created_date").defaultTo(knex.fn.now()).notNullable();
         table.boolean("active").defaultTo(1).notNullable();
         table.dateTime("expires").defaultTo(null);
-    });
-
-    // 2023-06-30-1400-monitor-tls.js
-    /*
-    ALTER TABLE monitor
-        ADD tls_ca TEXT default null;
-
-    ALTER TABLE monitor
-        ADD tls_cert TEXT default null;
-
-    ALTER TABLE monitor
-        ADD tls_key TEXT default null;
-    */
-    await knex.schema.table("monitor", function (table) {
-        table.text("tls_ca").defaultTo(null);
-        table.text("tls_cert").defaultTo(null);
-        table.text("tls_key").defaultTo(null);
-    });
-
-    // 2023-06-30-1401-maintenance-cron.js
-    /*
-        -- 999 characters. https://stackoverflow.com/questions/46134830/maximum-length-for-cron-job
-        DROP TABLE maintenance_timeslot;
-        ALTER TABLE maintenance ADD cron TEXT;
-        ALTER TABLE maintenance ADD timezone VARCHAR(255);
-        ALTER TABLE maintenance ADD duration INTEGER;
-    */
-    await knex.schema.dropTableIfExists("maintenance_timeslot").table("maintenance", function (table) {
-        table.text("cron");
-        table.string("timezone", 255);
-        table.integer("duration");
-    });
-
-    // 2023-06-30-1413-add-parent-monitor.js.
-    /*
-        ALTER TABLE monitor
-        ADD parent INTEGER REFERENCES [monitor] ([id]) ON DELETE SET NULL ON UPDATE CASCADE;
-    */
-    await knex.schema.table("monitor", function (table) {
-        table.integer("parent").unsigned().references("id").inTable("monitor").onDelete("SET NULL").onUpdate("CASCADE");
-    });
-
-    /*
-        patch-add-invert-keyword.sql
-        ALTER TABLE monitor
-        ADD invert_keyword BOOLEAN default 0 not null;
-     */
-    await knex.schema.table("monitor", function (table) {
-        table.boolean("invert_keyword").defaultTo(0).notNullable();
-    });
-
-    /*
-        patch-added-json-query.sql
-        ALTER TABLE monitor
-	    ADD json_path TEXT;
-
-        ALTER TABLE monitor
-	    ADD expected_value VARCHAR(255);
-     */
-    await knex.schema.table("monitor", function (table) {
-        table.text("json_path");
-        table.string("expected_value", 255);
-    });
-
-    /*
-    patch-added-kafka-producer.sql
-
-    ALTER TABLE monitor
-	ADD kafka_producer_topic VARCHAR(255);
-
-ALTER TABLE monitor
-	ADD kafka_producer_brokers TEXT;
-
-ALTER TABLE monitor
-	ADD kafka_producer_ssl INTEGER;
-
-ALTER TABLE monitor
-	ADD kafka_producer_allow_auto_topic_creation VARCHAR(255);
-
-ALTER TABLE monitor
-	ADD kafka_producer_sasl_options TEXT;
-
-ALTER TABLE monitor
-	ADD kafka_producer_message TEXT;
-     */
-    await knex.schema.table("monitor", function (table) {
-        table.string("kafka_producer_topic", 255);
-        table.text("kafka_producer_brokers");
-
-        // patch-fix-kafka-producer-booleans.sql
-        table.boolean("kafka_producer_ssl").defaultTo(0).notNullable();
-        table.boolean("kafka_producer_allow_auto_topic_creation").defaultTo(0).notNullable();
-
-        table.text("kafka_producer_sasl_options");
-        table.text("kafka_producer_message");
-    });
-
-    /*
-    patch-add-certificate-expiry-status-page.sql
-    ALTER TABLE status_page
-    ADD show_certificate_expiry BOOLEAN default 0 NOT NULL;
-     */
-    await knex.schema.table("status_page", function (table) {
-        table.boolean("show_certificate_expiry").defaultTo(0).notNullable();
-    });
-
-    /*
-    patch-monitor-oauth-cc.sql
-    ALTER TABLE monitor
-    ADD oauth_client_id TEXT default null;
-
-ALTER TABLE monitor
-    ADD oauth_client_secret TEXT default null;
-
-ALTER TABLE monitor
-    ADD oauth_token_url TEXT default null;
-
-ALTER TABLE monitor
-    ADD oauth_scopes TEXT default null;
-
-ALTER TABLE monitor
-    ADD oauth_auth_method TEXT default null;
-     */
-    await knex.schema.table("monitor", function (table) {
-        table.text("oauth_client_id").defaultTo(null);
-        table.text("oauth_client_secret").defaultTo(null);
-        table.text("oauth_token_url").defaultTo(null);
-        table.text("oauth_scopes").defaultTo(null);
-        table.text("oauth_auth_method").defaultTo(null);
-    });
-
-    /*
-    patch-add-timeout-monitor.sql
-    ALTER TABLE monitor
-    ADD timeout DOUBLE default 0 not null;
-     */
-    await knex.schema.table("monitor", function (table) {
-        table.double("timeout").defaultTo(0).notNullable();
-    });
-
-    /*
-    patch-add-gamedig-given-port.sql
-    ALTER TABLE monitor
-    ADD gamedig_given_port_only BOOLEAN default 1 not null;
-     */
-    await knex.schema.table("monitor", function (table) {
-        table.boolean("gamedig_given_port_only").defaultTo(1).notNullable();
     });
 
     log.info("mariadb", "Created basic tables for MariaDB");

@@ -82,13 +82,7 @@ class Opsgenie extends NotificationProvider {
         };
         config = this.getAxiosConfigWithProxy(config);
 
-        let res = await axios.post(url, data, config);
-        if (res.status == null) {
-            return "Opsgenie notification failed with invalid response!";
-        }
-        if (res.status < 200 || res.status >= 300) {
-            return `Opsgenie notification failed with status code ${res.status}`;
-        }
+        await axios.post(url, data, config);
 
         return okMsg;
     }

@@ -72,21 +72,6 @@ class Bark extends NotificationProvider {
     }
 
     /**
-     * Check if result is successful
-     * @param {object} result Axios response object
-     * @returns {void}
-     * @throws {Error} The status code is not in range 2xx
-     */
-    checkResult(result) {
-        if (result.status == null) {
-            throw new Error("Bark notification failed with invalid response!");
-        }
-        if (result.status < 200 || result.status >= 300) {
-            throw new Error("Bark notification failed with status code " + result.status);
-        }
-    }
-
-    /**
      * Send the message
      * @param {BeanModel} notification Notification to send
      * @param {string} title Message title
@@ -116,7 +101,6 @@ class Bark extends NotificationProvider {
                 config
             );
         }
-        this.checkResult(result);
         if (result.statusText != null) {
             return "Bark notification succeed: " + result.statusText;
         }
