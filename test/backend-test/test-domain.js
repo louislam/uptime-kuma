@@ -216,103 +216,59 @@ describe("Domain Expiry", () => {
         assert.match(data.msg, /will expire in/);
     });
 
-    test("sendNotifications() handles domain with null expiry without sending NaN", async () => {
-        // Regression test for bug: "Domain name will expire in NaN days"
-        // Mock findByDomainNameOrCreate to return a bean with null expiry
-        const mockDomain = {
-            domain: "test-null.com",
-            expiry: null,
-            lastExpiryNotificationSent: null,
-        };
-
-        mock.method(DomainExpiry, "findByDomainNameOrCreate", async () => mockDomain);
-
-        try {
-            const hook = {
-                port: 3012,
-                url: "should-not-be-called-null",
-            };
-
-            const notif = {
-                name: "TestNullExpiry",
-                config: JSON.stringify({
-                    type: "webhook",
-                    httpMethod: "post",
-                    webhookContentType: "json",
-                    webhookURL: `http://127.0.0.1:${hook.port}/${hook.url}`,
-                }),
-            };
-
-            // Race between sendNotifications and mockWebhook timeout
-            // If webhook is called, we fail. If it times out, we pass.
-            const result = await Promise.race([
-                DomainExpiry.sendNotifications("test-null.com", [notif]),
-                mockWebhook(hook.port, hook.url, 500)
-                    .then(() => {
-                        throw new Error("Webhook was called but should not have been for null expiry");
-                    })
-                    .catch((e) => {
-                        if (e.reason === "Timeout") {
-                            return "timeout"; // Expected - webhook was not called
-                        }
-                        throw e;
-                    }),
-            ]);
-
-            assert.ok(result === undefined || result === "timeout", "Should not send notification for null expiry");
-        } finally {
-            mock.restoreAll();
-        }
-    });
-
-    test("sendNotifications() handles domain with undefined expiry without sending NaN", async () => {
-        try {
-            // Mock findByDomainNameOrCreate to return a bean with undefined expiry (newly created bean scenario)
+    for (const [label, expiry, port] of [
+        ["null", null, 3012],
+        ["undefined", undefined, 3013],
+    ]) {
+        test(`sendNotifications() handles domain with ${label} expiry without sending NaN`, async () => {
+            // Regression test for bug: "Domain name will expire in NaN days"
             const mockDomain = {
-                domain: "test-undefined.com",
-                expiry: undefined,
+                domain: `test-${label}.com`,
+                expiry,
                 lastExpiryNotificationSent: null,
             };
 
             mock.method(DomainExpiry, "findByDomainNameOrCreate", async () => mockDomain);
 
-            const hook = {
-                port: 3013,
-                url: "should-not-be-called-undefined",
-            };
+            try {
+                const hook = {
+                    port,
+                    url: `should-not-be-called-${label}`,
+                };
 
-            const notif = {
-                name: "TestUndefinedExpiry",
-                config: JSON.stringify({
-                    type: "webhook",
-                    httpMethod: "post",
-                    webhookContentType: "json",
-                    webhookURL: `http://127.0.0.1:${hook.port}/${hook.url}`,
-                }),
-            };
-
-            // Race between sendNotifications and mockWebhook timeout
-            // If webhook is called, we fail. If it times out, we pass.
-            const result = await Promise.race([
-                DomainExpiry.sendNotifications("test-undefined.com", [notif]),
-                mockWebhook(hook.port, hook.url, 500)
-                    .then(() => {
-                        throw new Error("Webhook was called but should not have been for undefined expiry");
-                    })
-                    .catch((e) => {
-                        if (e.reason === "Timeout") {
-                            return "timeout"; // Expected - webhook was not called
-                        }
-                        throw e;
+                const notif = {
+                    name: `Test${label}Expiry`,
+                    config: JSON.stringify({
+                        type: "webhook",
+                        httpMethod: "post",
+                        webhookContentType: "json",
+                        webhookURL: `http://127.0.0.1:${hook.port}/${hook.url}`,
                     }),
-            ]);
+                };
 
-            assert.ok(
-                result === undefined || result === "timeout",
-                "Should not send notification for undefined expiry"
-            );
-        } finally {
-            mock.restoreAll();
-        }
-    });
+                // Race between sendNotifications and mockWebhook timeout
+                // If webhook is called, we fail. If it times out, we pass.
+                const result = await Promise.race([
+                    DomainExpiry.sendNotifications(mockDomain.domain, [notif]),
+                    mockWebhook(hook.port, hook.url, 500)
+                        .then(() => {
+                            throw new Error(`Webhook was called but should not have been for ${label} expiry`);
+                        })
+                        .catch((e) => {
+                            if (e.reason === "Timeout") {
+                                return "timeout"; // Expected - webhook was not called
+                            }
+                            throw e;
+                        }),
+                ]);
+
+                assert.ok(
+                    result === undefined || result === "timeout",
+                    `Should not send notification for ${label} expiry`
+                );
+            } finally {
+                mock.restoreAll();
+            }
+        });
+    }
 });

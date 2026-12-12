@@ -1,4 +1,4 @@
-const { describe, test } = require("node:test");
+const { describe, test, before, after } = require("node:test");
 const assert = require("node:assert");
 const { HiveMQContainer } = require("@testcontainers/hivemq");
 const mqtt = require("mqtt");
@@ -6,8 +6,9 @@ const { MqttMonitorType } = require("../../../server/monitor-types/mqtt");
 const { UP, PENDING } = require("../../../src/util");
 
 /**
- * Runs an MQTT test with the
- * @param  {string} mqttSuccessMessage the message that the monitor expects
+ * Runs an MQTT test against the shared HiveMQ broker.
+ * @param {string} connectionString HiveMQ broker connection string
+ * @param {string} mqttSuccessMessage the message that the monitor expects
  * @param {null|"keyword"|"json-query"} mqttCheckType the type of check we perform
  * @param {string} receivedMessage what message is received from the mqtt channel
  * @param {string} monitorTopic which MQTT topic is monitored (wildcards are allowed)
@@ -15,7 +16,8 @@ const { UP, PENDING } = require("../../../src/util");
  * @param {string|null} conditions JSON string of conditions or null
  * @returns {Promise<Heartbeat>} the heartbeat produced by the check
  */
-async function testMqtt(
+async function runMqttCheck(
+    connectionString,
     mqttSuccessMessage,
     mqttCheckType,
     receivedMessage,
@@ -23,8 +25,6 @@ async function testMqtt(
     publishTopic = "test",
     conditions = null
 ) {
-    const hiveMQContainer = await new HiveMQContainer("hivemq/hivemq-ce:2023.5").start();
-    const connectionString = hiveMQContainer.getConnectionString();
     const mqttMonitorType = new MqttMonitorType();
     const monitor = {
         jsonPath: "firstProp", // always return firstProp for the json-query monitor
@@ -45,7 +45,7 @@ async function testMqtt(
         status: PENDING,
     };
 
-    const testMqttClient = mqtt.connect(hiveMQContainer.getConnectionString());
+    const testMqttClient = mqtt.connect(connectionString);
     testMqttClient.on("connect", () => {
         testMqttClient.subscribe(monitorTopic, (error) => {
             if (!error) {
@@ -58,7 +58,6 @@ async function testMqtt(
         await mqttMonitorType.check(monitor, heartbeat, {});
     } finally {
         testMqttClient.end();
-        hiveMQContainer.stop();
     }
     return heartbeat;
 }
@@ -72,6 +71,21 @@ describe(
             process.env.SKIP_TESTCONTAINER,
     },
     () => {
+        let hiveMQContainer;
+        let connectionString;
+
+        before(async () => {
+            hiveMQContainer = await new HiveMQContainer("hivemq/hivemq-ce:2023.5").start();
+            connectionString = hiveMQContainer.getConnectionString();
+        });
+
+        after(async () => {
+            if (hiveMQContainer) {
+                await hiveMQContainer.stop();
+            }
+        });
+
+        const testMqtt = (...args) => runMqttCheck(connectionString, ...args);
         test("check() sets status to UP when keyword is found in message (type=default)", async () => {
             const heartbeat = await testMqtt("KEYWORD", null, "-> KEYWORD <-");
             assert.strictEqual(heartbeat.status, UP);

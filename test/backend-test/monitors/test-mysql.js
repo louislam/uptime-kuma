@@ -1,23 +1,8 @@
-const { describe, test } = require("node:test");
+const { describe, test, before, after } = require("node:test");
 const assert = require("node:assert");
 const { MariaDbContainer } = require("@testcontainers/mariadb");
 const { MysqlMonitorType } = require("../../../server/monitor-types/mysql");
 const { UP, PENDING } = require("../../../src/util");
-
-/**
- * Helper function to create and start a MariaDB container
- * @returns {Promise<{container: MariaDbContainer, connectionString: string}>} The started container and connection string
- */
-async function createAndStartMariaDBContainer() {
-    const container = await new MariaDbContainer("mariadb:10.11").withStartupTimeout(90000).start();
-
-    const connectionString = `mysql://${container.getUsername()}:${container.getUserPassword()}@${container.getHost()}:${container.getPort()}/${container.getDatabase()}`;
-
-    return {
-        container,
-        connectionString,
-    };
-}
 
 describe(
     "MySQL/MariaDB Monitor",
@@ -27,9 +12,21 @@ describe(
             process.env.SKIP_TESTCONTAINER,
     },
     () => {
-        test("check() sets status to UP when MariaDB server is reachable", async () => {
-            const { container, connectionString } = await createAndStartMariaDBContainer();
+        let container;
+        let connectionString;
 
+        before(async () => {
+            container = await new MariaDbContainer("mariadb:10.11").withStartupTimeout(90000).start();
+            connectionString = `mysql://${container.getUsername()}:${container.getUserPassword()}@${container.getHost()}:${container.getPort()}/${container.getDatabase()}`;
+        });
+
+        after(async () => {
+            if (container) {
+                await container.stop();
+            }
+        });
+
+        test("check() sets status to UP when MariaDB server is reachable", async () => {
             const mysqlMonitor = new MysqlMonitorType();
             const monitor = {
                 databaseConnectionString: connectionString,
@@ -41,12 +38,8 @@ describe(
                 status: PENDING,
             };
 
-            try {
-                await mysqlMonitor.check(monitor, heartbeat, {});
-                assert.strictEqual(heartbeat.status, UP, `Expected status ${UP} but got ${heartbeat.status}`);
-            } finally {
-                await container.stop();
-            }
+            await mysqlMonitor.check(monitor, heartbeat, {});
+            assert.strictEqual(heartbeat.status, UP, `Expected status ${UP} but got ${heartbeat.status}`);
         });
 
         test("check() rejects when MariaDB server is not reachable", async () => {
@@ -72,8 +65,6 @@ describe(
         });
 
         test("check() sets status to UP when custom query result meets condition", async () => {
-            const { container, connectionString } = await createAndStartMariaDBContainer();
-
             const mysqlMonitor = new MysqlMonitorType();
             const monitor = {
                 databaseConnectionString: connectionString,
@@ -94,17 +85,11 @@ describe(
                 status: PENDING,
             };
 
-            try {
-                await mysqlMonitor.check(monitor, heartbeat, {});
-                assert.strictEqual(heartbeat.status, UP, `Expected status ${UP} but got ${heartbeat.status}`);
-            } finally {
-                await container.stop();
-            }
+            await mysqlMonitor.check(monitor, heartbeat, {});
+            assert.strictEqual(heartbeat.status, UP, `Expected status ${UP} but got ${heartbeat.status}`);
         });
 
         test("check() rejects when custom query result does not meet condition", async () => {
-            const { container, connectionString } = await createAndStartMariaDBContainer();
-
             const mysqlMonitor = new MysqlMonitorType();
             const monitor = {
                 databaseConnectionString: connectionString,
@@ -125,15 +110,11 @@ describe(
                 status: PENDING,
             };
 
-            try {
-                await assert.rejects(
-                    mysqlMonitor.check(monitor, heartbeat, {}),
-                    new Error("Query result did not meet the specified conditions (99)")
-                );
-                assert.strictEqual(heartbeat.status, PENDING, `Expected status should not be ${heartbeat.status}`);
-            } finally {
-                await container.stop();
-            }
+            await assert.rejects(
+                mysqlMonitor.check(monitor, heartbeat, {}),
+                new Error("Query result did not meet the specified conditions (99)")
+            );
+            assert.strictEqual(heartbeat.status, PENDING, `Expected status should not be ${heartbeat.status}`);
         });
     }
 );

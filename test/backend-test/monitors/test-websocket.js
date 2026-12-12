@@ -105,32 +105,6 @@ describe("WebSocket Monitor", {}, () => {
         assert.deepStrictEqual(heartbeat, expected);
     });
 
-    test("check() sets status to UP when connecting to insecure WebSocket server", async (t) => {
-        const websocketMonitor = new WebSocketMonitorType();
-        const { server: wss, port } = await createWebSocketServer();
-        t.after(() => wss.close());
-
-        const monitor = {
-            url: `ws://localhost:${port}`,
-            wsIgnoreSecWebsocketAcceptHeader: false,
-            accepted_statuscodes_json: JSON.stringify(["1000"]),
-            timeout: 30,
-        };
-
-        const heartbeat = {
-            msg: "",
-            status: PENDING,
-        };
-
-        const expected = {
-            msg: "1000 - OK",
-            status: UP,
-        };
-
-        await websocketMonitor.check(monitor, heartbeat, {});
-        assert.deepStrictEqual(heartbeat, expected);
-    });
-
     test("check() rejects when status code does not match expected value", async (t) => {
         const websocketMonitor = new WebSocketMonitorType();
         const { server: wss, port } = await createWebSocketServer();

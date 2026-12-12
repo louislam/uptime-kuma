@@ -56,7 +56,7 @@ describe("StatusPage", () => {
             assert.strictEqual(StatusPage.getStatusDescription(STATUS_PAGE_ALL_UP), "All Systems Operational");
             assert.strictEqual(StatusPage.getStatusDescription(STATUS_PAGE_PARTIAL_DOWN), "Partially Degraded Service");
             assert.strictEqual(StatusPage.getStatusDescription(STATUS_PAGE_ALL_DOWN), "Degraded Service");
-            assert.strictEqual(StatusPage.getStatusDescription(MAINTENANCE), "Under maintenance");
+            assert.strictEqual(StatusPage.getStatusDescription(STATUS_PAGE_MAINTENANCE), "Under maintenance");
         });
 
         test("returns a placeholder for an unknown status", () => {

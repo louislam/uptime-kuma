@@ -1,4 +1,4 @@
-const { describe, test } = require("node:test");
+const { describe, test, before, after } = require("node:test");
 const assert = require("node:assert");
 const { RabbitMQContainer } = require("@testcontainers/rabbitmq");
 const { RabbitMqMonitorType } = require("../../../server/monitor-types/rabbitmq");
@@ -14,11 +14,23 @@ describe(
             process.env.SKIP_TESTCONTAINER,
     },
     () => {
-        test("check() sets status to UP when RabbitMQ server is reachable", async () => {
+        let rabbitMQContainer;
+        let connectionString;
+
+        before(async () => {
             // The default timeout of 30 seconds might not be enough for the container to start
-            const rabbitMQContainer = await new RabbitMQContainer(RABBITMQ_IMAGE).withStartupTimeout(60000).start();
+            rabbitMQContainer = await new RabbitMQContainer(RABBITMQ_IMAGE).withStartupTimeout(60000).start();
+            connectionString = `http://${rabbitMQContainer.getHost()}:${rabbitMQContainer.getMappedPort(15672)}`;
+        });
+
+        after(async () => {
+            if (rabbitMQContainer) {
+                await rabbitMQContainer.stop();
+            }
+        });
+
+        test("check() sets status to UP when RabbitMQ server is reachable", async () => {
             const rabbitMQMonitor = new RabbitMqMonitorType();
-            const connectionString = `http://${rabbitMQContainer.getHost()}:${rabbitMQContainer.getMappedPort(15672)}`;
 
             const monitor = {
                 rabbitmqNodes: JSON.stringify([connectionString]),
@@ -32,13 +44,9 @@ describe(
                 status: PENDING,
             };
 
-            try {
-                await rabbitMQMonitor.check(monitor, heartbeat, {});
-                assert.strictEqual(heartbeat.status, UP);
-                assert.strictEqual(heartbeat.msg, "Node is reachable and there are no alerts in the cluster");
-            } finally {
-                rabbitMQContainer.stop();
-            }
+            await rabbitMQMonitor.check(monitor, heartbeat, {});
+            assert.strictEqual(heartbeat.status, UP);
+            assert.strictEqual(heartbeat.msg, "Node is reachable and there are no alerts in the cluster");
         });
 
         test("check() rejects when RabbitMQ server is not reachable", async () => {
@@ -62,9 +70,7 @@ describe(
         });
 
         test("checkSingleNode() succeeds when node is healthy", async () => {
-            const rabbitMQContainer = await new RabbitMQContainer(RABBITMQ_IMAGE).withStartupTimeout(60000).start();
             const rabbitMQMonitor = new RabbitMqMonitorType();
-            const connectionString = `http://${rabbitMQContainer.getHost()}:${rabbitMQContainer.getMappedPort(15672)}`;
 
             const monitor = {
                 name: "Test Monitor",
@@ -73,12 +79,8 @@ describe(
                 timeout: 10,
             };
 
-            try {
-                // Should not throw - just validates the node is healthy
-                await rabbitMQMonitor.checkSingleNode(monitor, connectionString, "1/1");
-            } finally {
-                rabbitMQContainer.stop();
-            }
+            // Should not throw - just validates the node is healthy
+            await rabbitMQMonitor.checkSingleNode(monitor, connectionString, "1/1");
         });
 
         test("checkSingleNode() throws error when node is unreachable", async () => {
