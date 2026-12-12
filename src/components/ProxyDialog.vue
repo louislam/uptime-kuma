@@ -162,7 +162,6 @@ export default {
     emits: ["added"],
     data() {
         return {
-            model: null,
             processing: false,
             id: null,
             proxy: {

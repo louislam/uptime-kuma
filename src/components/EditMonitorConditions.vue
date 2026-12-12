@@ -7,8 +7,6 @@
                     v-if="condition.type === 'group'"
                     v-model="model[conditionIndex]"
                     :is-first="conditionIndex === 0"
-                    :get-new-group="getNewGroup"
-                    :get-new-condition="getNewCondition"
                     :condition-variables="conditionVariables"
                     @remove="removeCondition"
                 />
@@ -46,6 +44,7 @@
 <script>
 import EditMonitorConditionGroup from "./EditMonitorConditionGroup.vue";
 import EditMonitorCondition from "./EditMonitorCondition.vue";
+import { createCondition, createConditionGroup } from "./monitor-conditions-util.js";
 
 export default {
     name: "EditMonitorConditions",
@@ -84,35 +83,13 @@ export default {
     },
 
     methods: {
-        getNewGroup() {
-            return {
-                type: "group",
-                children: [this.getNewCondition()],
-                andOr: "and",
-            };
-        },
-
-        getNewCondition() {
-            const firstVariable = this.conditionVariables[0]?.id || null;
-            const firstOperator = this.getVariableOperators(firstVariable)[0] || null;
-            return {
-                type: "expression",
-                variable: firstVariable,
-                operator: firstOperator?.id || null,
-                value: "",
-                andOr: "and",
-            };
-        },
-
         addGroup() {
-            const conditions = [...this.model];
-            conditions.push(this.getNewGroup());
+            const conditions = [...this.model, createConditionGroup(this.conditionVariables)];
             this.$emit("update:modelValue", conditions);
         },
 
         addCondition() {
-            const conditions = [...this.model];
-            conditions.push(this.getNewCondition());
+            const conditions = [...this.model, createCondition(this.conditionVariables)];
             this.$emit("update:modelValue", conditions);
         },
 
@@ -123,10 +100,6 @@ export default {
                 conditions.splice(idx, 1);
                 this.$emit("update:modelValue", conditions);
             }
-        },
-
-        getVariableOperators(variableId) {
-            return this.conditionVariables.find((v) => v.id === variableId)?.operators ?? [];
         },
     },
 };

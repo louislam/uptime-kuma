@@ -182,9 +182,6 @@ export default {
             model: null,
             processing: false,
             id: null,
-            notificationTypes: Object.keys(NotificationFormList).sort((a, b) => {
-                return a.toLowerCase().localeCompare(b.toLowerCase());
-            }),
             notification: {
                 name: "",
                 /** @type { null | keyof NotificationFormList } */

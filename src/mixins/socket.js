@@ -422,6 +422,18 @@ export default {
         },
 
         /**
+         * Emit a socket event and resolve with its acknowledgment payload.
+         * @param {string} event Socket event name
+         * @param {...*} args Arguments to pass before the acknowledgment callback
+         * @returns {Promise<*>} Acknowledgment response from the server
+         */
+        emitAsync(event, ...args) {
+            return new Promise((resolve) => {
+                socket.emit(event, ...args, resolve);
+            });
+        },
+
+        /**
          * Apply translation to a message if possible
          * @param {string | {key: string, values: object}} msg Message to translate
          * @returns {string} Translated message
@@ -563,26 +575,6 @@ export default {
         },
 
         /**
-         * Get monitors affected by maintenance
-         * @param {number} maintenanceID Maintenance to read
-         * @param {socketCB} callback Callback for socket response
-         * @returns {void}
-         */
-        getMonitorMaintenance(maintenanceID, callback) {
-            socket.emit("getMonitorMaintenance", maintenanceID, callback);
-        },
-
-        /**
-         * Get status pages where maintenance is shown
-         * @param {number} maintenanceID Maintenance to read
-         * @param {socketCB} callback Callback for socket response
-         * @returns {void}
-         */
-        getMaintenanceStatusPage(maintenanceID, callback) {
-            socket.emit("getMaintenanceStatusPage", maintenanceID, callback);
-        },
-
-        /**
          * Delete monitor by ID
          * @param {number} monitorID ID of monitor to delete
          * @param {boolean} deleteChildren Whether to delete child monitors (for groups)
@@ -641,18 +633,6 @@ export default {
         },
 
         /**
-         * Upload the provided backup
-         * @param {string} uploadedJSON JSON to upload
-         * @param {string} importHandle Type of import. If set to
-         * most data in database will be replaced
-         * @param {socketCB} callback Callback for socket response
-         * @returns {void}
-         */
-        uploadBackup(uploadedJSON, importHandle, callback) {
-            socket.emit("uploadBackup", uploadedJSON, importHandle, callback);
-        },
-
-        /**
          * Clear events for a specified monitor
          * @param {number} monitorID ID of monitor to clear
          * @param {socketCB} callback Callback for socket response
@@ -679,17 +659,6 @@ export default {
          */
         clearStatistics(callback) {
             socket.emit("clearStatistics", callback);
-        },
-
-        /**
-         * Get monitor beats for a specific monitor in a time range
-         * @param {number} monitorID ID of monitor to fetch
-         * @param {number} period Time in hours from now
-         * @param {socketCB} callback Callback for socket response
-         * @returns {void}
-         */
-        getMonitorBeats(monitorID, period, callback) {
-            socket.emit("getMonitorBeats", monitorID, period, callback);
         },
 
         /**

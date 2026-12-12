@@ -33,7 +33,6 @@ export const STATUS_PAGE_ALL_UP = 1;
 export const STATUS_PAGE_PARTIAL_DOWN = 2;
 export const STATUS_PAGE_MAINTENANCE = 3;
 
-export const SQL_DATE_FORMAT = "YYYY-MM-DD";
 export const SQL_DATETIME_FORMAT = "YYYY-MM-DD HH:mm:ss";
 export const SQL_DATETIME_FORMAT_WITHOUT_SECOND = "YYYY-MM-DD HH:mm";
 
@@ -75,21 +74,13 @@ export const RESPONSE_BODY_LENGTH_MAX = 1024 * 1024;
 // Console colors
 // https://stackoverflow.com/questions/9781218/how-to-change-node-jss-console-font-color
 export const CONSOLE_STYLE_Reset = "\x1b[0m";
-export const CONSOLE_STYLE_Bright = "\x1b[1m";
-export const CONSOLE_STYLE_Dim = "\x1b[2m";
-export const CONSOLE_STYLE_Underscore = "\x1b[4m";
-export const CONSOLE_STYLE_Blink = "\x1b[5m";
-export const CONSOLE_STYLE_Reverse = "\x1b[7m";
-export const CONSOLE_STYLE_Hidden = "\x1b[8m";
 
-export const CONSOLE_STYLE_FgBlack = "\x1b[30m";
 export const CONSOLE_STYLE_FgRed = "\x1b[31m";
 export const CONSOLE_STYLE_FgGreen = "\x1b[32m";
 export const CONSOLE_STYLE_FgYellow = "\x1b[33m";
 export const CONSOLE_STYLE_FgBlue = "\x1b[34m";
 export const CONSOLE_STYLE_FgMagenta = "\x1b[35m";
 export const CONSOLE_STYLE_FgCyan = "\x1b[36m";
-export const CONSOLE_STYLE_FgWhite = "\x1b[37m";
 export const CONSOLE_STYLE_FgGray = "\x1b[90m";
 export const CONSOLE_STYLE_FgOrange = "\x1b[38;5;208m";
 export const CONSOLE_STYLE_FgLightGreen = "\x1b[38;5;119m";
@@ -97,16 +88,6 @@ export const CONSOLE_STYLE_FgLightBlue = "\x1b[38;5;117m";
 export const CONSOLE_STYLE_FgViolet = "\x1b[38;5;141m";
 export const CONSOLE_STYLE_FgBrown = "\x1b[38;5;130m";
 export const CONSOLE_STYLE_FgPink = "\x1b[38;5;219m";
-
-export const CONSOLE_STYLE_BgBlack = "\x1b[40m";
-export const CONSOLE_STYLE_BgRed = "\x1b[41m";
-export const CONSOLE_STYLE_BgGreen = "\x1b[42m";
-export const CONSOLE_STYLE_BgYellow = "\x1b[43m";
-export const CONSOLE_STYLE_BgBlue = "\x1b[44m";
-export const CONSOLE_STYLE_BgMagenta = "\x1b[45m";
-export const CONSOLE_STYLE_BgCyan = "\x1b[46m";
-export const CONSOLE_STYLE_BgWhite = "\x1b[47m";
-export const CONSOLE_STYLE_BgGray = "\x1b[100m";
 
 const consoleModuleColors = [
     CONSOLE_STYLE_FgCyan,
@@ -173,20 +154,6 @@ export function flipStatus(s: number) {
  */
 export function sleep(ms: number) {
     return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-/**
- * PHP's ucfirst
- * @param str string input
- * @returns string with first letter capitalized
- */
-export function ucfirst(str: string) {
-    if (!str) {
-        return str;
-    }
-
-    const firstLetter = str.substr(0, 1);
-    return firstLetter.toUpperCase() + str.substr(1);
 }
 
 /**
@@ -418,16 +385,6 @@ export class TimeLogger {
 }
 
 /**
- * Returns a random number between min (inclusive) and max (exclusive)
- * @param min minumim value, inclusive
- * @param max maximum value, exclusive
- * @returns Random number
- */
-export function getRandomArbitrary(min: number, max: number) {
-    return Math.random() * (max - min) + min;
-}
-
-/**
  * From: https://stackoverflow.com/questions/1527803/generating-random-whole-numbers-in-javascript-in-a-specific-range
  *
  * Returns a random integer between min (inclusive) and max (inclusive).
@@ -588,43 +545,6 @@ export function parseTimeFromTimeObject(obj: any) {
     }
 
     return result;
-}
-
-/**
- * Convert ISO date to UTC
- * @param input Date
- * @returns ISO Date time
- */
-export function isoToUTCDateTime(input: string) {
-    return dayjs(input).utc().format(SQL_DATETIME_FORMAT);
-}
-
-/**
- * @param input valid datetime string
- * @returns ISO DateTime string
- */
-export function utcToISODateTime(input: string) {
-    return dayjs.utc(input).toISOString();
-}
-
-/**
- * For SQL_DATETIME_FORMAT
- * @param input valid datetime string
- * @param format Format to return
- * @returns A string date of SQL_DATETIME_FORMAT
- */
-export function utcToLocal(input: string, format = SQL_DATETIME_FORMAT): string {
-    return dayjs.utc(input).local().format(format);
-}
-
-/**
- * Convert local datetime to UTC
- * @param input Local date
- * @param format Format to return
- * @returns Date in requested format
- */
-export function localToUTC(input: string, format = SQL_DATETIME_FORMAT) {
-    return dayjs(input).utc().format(format);
 }
 
 /**

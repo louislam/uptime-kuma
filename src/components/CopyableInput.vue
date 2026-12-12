@@ -70,7 +70,6 @@ export default {
     emits: ["update:modelValue"],
     data() {
         return {
-            visibility: "password",
             icon: "copy",
         };
     },
@@ -84,24 +83,7 @@ export default {
             },
         },
     },
-    created() {},
     methods: {
-        /**
-         * Show the input
-         * @returns {void}
-         */
-        showInput() {
-            this.visibility = "text";
-        },
-
-        /**
-         * Hide the input
-         * @returns {void}
-         */
-        hideInput() {
-            this.visibility = "password";
-        },
-
         /**
          * Copy the provided text to the users clipboard
          * @param {string} textToCopy Text to copy to clipboard

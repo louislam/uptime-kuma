@@ -482,7 +482,6 @@ export default {
         return {
             page: 1,
             perPage: 25,
-            heartBeatList: [],
             toggleCertInfoBox: false,
             showPingChartBox: true,
             paginationConfig: {
@@ -667,14 +666,6 @@ export default {
                     this.fetchedMonitor = res.monitor;
                 }
             });
-        },
-        /**
-         * Request a test notification be sent for this monitor
-         * @returns {void}
-         */
-        testNotification() {
-            this.$root.getSocket().emit("testNotification", this.monitor.id);
-            this.$root.toastSuccess("Test notification is requested.");
         },
 
         /**

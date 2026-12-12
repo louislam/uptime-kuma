@@ -49,7 +49,6 @@
 
 <script>
 export default {
-    async mounted() {},
     methods: {
         /**
          * Go back 1 in browser history

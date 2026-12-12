@@ -110,7 +110,6 @@
 </template>
 
 <script>
-import { getResBaseURL } from "../util-frontend";
 import Confirm from "../components/Confirm.vue";
 import MaintenanceTime from "../components/MaintenanceTime.vue";
 
@@ -146,21 +145,7 @@ export default {
             return result;
         },
     },
-    mounted() {},
     methods: {
-        /**
-         * Get the correct URL for the icon
-         * @param {string} icon Path for icon
-         * @returns {string} Correctly formatted path including port numbers
-         */
-        icon(icon) {
-            if (icon === "/icon.svg") {
-                return icon;
-            } else {
-                return getResBaseURL() + icon;
-            }
-        },
-
         /**
          * Show delete confirmation
          * @param {number} maintenanceID ID of maintenance to show delete

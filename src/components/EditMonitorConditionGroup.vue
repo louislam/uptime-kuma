@@ -20,8 +20,6 @@
                         v-if="child.type === 'group'"
                         v-model="model.children[childIndex]"
                         :is-first="childIndex === 0"
-                        :get-new-group="getNewGroup"
-                        :get-new-condition="getNewCondition"
                         :condition-variables="conditionVariables"
                         @remove="removeChild"
                     />
@@ -70,6 +68,7 @@
 
 <script>
 import EditMonitorCondition from "./EditMonitorCondition.vue";
+import { createCondition, createConditionGroup } from "./monitor-conditions-util.js";
 
 export default {
     name: "EditMonitorConditionGroup",
@@ -92,22 +91,6 @@ export default {
          */
         isFirst: {
             type: Boolean,
-            required: true,
-        },
-
-        /**
-         * Function to generate a new group model
-         */
-        getNewGroup: {
-            type: Function,
-            required: true,
-        },
-
-        /**
-         * Function to generate a new condition model
-         */
-        getNewCondition: {
-            type: Function,
             required: true,
         },
 
@@ -135,15 +118,11 @@ export default {
 
     methods: {
         addGroup() {
-            const conditions = [...this.model.children];
-            conditions.push(this.getNewGroup());
-            this.model.children = conditions;
+            this.model.children = [...this.model.children, createConditionGroup(this.conditionVariables)];
         },
 
         addCondition() {
-            const conditions = [...this.model.children];
-            conditions.push(this.getNewCondition());
-            this.model.children = conditions;
+            this.model.children = [...this.model.children, createCondition(this.conditionVariables)];
         },
 
         remove() {

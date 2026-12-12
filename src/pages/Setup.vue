@@ -74,7 +74,7 @@
 
 <script>
 import { checkFetch } from "../util";
-import { authClient, baseURL, login } from "../auth-client";
+import { baseURL, login } from "../auth-client";
 
 export default {
     data() {

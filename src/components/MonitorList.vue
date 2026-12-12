@@ -438,14 +438,6 @@ export default {
             }
         },
         /**
-         * Get URL of monitor
-         * @param {number} id ID of monitor
-         * @returns {string} Relative URL of monitor
-         */
-        monitorURL(id) {
-            return getMonitorRelativeURL(id);
-        },
-        /**
          * Clear the search bar
          * @returns {void}
          */
@@ -545,50 +537,62 @@ export default {
             this.$refs.confirmPause.show();
         },
         /**
-         * Pause each selected monitor
-         * @returns {void}
+         * Run a bulk pause or resume action across matching selected monitors
+         * @param {string} event Socket event name
+         * @param {Function} predicate Filter predicate for eligible monitors
+         * @param {string} emptyMsg Translated error toast when no monitors match
+         * @param {Function} formatSuccessMsg Formats translated success toast for completed count
+         * @returns {Promise<void>}
          */
-        pauseSelected() {
+        async runBulkMonitorToggle(event, predicate, emptyMsg, formatSuccessMsg) {
             if (this.bulkActionInProgress) {
                 return;
             }
 
-            const activeMonitors = Object.keys(this.selectedMonitors).filter((id) => this.$root.monitorList[id].active);
+            const targetMonitors = Object.keys(this.selectedMonitors).filter((id) =>
+                predicate(this.$root.monitorList[id])
+            );
 
-            if (activeMonitors.length === 0) {
-                this.$root.toastError(this.$t("noMonitorsPausedMsg"));
+            if (targetMonitors.length === 0) {
+                this.$root.toastError(emptyMsg);
                 return;
             }
 
             this.bulkActionInProgress = true;
-            activeMonitors.forEach((id) => this.$root.getSocket().emit("pauseMonitor", id, () => {}));
-            this.$root.toastSuccess(this.$t("pausedMonitorsMsg", activeMonitors.length));
-            this.bulkActionInProgress = false;
-            this.cancelSelectMode();
+            try {
+                const results = await Promise.all(targetMonitors.map((id) => this.$root.emitAsync(event, id)));
+                const successCount = results.filter((res) => res?.ok).length;
+                if (successCount > 0) {
+                    this.$root.toastSuccess(formatSuccessMsg(successCount));
+                }
+            } finally {
+                this.bulkActionInProgress = false;
+                this.cancelSelectMode();
+            }
+        },
+        /**
+         * Pause each selected monitor
+         * @returns {Promise<void>}
+         */
+        async pauseSelected() {
+            await this.runBulkMonitorToggle(
+                "pauseMonitor",
+                (monitor) => monitor.active,
+                this.$t("noMonitorsPausedMsg"),
+                (count) => this.$t("pausedMonitorsMsg", count)
+            );
         },
         /**
          * Resume each selected monitor
-         * @returns {void}
+         * @returns {Promise<void>}
          */
-        resumeSelected() {
-            if (this.bulkActionInProgress) {
-                return;
-            }
-
-            const inactiveMonitors = Object.keys(this.selectedMonitors).filter(
-                (id) => !this.$root.monitorList[id].active
+        async resumeSelected() {
+            await this.runBulkMonitorToggle(
+                "resumeMonitor",
+                (monitor) => !monitor.active,
+                this.$t("noMonitorsResumedMsg"),
+                (count) => this.$t("resumedMonitorsMsg", count)
             );
-
-            if (inactiveMonitors.length === 0) {
-                this.$root.toastError(this.$t("noMonitorsResumedMsg"));
-                return;
-            }
-
-            this.bulkActionInProgress = true;
-            inactiveMonitors.forEach((id) => this.$root.getSocket().emit("resumeMonitor", id, () => {}));
-            this.$root.toastSuccess(this.$t("resumedMonitorsMsg", inactiveMonitors.length));
-            this.bulkActionInProgress = false;
-            this.cancelSelectMode();
         },
         /**
          * Delete each selected monitor
@@ -605,25 +609,18 @@ export default {
             let successCount = 0;
             let errorCount = 0;
 
-            for (const id of monitorIds) {
-                try {
-                    await new Promise((resolve, reject) => {
-                        this.$root.getSocket().emit("deleteMonitor", id, false, (res) => {
-                            if (res.ok) {
-                                successCount++;
-                                resolve();
-                            } else {
-                                errorCount++;
-                                reject();
-                            }
-                        });
-                    });
-                } catch (error) {
-                    // Error already counted
+            try {
+                for (const id of monitorIds) {
+                    const res = await this.$root.emitAsync("deleteMonitor", id, false);
+                    if (res?.ok) {
+                        successCount++;
+                    } else {
+                        errorCount++;
+                    }
                 }
+            } finally {
+                this.bulkActionInProgress = false;
             }
-
-            this.bulkActionInProgress = false;
 
             if (successCount > 0) {
                 this.$root.toastSuccess(this.$t("deletedMonitorsMsg", successCount));

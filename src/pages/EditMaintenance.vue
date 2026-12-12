@@ -466,7 +466,6 @@ export default {
             showOnAllPages: false,
             selectedStatusPages: [],
             dark: this.$root.theme === "dark",
-            neverEnd: false,
             lastDays: [
                 {
                     langKey: "lastDay1",
@@ -624,12 +623,6 @@ export default {
     watch: {
         "$route.fullPath"() {
             this.init();
-        },
-
-        neverEnd(value) {
-            if (value) {
-                this.maintenance.recurringEndDate = "";
-            }
         },
     },
     mounted() {

@@ -866,14 +866,6 @@ export default {
             return !this.enableEditMode && !!this.config.analyticsType && !!this.config.analyticsConsentRequired;
         },
 
-        incidentHTML() {
-            if (this.incident && this.incident.content != null) {
-                return DOMPurify.sanitize(marked(this.incident.content));
-            } else {
-                return "";
-            }
-        },
-
         descriptionHTML() {
             if (this.config.description != null) {
                 return DOMPurify.sanitize(marked(this.config.description));
@@ -1227,15 +1219,6 @@ export default {
                     this.$root.toastError(res.msg);
                 }
             });
-        },
-
-        /**
-         * Returns label for a specified monitor
-         * @param {object} monitor Object representing monitor
-         * @returns {string} Monitor label
-         */
-        monitorSelectorLabel(monitor) {
-            return `${monitor.name}`;
         },
 
         /**

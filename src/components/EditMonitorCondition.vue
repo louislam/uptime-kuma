@@ -40,6 +40,8 @@
 </template>
 
 <script>
+import { getVariableOperators } from "./monitor-conditions-util.js";
+
 export default {
     name: "EditMonitorCondition",
 
@@ -105,7 +107,7 @@ export default {
         },
 
         getVariableOperators(variableId) {
-            return this.conditionVariables.find((v) => v.id === variableId)?.operators ?? [];
+            return getVariableOperators(this.conditionVariables, variableId);
         },
     },
 };

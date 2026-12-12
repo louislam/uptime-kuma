@@ -96,14 +96,12 @@ export default {
         Datepicker,
     },
     props: {},
-    // emits: [ "added" ],
     data() {
         return {
             keyaddmodal: null,
             keymodal: null,
             processing: false,
             key: {},
-            dark: this.$root.theme === "dark",
             minDate: this.$root.date(dayjs()) + " 00:00",
             clearKey: null,
             noExpire: false,
@@ -179,51 +177,6 @@ export default {
     .modal-dialog .form-text,
     .modal-dialog p {
         color: $dark-font-color;
-    }
-}
-
-.shadow-box {
-    padding: 20px;
-}
-
-textarea {
-    min-height: 150px;
-}
-
-.dark-calendar::-webkit-calendar-picker-indicator {
-    filter: invert(1);
-}
-
-.weekday-picker {
-    display: flex;
-    gap: 10px;
-
-    & > div {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        width: 40px;
-
-        .form-check-inline {
-            margin-right: 0;
-        }
-    }
-}
-
-.day-picker {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-
-    & > div {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        width: 40px;
-
-        .form-check-inline {
-            margin-right: 0;
-        }
     }
 }
 </style>

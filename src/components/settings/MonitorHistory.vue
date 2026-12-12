@@ -75,9 +75,6 @@ export default {
         saveSettings() {
             return this.$parent.$parent.$parent.saveSettings;
         },
-        settingsLoaded() {
-            return this.$parent.$parent.$parent.settingsLoaded;
-        },
         databaseSizeDisplay() {
             return Math.round((this.databaseSize / 1024 / 1024) * 10) / 10 + " MB";
         },

@@ -45,6 +45,7 @@ import {
 import "chartjs-adapter-dayjs-4";
 import { Line } from "vue-chartjs";
 import { UP, DOWN, PENDING, MAINTENANCE } from "../util.ts";
+import { buildLineDataset, buildStatusBarDataset, filterPingValue, pushGapDatapoints } from "./ping-chart-util.js";
 
 Chart.register(
     LineController,
@@ -310,15 +311,15 @@ export default {
             // Show ping values if it was up in this period
             avgPingData.push({
                 x,
-                y: datapoint.up > 0 && datapoint.avgPing != null ? datapoint.avgPing : null,
+                y: filterPingValue(datapoint, datapoint.avgPing),
             });
             minPingData.push({
                 x,
-                y: datapoint.up > 0 && datapoint.avgPing != null ? datapoint.minPing : null,
+                y: filterPingValue(datapoint, datapoint.minPing),
             });
             maxPingData.push({
                 x,
-                y: datapoint.up > 0 && datapoint.avgPing != null ? datapoint.maxPing : null,
+                y: filterPingValue(datapoint, datapoint.maxPing),
             });
             downData.push({
                 x,
@@ -374,17 +375,7 @@ export default {
                             beatTime.subtract(monitorInterval, "second").format("YYYY-MM-DD HH:mm:ss"),
                         ];
 
-                        for (const x of gapX) {
-                            pingData.push({
-                                x,
-                                y: null,
-                            });
-                            downData.push({
-                                x,
-                                y: null,
-                            });
-                            colorData.push("#000");
-                        }
+                        pushGapDatapoints(gapX, [pingData], downData, colorData);
                     }
                 }
 
@@ -412,29 +403,13 @@ export default {
 
             return {
                 datasets: [
-                    {
-                        // Line Chart
+                    buildLineDataset({
                         data: pingData,
-                        fill: "origin",
-                        tension: 0.2,
                         borderColor: "#4ABF74",
                         backgroundColor: "#4ABF7438",
-                        yAxisID: "y",
                         label: this.$t("avgPing"),
-                    },
-                    {
-                        // Bar Chart
-                        type: "bar",
-                        data: downData,
-                        borderColor: "#00000000",
-                        backgroundColor: colorData,
-                        yAxisID: "y1",
-                        barThickness: "flex",
-                        barPercentage: 1,
-                        categoryPercentage: 1,
-                        inflateAmount: 0.05,
-                        label: "status",
-                    },
+                    }),
+                    buildStatusBarDataset(downData, colorData),
                 ],
             };
         },
@@ -486,25 +461,7 @@ export default {
                                 this.$root.unixToDateTime(datapoint.timestamp + 60),
                             ];
 
-                            for (const x of gapX) {
-                                avgPingData.push({
-                                    x,
-                                    y: null,
-                                });
-                                minPingData.push({
-                                    x,
-                                    y: null,
-                                });
-                                maxPingData.push({
-                                    x,
-                                    y: null,
-                                });
-                                downData.push({
-                                    x,
-                                    y: null,
-                                });
-                                colorData.push("#000");
-                            }
+                            pushGapDatapoints(gapX, [avgPingData, minPingData, maxPingData], downData, colorData);
                         }
                     }
 
@@ -542,49 +499,25 @@ export default {
 
             return {
                 datasets: [
-                    {
-                        // minimum ping chart
+                    buildLineDataset({
                         data: minPingData,
-                        fill: "origin",
-                        tension: 0.2,
                         borderColor: "#126331",
                         backgroundColor: "#2F9C5914",
-                        yAxisID: "y",
                         label: this.$t("minPing"),
-                    },
-                    {
-                        // average ping chart
+                    }),
+                    buildLineDataset({
                         data: avgPingData,
-                        fill: "origin",
-                        tension: 0.2,
                         borderColor: "#5CDD8B",
                         backgroundColor: "#5CDD8B06",
-                        yAxisID: "y",
                         label: this.$t("avgPing"),
-                    },
-                    {
-                        // maximum ping chart
+                    }),
+                    buildLineDataset({
                         data: maxPingData,
-                        fill: "origin",
-                        tension: 0.2,
                         borderColor: "#21b55a",
                         backgroundColor: "#1E7A4214",
-                        yAxisID: "y",
                         label: this.$t("maxPing"),
-                    },
-                    {
-                        // Bar Chart
-                        type: "bar",
-                        data: downData,
-                        borderColor: "#00000000",
-                        backgroundColor: colorData,
-                        yAxisID: "y1",
-                        barThickness: "flex",
-                        barPercentage: 1,
-                        categoryPercentage: 1,
-                        inflateAmount: 0.05,
-                        label: "status",
-                    },
+                    }),
+                    buildStatusBarDataset(downData, colorData),
                 ],
             };
         },

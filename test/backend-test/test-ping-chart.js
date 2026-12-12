@@ -1,15 +1,6 @@
 const { describe, test } = require("node:test");
 const assert = require("node:assert");
-
-/**
- * Extracts the ping value filtering logic from PingChart.vue pushDatapoint().
- * This mirrors the condition: datapoint.up > 0 && datapoint.avgPing != null
- * @param {object} datapoint Datapoint with up, avgPing, minPing, maxPing
- * @returns {number|null} The avgPing value or null if filtered out
- */
-function filterPingValue(datapoint) {
-    return datapoint.up > 0 && datapoint.avgPing != null ? datapoint.avgPing : null;
-}
+const { filterPingValue } = require("../../src/components/ping-chart-util.js");
 
 describe("PingChart pushDatapoint filtering", () => {
     test("avgPing of 0 should be rendered, not filtered out (#7143)", () => {

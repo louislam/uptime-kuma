@@ -60,7 +60,6 @@
                                         <option value="real-browser">
                                             HTTP(s) - Browser Engine (Chrome/Chromium) (Beta)
                                         </option>
-                                        <option value="websocket-upgrade">Websocket Upgrade</option>
                                         <option value="sftp">SFTP</option>
                                     </optgroup>
 
@@ -1980,43 +1979,23 @@
                             </div>
 
                             <!-- Websocket Upgrade only -->
-                            <template v-if="monitor.type === 'websocket-upgrade'">
-                                <div class="my-3">
-                                    <label for="acceptedStatusCodes" class="form-label">
-                                        {{ $t("Accepted Status Codes") }}
-                                    </label>
-
-                                    <VueMultiselect
-                                        id="acceptedStatusCodes"
-                                        v-model="monitor.accepted_statuscodes"
-                                        :options="acceptedWebsocketCodeOptions"
-                                        :multiple="true"
-                                        :close-on-select="false"
-                                        :clear-on-select="false"
-                                        :preserve-search="true"
-                                        :placeholder="$t('Pick Accepted Status Codes...')"
-                                        :preselect-first="false"
-                                        :max-height="600"
-                                        :taggable="true"
-                                        @tag="addAcceptedStatusCode"
-                                    ></VueMultiselect>
-
-                                    <div class="form-text">
-                                        {{ $t("acceptedStatusCodesDescription") }}
-                                    </div>
-                                    <i18n-t tag="div" class="form-text" keypath="wsCodeDescription">
-                                        <template #rfc6455>
-                                            <a
-                                                href="https://datatracker.ietf.org/doc/html/rfc6455#section-7.4"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                RFC 6455
-                                            </a>
-                                        </template>
-                                    </i18n-t>
-                                </div>
-                            </template>
+                            <MonitorAcceptedStatusCodes
+                                v-if="monitor.type === 'websocket-upgrade'"
+                                v-model="monitor.accepted_statuscodes"
+                                :options="acceptedWebsocketCodeOptions"
+                            >
+                                <i18n-t tag="div" class="form-text" keypath="wsCodeDescription">
+                                    <template #rfc6455>
+                                        <a
+                                            href="https://datatracker.ietf.org/doc/html/rfc6455#section-7.4"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            RFC 6455
+                                        </a>
+                                    </template>
+                                </i18n-t>
+                            </MonitorAcceptedStatusCodes>
 
                             <!-- HTTP / Keyword only -->
                             <template
@@ -2126,30 +2105,10 @@
                                     </div>
                                 </div>
 
-                                <div class="my-3">
-                                    <label for="acceptedStatusCodes" class="form-label">
-                                        {{ $t("Accepted Status Codes") }}
-                                    </label>
-
-                                    <VueMultiselect
-                                        id="acceptedStatusCodes"
-                                        v-model="monitor.accepted_statuscodes"
-                                        :options="acceptedStatusCodeOptions"
-                                        :multiple="true"
-                                        :close-on-select="false"
-                                        :clear-on-select="false"
-                                        :preserve-search="true"
-                                        :placeholder="$t('Pick Accepted Status Codes...')"
-                                        :preselect-first="false"
-                                        :max-height="600"
-                                        :taggable="true"
-                                        @tag="addAcceptedStatusCode"
-                                    ></VueMultiselect>
-
-                                    <div class="form-text">
-                                        {{ $t("acceptedStatusCodesDescription") }}
-                                    </div>
-                                </div>
+                                <MonitorAcceptedStatusCodes
+                                    v-model="monitor.accepted_statuscodes"
+                                    :options="acceptedStatusCodeOptions"
+                                />
 
                                 <div class="my-3">
                                     <label for="ipFamily" class="form-label">{{ $t("Ip Family") }}</label>
@@ -2174,30 +2133,11 @@
                             </template>
 
                             <!-- Globalping Accepted Status Codes -->
-                            <div v-if="monitor.type === 'globalping' && monitor.subtype === 'http'" class="my-3">
-                                <label for="acceptedStatusCodes" class="form-label">
-                                    {{ $t("Accepted Status Codes") }}
-                                </label>
-
-                                <VueMultiselect
-                                    id="acceptedStatusCodes"
-                                    v-model="monitor.accepted_statuscodes"
-                                    :options="acceptedStatusCodeOptions"
-                                    :multiple="true"
-                                    :close-on-select="false"
-                                    :clear-on-select="false"
-                                    :preserve-search="true"
-                                    :placeholder="$t('Pick Accepted Status Codes...')"
-                                    :preselect-first="false"
-                                    :max-height="600"
-                                    :taggable="true"
-                                    @tag="addAcceptedStatusCode"
-                                ></VueMultiselect>
-
-                                <div class="form-text">
-                                    {{ $t("acceptedStatusCodesDescription") }}
-                                </div>
-                            </div>
+                            <MonitorAcceptedStatusCodes
+                                v-if="monitor.type === 'globalping' && monitor.subtype === 'http'"
+                                v-model="monitor.accepted_statuscodes"
+                                :options="acceptedStatusCodeOptions"
+                            />
 
                             <!-- Parent Monitor -->
                             <div class="my-3">
@@ -2268,189 +2208,13 @@
                             </button>
 
                             <!-- WebSocket Authentication -->
-                            <template v-if="monitor.type === 'websocket-upgrade'">
-                                <h2 class="mt-5 mb-2">{{ $t("Authentication") }}</h2>
-
-                                <!-- Auth Method -->
-                                <div class="my-3">
-                                    <label for="ws-auth-method" class="form-label">{{ $t("Method") }}</label>
-                                    <select id="ws-auth-method" v-model="monitor.authMethod" class="form-select">
-                                        <option :value="null">
-                                            {{ $t("None") }}
-                                        </option>
-                                        <option value="basic">
-                                            {{ $t("HTTP Basic Auth") }}
-                                        </option>
-                                        <option value="bearer">
-                                            {{ $t("Bearer Token") }}
-                                        </option>
-                                        <option value="oauth2-cc">
-                                            {{ $t("OAuth2: Client Credentials") }}
-                                        </option>
-                                        <option value="mtls">mTLS</option>
-                                    </select>
-                                </div>
-
-                                <template v-if="monitor.authMethod === 'basic'">
-                                    <div class="my-3">
-                                        <label for="ws-basicauth-user" class="form-label">{{ $t("Username") }}</label>
-                                        <input
-                                            id="ws-basicauth-user"
-                                            v-model="monitor.basic_auth_user"
-                                            type="text"
-                                            class="form-control"
-                                            :placeholder="$t('Username')"
-                                        />
-                                    </div>
-                                    <div class="my-3">
-                                        <label for="ws-basicauth-pass" class="form-label">{{ $t("Password") }}</label>
-                                        <HiddenInput
-                                            id="ws-basicauth-pass"
-                                            v-model="monitor.basic_auth_pass"
-                                            autocomplete="new-password"
-                                            :placeholder="$t('Password')"
-                                        />
-                                    </div>
-                                </template>
-
-                                <template v-else-if="monitor.authMethod === 'bearer'">
-                                    <div class="my-3">
-                                        <label for="ws-bearer-token" class="form-label">{{ $t("Token") }}</label>
-                                        <HiddenInput
-                                            id="ws-bearer-token"
-                                            v-model="monitor.bearer_token"
-                                            autocomplete="new-password"
-                                            :placeholder="$t('Token')"
-                                        />
-                                    </div>
-                                </template>
-
-                                <template v-else-if="monitor.authMethod === 'oauth2-cc'">
-                                    <div class="my-3">
-                                        <label for="ws-oauth-auth-method" class="form-label">
-                                            {{ $t("Authentication Method") }}
-                                        </label>
-                                        <select
-                                            id="ws-oauth-auth-method"
-                                            v-model="monitor.oauth_auth_method"
-                                            class="form-select"
-                                        >
-                                            <option value="client_secret_basic">
-                                                {{ $t("Authorization Header") }}
-                                            </option>
-                                            <option value="client_secret_post">
-                                                {{ $t("Form Data Body") }}
-                                            </option>
-                                        </select>
-                                    </div>
-                                    <div class="my-3">
-                                        <label for="ws-oauth-token-url" class="form-label">
-                                            {{ $t("OAuth Token URL") }}
-                                        </label>
-                                        <input
-                                            id="ws-oauth-token-url"
-                                            v-model="monitor.oauth_token_url"
-                                            type="text"
-                                            class="form-control"
-                                            :placeholder="$t('OAuth Token URL')"
-                                            required
-                                        />
-                                    </div>
-                                    <div class="my-3">
-                                        <label for="ws-oauth-client-id" class="form-label">
-                                            {{ $t("Client ID") }}
-                                        </label>
-                                        <input
-                                            id="ws-oauth-client-id"
-                                            v-model="monitor.oauth_client_id"
-                                            type="text"
-                                            class="form-control"
-                                            :placeholder="$t('Client ID')"
-                                            required
-                                        />
-                                    </div>
-                                    <template
-                                        v-if="
-                                            monitor.oauth_auth_method === 'client_secret_post' ||
-                                            monitor.oauth_auth_method === 'client_secret_basic'
-                                        "
-                                    >
-                                        <div class="my-3">
-                                            <label for="ws-oauth-client-secret" class="form-label">
-                                                {{ $t("Client Secret") }}
-                                            </label>
-                                            <HiddenInput
-                                                id="ws-oauth-client-secret"
-                                                v-model="monitor.oauth_client_secret"
-                                                :placeholder="$t('Client Secret')"
-                                                :required="true"
-                                            />
-                                        </div>
-                                        <div class="my-3">
-                                            <label for="ws-oauth-scopes" class="form-label">
-                                                {{ $t("OAuth Scope") }}
-                                            </label>
-                                            <input
-                                                id="ws-oauth-scopes"
-                                                v-model="monitor.oauth_scopes"
-                                                type="text"
-                                                class="form-control"
-                                                :placeholder="$t('Optional: Space separated list of scopes')"
-                                            />
-                                        </div>
-                                        <div class="my-3">
-                                            <label for="ws-oauth-audience" class="form-label">
-                                                {{ $t("OAuth Audience") }}
-                                            </label>
-                                            <input
-                                                id="ws-oauth-audience"
-                                                v-model="monitor.oauth_audience"
-                                                type="text"
-                                                class="form-control"
-                                                :placeholder="$t('Optional: The audience to request the JWT for')"
-                                            />
-                                        </div>
-                                    </template>
-                                </template>
-
-                                <template v-else-if="monitor.authMethod === 'mtls'">
-                                    <div class="my-3">
-                                        <label for="ws-tls-cert" class="form-label">
-                                            {{ $t("mtls-auth-server-cert-label") }}
-                                        </label>
-                                        <textarea
-                                            id="ws-tls-cert"
-                                            v-model="monitor.tlsCert"
-                                            class="form-control"
-                                            :placeholder="$t('mtls-auth-server-cert-placeholder')"
-                                            required
-                                        ></textarea>
-                                    </div>
-                                    <div class="my-3">
-                                        <label for="ws-tls-key" class="form-label">
-                                            {{ $t("mtls-auth-server-key-label") }}
-                                        </label>
-                                        <textarea
-                                            id="ws-tls-key"
-                                            v-model="monitor.tlsKey"
-                                            class="form-control"
-                                            :placeholder="$t('mtls-auth-server-key-placeholder')"
-                                            required
-                                        ></textarea>
-                                    </div>
-                                    <div class="my-3">
-                                        <label for="ws-tls-ca" class="form-label">
-                                            {{ $t("mtls-auth-server-ca-label") }}
-                                        </label>
-                                        <textarea
-                                            id="ws-tls-ca"
-                                            v-model="monitor.tlsCa"
-                                            class="form-control"
-                                            :placeholder="$t('mtls-auth-server-ca-placeholder')"
-                                        ></textarea>
-                                    </div>
-                                </template>
-                            </template>
+                            <MonitorAuthFields
+                                v-if="monitor.type === 'websocket-upgrade'"
+                                v-model="monitor"
+                                id-prefix="ws-"
+                                heading-tag="h2"
+                                :allow-mtls="true"
+                            />
 
                             <!-- Proxies -->
                             <div
@@ -2658,212 +2422,7 @@
                                 </div>
 
                                 <!-- HTTP Auth -->
-                                <h4 class="mt-5 mb-2">{{ $t("Authentication") }}</h4>
-
-                                <!-- Method -->
-                                <div class="my-3">
-                                    <label for="method" class="form-label">{{ $t("Method") }}</label>
-                                    <select id="method" v-model="monitor.authMethod" class="form-select">
-                                        <option :value="null">
-                                            {{ $t("None") }}
-                                        </option>
-                                        <option value="basic">
-                                            {{ $t("HTTP Basic Auth") }}
-                                        </option>
-                                        <option value="bearer">
-                                            {{ $t("Bearer Token") }}
-                                        </option>
-                                        <option value="oauth2-cc">
-                                            {{ $t("OAuth2: Client Credentials") }}
-                                        </option>
-                                        <option value="ntlm">NTLM</option>
-                                        <option value="mtls">mTLS</option>
-                                    </select>
-                                </div>
-                                <template v-if="monitor.authMethod && monitor.authMethod !== null">
-                                    <template v-if="monitor.authMethod === 'mtls'">
-                                        <div class="my-3">
-                                            <label for="tls-cert" class="form-label">
-                                                {{ $t("mtls-auth-server-cert-label") }}
-                                            </label>
-                                            <textarea
-                                                id="tls-cert"
-                                                v-model="monitor.tlsCert"
-                                                class="form-control"
-                                                :placeholder="$t('mtls-auth-server-cert-placeholder')"
-                                                required
-                                            ></textarea>
-                                        </div>
-                                        <div class="my-3">
-                                            <label for="tls-key" class="form-label">
-                                                {{ $t("mtls-auth-server-key-label") }}
-                                            </label>
-                                            <textarea
-                                                id="tls-key"
-                                                v-model="monitor.tlsKey"
-                                                class="form-control"
-                                                :placeholder="$t('mtls-auth-server-key-placeholder')"
-                                                required
-                                            ></textarea>
-                                        </div>
-                                        <div class="my-3">
-                                            <label for="tls-ca" class="form-label">
-                                                {{ $t("mtls-auth-server-ca-label") }}
-                                            </label>
-                                            <textarea
-                                                id="tls-ca"
-                                                v-model="monitor.tlsCa"
-                                                class="form-control"
-                                                :placeholder="$t('mtls-auth-server-ca-placeholder')"
-                                            ></textarea>
-                                        </div>
-                                    </template>
-                                    <template v-else-if="monitor.authMethod === 'bearer'">
-                                        <div class="my-3">
-                                            <label for="bearer-token" class="form-label">{{ $t("Token") }}</label>
-                                            <HiddenInput
-                                                id="bearer-token"
-                                                v-model="monitor.bearer_token"
-                                                autocomplete="new-password"
-                                                :placeholder="$t('Token')"
-                                            />
-                                        </div>
-                                    </template>
-                                    <template v-else-if="monitor.authMethod === 'oauth2-cc'">
-                                        <div class="my-3">
-                                            <label for="oauth_auth_method" class="form-label">
-                                                {{ $t("Authentication Method") }}
-                                            </label>
-                                            <select
-                                                id="oauth_auth_method"
-                                                v-model="monitor.oauth_auth_method"
-                                                class="form-select"
-                                            >
-                                                <option value="client_secret_basic">
-                                                    {{ $t("Authorization Header") }}
-                                                </option>
-                                                <option value="client_secret_post">
-                                                    {{ $t("Form Data Body") }}
-                                                </option>
-                                            </select>
-                                        </div>
-                                        <div class="my-3">
-                                            <label for="oauth_token_url" class="form-label">
-                                                {{ $t("OAuth Token URL") }}
-                                            </label>
-                                            <input
-                                                id="oauth_token_url"
-                                                v-model="monitor.oauth_token_url"
-                                                type="text"
-                                                class="form-control"
-                                                :placeholder="$t('OAuth Token URL')"
-                                                required
-                                            />
-                                        </div>
-                                        <div class="my-3">
-                                            <label for="oauth_client_id" class="form-label">
-                                                {{ $t("Client ID") }}
-                                            </label>
-                                            <input
-                                                id="oauth_client_id"
-                                                v-model="monitor.oauth_client_id"
-                                                type="text"
-                                                class="form-control"
-                                                :placeholder="$t('Client ID')"
-                                                required
-                                            />
-                                        </div>
-                                        <template
-                                            v-if="
-                                                monitor.oauth_auth_method === 'client_secret_post' ||
-                                                monitor.oauth_auth_method === 'client_secret_basic'
-                                            "
-                                        >
-                                            <div class="my-3">
-                                                <label for="oauth_client_secret" class="form-label">
-                                                    {{ $t("Client Secret") }}
-                                                </label>
-                                                <HiddenInput
-                                                    id="oauth_client_secret"
-                                                    v-model="monitor.oauth_client_secret"
-                                                    :placeholder="$t('Client Secret')"
-                                                    :required="true"
-                                                />
-                                            </div>
-                                            <div class="my-3">
-                                                <label for="oauth_scopes" class="form-label">
-                                                    {{ $t("OAuth Scope") }}
-                                                </label>
-                                                <input
-                                                    id="oauth_scopes"
-                                                    v-model="monitor.oauth_scopes"
-                                                    type="text"
-                                                    class="form-control"
-                                                    :placeholder="$t('Optional: Space separated list of scopes')"
-                                                />
-                                            </div>
-                                            <div class="my-3">
-                                                <label for="oauth_audience" class="form-label">
-                                                    {{ $t("OAuth Audience") }}
-                                                </label>
-                                                <input
-                                                    id="oauth_audience"
-                                                    v-model="monitor.oauth_audience"
-                                                    type="text"
-                                                    class="form-control"
-                                                    :placeholder="$t('Optional: The audience to request the JWT for')"
-                                                />
-                                            </div>
-                                        </template>
-                                    </template>
-                                    <template v-else>
-                                        <div class="my-3">
-                                            <label for="basicauth-user" class="form-label">{{ $t("Username") }}</label>
-                                            <input
-                                                id="basicauth-user"
-                                                v-model="monitor.basic_auth_user"
-                                                type="text"
-                                                class="form-control"
-                                                :placeholder="$t('Username')"
-                                            />
-                                        </div>
-
-                                        <div class="my-3">
-                                            <label for="basicauth-pass" class="form-label">{{ $t("Password") }}</label>
-                                            <HiddenInput
-                                                id="basicauth-pass"
-                                                v-model="monitor.basic_auth_pass"
-                                                autocomplete="new-password"
-                                                :placeholder="$t('Password')"
-                                            />
-                                        </div>
-                                        <template v-if="monitor.authMethod === 'ntlm'">
-                                            <div class="my-3">
-                                                <label for="ntlm-domain" class="form-label">{{ $t("Domain") }}</label>
-                                                <input
-                                                    id="ntlm-domain"
-                                                    v-model="monitor.authDomain"
-                                                    type="text"
-                                                    class="form-control"
-                                                    :placeholder="$t('Domain')"
-                                                />
-                                            </div>
-
-                                            <div class="my-3">
-                                                <label for="ntlm-workstation" class="form-label">
-                                                    {{ $t("Workstation") }}
-                                                </label>
-                                                <input
-                                                    id="ntlm-workstation"
-                                                    v-model="monitor.authWorkstation"
-                                                    type="text"
-                                                    class="form-control"
-                                                    :placeholder="$t('Workstation')"
-                                                />
-                                            </div>
-                                        </template>
-                                    </template>
-                                </template>
+                                <MonitorAuthFields v-model="monitor" :allow-ntlm="true" :allow-mtls="true" />
                             </template>
 
                             <!-- Globalping HTTP Options -->
@@ -2892,149 +2451,7 @@
                                 </div>
 
                                 <!-- HTTP Auth -->
-                                <h4 class="mt-5 mb-2">{{ $t("Authentication") }}</h4>
-
-                                <!-- Method -->
-                                <div class="my-3">
-                                    <label for="method" class="form-label">{{ $t("Method") }}</label>
-                                    <select id="method" v-model="monitor.authMethod" class="form-select">
-                                        <option :value="null">
-                                            {{ $t("None") }}
-                                        </option>
-                                        <option value="basic">
-                                            {{ $t("HTTP Basic Auth") }}
-                                        </option>
-                                        <option value="bearer">
-                                            {{ $t("Bearer Token") }}
-                                        </option>
-                                        <option value="oauth2-cc">
-                                            {{ $t("OAuth2: Client Credentials") }}
-                                        </option>
-                                    </select>
-                                </div>
-
-                                <template v-if="monitor.authMethod === 'basic'">
-                                    <div class="my-3">
-                                        <label for="basicauth-user" class="form-label">{{ $t("Username") }}</label>
-                                        <input
-                                            id="basicauth-user"
-                                            v-model="monitor.basic_auth_user"
-                                            type="text"
-                                            class="form-control"
-                                            :placeholder="$t('Username')"
-                                        />
-                                    </div>
-
-                                    <div class="my-3">
-                                        <label for="basicauth-pass" class="form-label">{{ $t("Password") }}</label>
-                                        <input
-                                            id="basicauth-pass"
-                                            v-model="monitor.basic_auth_pass"
-                                            type="password"
-                                            autocomplete="new-password"
-                                            class="form-control"
-                                            :placeholder="$t('Password')"
-                                        />
-                                    </div>
-                                </template>
-                                <template v-else-if="monitor.authMethod === 'bearer'">
-                                    <div class="my-3">
-                                        <label for="bearer-token-globalping" class="form-label">
-                                            {{ $t("Token") }}
-                                        </label>
-                                        <HiddenInput
-                                            id="bearer-token-globalping"
-                                            v-model="monitor.bearer_token"
-                                            autocomplete="new-password"
-                                            :placeholder="$t('Token')"
-                                        />
-                                    </div>
-                                </template>
-                                <template v-else-if="monitor.authMethod === 'oauth2-cc'">
-                                    <div class="my-3">
-                                        <label for="oauth_auth_method" class="form-label">
-                                            {{ $t("Authentication Method") }}
-                                        </label>
-                                        <select
-                                            id="oauth_auth_method"
-                                            v-model="monitor.oauth_auth_method"
-                                            class="form-select"
-                                        >
-                                            <option value="client_secret_basic">
-                                                {{ $t("Authorization Header") }}
-                                            </option>
-                                            <option value="client_secret_post">
-                                                {{ $t("Form Data Body") }}
-                                            </option>
-                                        </select>
-                                    </div>
-                                    <div class="my-3">
-                                        <label for="oauth_token_url" class="form-label">
-                                            {{ $t("OAuth Token URL") }}
-                                        </label>
-                                        <input
-                                            id="oauth_token_url"
-                                            v-model="monitor.oauth_token_url"
-                                            type="text"
-                                            class="form-control"
-                                            :placeholder="$t('OAuth Token URL')"
-                                            required
-                                        />
-                                    </div>
-                                    <div class="my-3">
-                                        <label for="oauth_client_id" class="form-label">{{ $t("Client ID") }}</label>
-                                        <input
-                                            id="oauth_client_id"
-                                            v-model="monitor.oauth_client_id"
-                                            type="text"
-                                            class="form-control"
-                                            :placeholder="$t('Client ID')"
-                                            required
-                                        />
-                                    </div>
-                                    <template
-                                        v-if="
-                                            monitor.oauth_auth_method === 'client_secret_post' ||
-                                            monitor.oauth_auth_method === 'client_secret_basic'
-                                        "
-                                    >
-                                        <div class="my-3">
-                                            <label for="oauth_client_secret" class="form-label">
-                                                {{ $t("Client Secret") }}
-                                            </label>
-                                            <input
-                                                id="oauth_client_secret"
-                                                v-model="monitor.oauth_client_secret"
-                                                type="password"
-                                                class="form-control"
-                                                :placeholder="$t('Client Secret')"
-                                                required
-                                            />
-                                        </div>
-                                        <div class="my-3">
-                                            <label for="oauth_scopes" class="form-label">{{ $t("OAuth Scope") }}</label>
-                                            <input
-                                                id="oauth_scopes"
-                                                v-model="monitor.oauth_scopes"
-                                                type="text"
-                                                class="form-control"
-                                                :placeholder="$t('Optional: Space separated list of scopes')"
-                                            />
-                                        </div>
-                                        <div class="my-3">
-                                            <label for="oauth_audience" class="form-label">
-                                                {{ $t("OAuth Audience") }}
-                                            </label>
-                                            <input
-                                                id="oauth_audience"
-                                                v-model="monitor.oauth_audience"
-                                                type="text"
-                                                class="form-control"
-                                                :placeholder="$t('Optional: The audience to request the JWT for')"
-                                            />
-                                        </div>
-                                    </template>
-                                </template>
+                                <MonitorAuthFields v-model="monitor" id-prefix="globalping-" />
 
                                 <!-- Response -->
                                 <h2 class="mt-5 mb-2">{{ $t("Response") }}</h2>
@@ -3275,6 +2692,8 @@ import DockerHostDialog from "../components/DockerHostDialog.vue";
 import RemoteBrowserDialog from "../components/RemoteBrowserDialog.vue";
 import ProxyDialog from "../components/ProxyDialog.vue";
 import TagsManager from "../components/TagsManager.vue";
+import MonitorAcceptedStatusCodes from "../components/MonitorAcceptedStatusCodes.vue";
+import MonitorAuthFields from "../components/MonitorAuthFields.vue";
 import {
     genSecret,
     MIN_INTERVAL_SECOND,
@@ -3290,6 +2709,36 @@ import HiddenInput from "../components/HiddenInput.vue";
 import EditMonitorConditions from "../components/EditMonitorConditions.vue";
 
 const toast = useToast();
+
+const ACCEPTED_STATUS_CODE_OPTIONS = [
+    "100-199",
+    "200-299",
+    "300-399",
+    "400-499",
+    "500-599",
+    ...Array.from({ length: 900 }, (_, i) => (i + 100).toString()),
+];
+const ACCEPTED_WEBSOCKET_CODE_OPTIONS = Array.from({ length: 4000 }, (_, i) => (i + 1000).toString());
+const DNS_RESOLVE_TYPE_OPTIONS = ["A", "AAAA", "CAA", "CNAME", "MX", "NS", "PTR", "SOA", "SRV", "TXT"];
+const GLOBALPING_DNS_RESOLVE_TYPE_OPTIONS = [
+    "A",
+    "AAAA",
+    "ANY",
+    "CNAME",
+    "DNSKEY",
+    "DS",
+    "HTTPS",
+    "MX",
+    "NS",
+    "NSEC",
+    "PTR",
+    "RRSIG",
+    "SOA",
+    "SRV",
+    "SVCB",
+    "TXT",
+];
+const KAFKA_SASL_MECHANISM_OPTIONS = ["None", "plain", "scram-sha-256", "scram-sha-512", "aws"];
 
 const pushTokenLength = 32;
 
@@ -3383,6 +2832,8 @@ export default {
         TagsManager,
         VueMultiselect,
         EditMonitorConditions,
+        MonitorAcceptedStatusCodes,
+        MonitorAuthFields,
     },
 
     data() {
@@ -3396,11 +2847,11 @@ export default {
             },
             domainExpiryUnsupportedReason: null,
             checkDomainDebounce: null,
-            acceptedStatusCodeOptions: [],
-            acceptedWebsocketCodeOptions: [],
-            dnsresolvetypeOptions: [],
-            globalpingdnsresolvetypeoptions: [],
-            kafkaSaslMechanismOptions: [],
+            acceptedStatusCodeOptions: ACCEPTED_STATUS_CODE_OPTIONS,
+            acceptedWebsocketCodeOptions: ACCEPTED_WEBSOCKET_CODE_OPTIONS,
+            dnsresolvetypeOptions: DNS_RESOLVE_TYPE_OPTIONS,
+            globalpingdnsresolvetypeoptions: GLOBALPING_DNS_RESOLVE_TYPE_OPTIONS,
+            kafkaSaslMechanismOptions: KAFKA_SASL_MECHANISM_OPTIONS,
             gameList: null,
             connectionStringTemplates: {
                 sqlserver:
@@ -3979,46 +3430,6 @@ message HealthCheckResponse {
     },
     mounted() {
         this.init();
-
-        let acceptedStatusCodeOptions = ["100-199", "200-299", "300-399", "400-499", "500-599"];
-
-        let acceptedWebsocketCodeOptions = [];
-
-        let dnsresolvetypeOptions = ["A", "AAAA", "CAA", "CNAME", "MX", "NS", "PTR", "SOA", "SRV", "TXT"];
-        const globalpingdnsresolvetypeoptions = [
-            "A",
-            "AAAA",
-            "ANY",
-            "CNAME",
-            "DNSKEY",
-            "DS",
-            "HTTPS",
-            "MX",
-            "NS",
-            "NSEC",
-            "PTR",
-            "RRSIG",
-            "SOA",
-            "SRV",
-            "SVCB",
-            "TXT",
-        ];
-
-        let kafkaSaslMechanismOptions = ["None", "plain", "scram-sha-256", "scram-sha-512", "aws"];
-
-        for (let i = 100; i <= 999; i++) {
-            acceptedStatusCodeOptions.push(i.toString());
-        }
-
-        for (let i = 1000; i <= 4999; i++) {
-            acceptedWebsocketCodeOptions.push(i.toString());
-        }
-
-        this.acceptedWebsocketCodeOptions = acceptedWebsocketCodeOptions;
-        this.acceptedStatusCodeOptions = acceptedStatusCodeOptions;
-        this.dnsresolvetypeOptions = dnsresolvetypeOptions;
-        this.globalpingdnsresolvetypeoptions = globalpingdnsresolvetypeoptions;
-        this.kafkaSaslMechanismOptions = kafkaSaslMechanismOptions;
     },
     methods: {
         loadPM2ProcessList() {
@@ -4164,10 +3575,6 @@ message HealthCheckResponse {
 
         addRabbitmqNode(newNode) {
             this.monitor.rabbitmqNodes.push(newNode);
-        },
-
-        addAcceptedStatusCode(newCode) {
-            this.monitor.accepted_statuscodes.push(newCode);
         },
 
         /**

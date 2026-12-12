@@ -442,60 +442,6 @@ export default {
         },
 
         /**
-         * Get the title of the beat.
-         * Used as the hover tooltip on the heartbeat bar.
-         * @param {object} beat Beat to get title from
-         * @returns {string} Beat title
-         */
-        getBeatTitle(beat) {
-            if (!beat) {
-                return "";
-            }
-
-            // Show timestamp for all beats (both individual and aggregated)
-            return `${this.$root.datetime(beat.time)}${beat.msg ? ` - ${beat.msg}` : ""}`;
-        },
-
-        /**
-         * Get CSS classes for a beat element based on its status
-         * @param {object} beat - Beat object containing status information
-         * @returns {object} Object with CSS class names as keys and boolean values
-         */
-        getBeatClasses(beat) {
-            if (beat === 0 || beat === null || beat?.status === null) {
-                return { empty: true };
-            }
-
-            const status = Number(beat.status);
-
-            return {
-                down: status === DOWN,
-                pending: status === PENDING,
-                maintenance: status === MAINTENANCE,
-            };
-        },
-
-        /**
-         * Get the aria-label for accessibility
-         * @param {object} beat Beat to get aria-label from
-         * @returns {string} Aria label
-         */
-        getBeatAriaLabel(beat) {
-            switch (beat?.status) {
-                case DOWN:
-                    return `Down at ${this.$root.datetime(beat.time)}`;
-                case UP:
-                    return `Up at ${this.$root.datetime(beat.time)}`;
-                case PENDING:
-                    return `Pending at ${this.$root.datetime(beat.time)}`;
-                case MAINTENANCE:
-                    return `Maintenance at ${this.$root.datetime(beat.time)}`;
-                default:
-                    return "No data";
-            }
-        },
-
-        /**
          * Show custom tooltip
          * @param {object} beat Beat data
          * @param {number} beatIndex Index of the beat

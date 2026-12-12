@@ -200,50 +200,6 @@ Uptime Kuma Alert{% if monitorJSON %} - {{ monitorJSON['name'] }}{% endif %}
         },
     },
     methods: {
-        toggleDropdown() {
-            if (!this.isOptionsEnabled || this.isLoadingGroups) {
-                return;
-            }
-            this.isDropdownOpen = !this.isDropdownOpen;
-        },
-        toggleGroupId(id) {
-            const trimmed = typeof id === "string" ? id.trim() : "";
-            if (!trimmed) {
-                return;
-            }
-
-            if (this.selectedGroupIds.includes(trimmed)) {
-                this.removeGroupId(trimmed);
-            } else {
-                this.addGroupId(trimmed);
-            }
-        },
-        addGroupId(id) {
-            const trimmed = typeof id === "string" ? id.trim() : "";
-            if (!trimmed) {
-                return;
-            }
-
-            const list = this.$parent.notification.Whatsapp360messengerGroupIds;
-            if (!Array.isArray(list)) {
-                return;
-            }
-
-            // Prefer the new array-based field going forward
-            this.$parent.notification.Whatsapp360messengerGroupId = "";
-
-            if (!list.includes(trimmed)) {
-                list.push(trimmed);
-            }
-        },
-        removeGroupId(id) {
-            const list = this.$parent.notification.Whatsapp360messengerGroupIds;
-            if (!Array.isArray(list)) {
-                return;
-            }
-
-            this.$parent.notification.Whatsapp360messengerGroupIds = list.filter((x) => x !== id);
-        },
         async fetchGroups() {
             this.isLoadingGroups = true;
             this.errorMessage = "";
@@ -292,9 +248,3 @@ Uptime Kuma Alert{% if monitorJSON %} - {{ monitorJSON['name'] }}{% endif %}
     },
 };
 </script>
-
-<style lang="scss" scoped>
-textarea {
-    min-height: 150px;
-}
-</style>

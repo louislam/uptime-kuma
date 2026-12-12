@@ -256,10 +256,6 @@ export default {
                 await this.goToMainServerWhenReady();
             }
         },
-
-        test() {
-            this.$root.toastError("not implemented");
-        },
     },
 };
 </script>

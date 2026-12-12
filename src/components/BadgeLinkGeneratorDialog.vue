@@ -225,7 +225,6 @@ export default {
     emits: [],
     data() {
         return {
-            model: null,
             processing: false,
             monitor: {
                 id: null,
