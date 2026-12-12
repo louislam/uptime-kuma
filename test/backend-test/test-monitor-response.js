@@ -4,6 +4,14 @@ const Monitor = require("../../server/model/monitor");
 const Heartbeat = require("../../server/model/heartbeat");
 const { RESPONSE_BODY_LENGTH_DEFAULT } = require("../../src/util");
 
+test("OAuth2 preserves request errors without an HTTP response", async () => {
+    const monitor = Object.create(Monitor.prototype);
+    monitor.auth_method = "oauth2-cc";
+    const error = new Error("connect ECONNREFUSED");
+    const options = { adapter: () => Promise.reject(error) };
+    await assert.rejects(monitor.makeAxiosRequest(options), (err) => err === error);
+});
+
 describe("Monitor response saving", () => {
     test("getSaveResponse and getSaveErrorResponse parse booleans", () => {
         const monitor = Object.create(Monitor.prototype);
