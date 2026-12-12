@@ -42,7 +42,7 @@ It is a temporary live demo, all data will be deleted after 10 minutes. Sponsore
 ### 🐳 Docker Compose
 
 ```bash
-git clone --depth 1 https://github.com/ustaworkhq/uptime-kuma.git uptime-kuma-src
+git clone --depth 1 https://github.com/louislam/uptime-kuma.git uptime-kuma-src
 mkdir uptime-kuma
 cp uptime-kuma-src/compose.yaml uptime-kuma/
 cd uptime-kuma
