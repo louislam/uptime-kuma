@@ -263,6 +263,7 @@ export default {
                 ntfy: "Ntfy",
                 opush: "Opush",
                 pinglet: "Pinglet",
+                prowl: "Prowl",
                 pushbullet: "Pushbullet",
                 PushByTechulus: "Push by Techulus",
                 pushover: "Pushover",

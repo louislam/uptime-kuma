@@ -54,6 +54,7 @@ import PagerTree from "./PagerTree.vue";
 import Pinglet from "./Pinglet.vue";
 import Plivo from "./Plivo.vue";
 import PromoSMS from "./PromoSMS.vue";
+import Prowl from "./Prowl.vue";
 import Pumble from "./Pumble.vue";
 import Pushbullet from "./Pushbullet.vue";
 import PushDeer from "./PushDeer.vue";
@@ -174,6 +175,7 @@ const NotificationFormList = {
     pinglet: Pinglet,
     plivo: Plivo,
     promosms: PromoSMS,
+    prowl: Prowl,
     pumble: Pumble,
     pushbullet: Pushbullet,
     PushByTechulus: TechulusPush,
