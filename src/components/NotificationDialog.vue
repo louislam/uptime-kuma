@@ -278,6 +278,7 @@ export default {
                 Elks: "46elks",
                 Cellsynt: "Cellsynt",
                 gtxmessaging: "GtxMessaging",
+                kudosity: "Kudosity",
                 octopush: "Octopush",
                 Onesender: "Onesender",
                 plivo: "Plivo",

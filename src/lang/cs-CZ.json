@@ -1737,5 +1737,19 @@
     "opsimateApiTokenDescription": "Hodnota nastavení API_TOKEN vašeho serveru OpsiMate (výchozí hodnota: opsimate).",
     "trigvDefaultChannel": "obecný",
     "trigvChannelHelp": "Zadejte slug svého kanálu (maximálně 120 znaků). Pokud pole ponecháte prázdné, použije se výchozí název.",
-    "trigvApiKeyDocs": "Dokumentace k API klíči Trigv"
+    "trigvApiKeyDocs": "Dokumentace k API klíči Trigv",
+    "Require analytics consent": "Vyžadovat souhlas s analýzou",
+    "analyticsConsentRequiredDescription": "Analytické skripty se načtou až poté, co návštěvník potvrdí souhlas v banneru.",
+    "analyticsConsentBannerText": "Tato stránka se stavovými informacemi využívá analytické soubory cookie k tomu, aby zjistila, jak je navštěvována. Souhlasíte s jejich používáním?",
+    "Accept": "Přijmout",
+    "Decline": "Odmítnout",
+    "Cookie preferences": "Nastavení souborů cookie",
+    "Legacy API Keys": "Starší klíče API",
+    "legacyAPIKeyMsg": "Starší klíče z verze 2.x fungují pouze pro Prometheus /metrics.",
+    "kwtsmsApiCredentialsDescription": "Použijte své uživatelské jméno a heslo pro API služby kwtSMS (nikoli mobilní číslo svého účtu). Najdete je ve svém účtu kwtSMS {here} v sekci API.",
+    "kwtsmsSenderId": "ID odesílatele",
+    "kwtsmsSenderIdDescription": "ID odesílatele zaregistrované ve vašem účtu kwtSMS. KWT-SMS je sdílený testovací odesílatel; v produkčním prostředí používejte své vlastní ID odesílatele.",
+    "kwtsmsRecipientDescription": "Jedno nebo více čísel v mezinárodním formátu, oddělených čárkou (například 965XXXXXXXX). Mezery a úvodní znaménko + nebo 00 se odstraní.",
+    "kwtsmsTestMode": "Testovací režim",
+    "kwtsmsTestModeDescription": "kwtSMS zprávu přijme, ale nedoručí ji. Využijte tuto funkci ke kontrole nastavení a poté ji vypněte."
 }
