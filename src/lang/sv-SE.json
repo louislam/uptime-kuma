@@ -1741,5 +1741,22 @@
     "kwtsmsSenderIdDescription": "Ett avsändar-ID som är registrerat på ditt kwtSMS-konto. KWT-SMS är en delad testavsändare; använd ditt eget avsändar-ID i produktionsmiljö.",
     "kwtsmsRecipientDescription": "Ett eller flera nummer i internationellt format, separerade med kommatecken (till exempel 965XXXXXXXX). Mellanslag samt inledande + eller 00 tas bort.",
     "kwtsmsTestMode": "Testläge",
-    "kwtsmsTestModeDescription": "kwtSMS tar emot meddelandet men levererar det inte. Använd funktionen för att kontrollera konfigurationen och stäng sedan av den."
+    "kwtsmsTestModeDescription": "kwtSMS tar emot meddelandet men levererar det inte. Använd funktionen för att kontrollera konfigurationen och stäng sedan av den.",
+    "Require analytics consent": "Kräv samtycke för statistik",
+    "analyticsConsentRequiredDescription": "Statistikskript laddas först efter att besökaren har godkänt en samtyckesbanner.",
+    "analyticsConsentBannerText": "Den här statussidan använder statistik-cookies för att förstå hur den besöks. Accepterar du dem?",
+    "Accept": "Acceptera",
+    "Decline": "Neka",
+    "Cookie preferences": "Inställningar för cookies",
+    "opushKey": "Push-nyckel eller push-URL",
+    "opushKeyDescription": "Push-nyckeln från Opush-appen eller webbkonsolen, alternativt den fullständiga push-URL:en, till exempel https://opu.sh/KEY. En URL för en teamkanal (https://opu.sh/c/KEY) skickar meddelandet till alla medlemmar i kanalen.",
+    "opushServerURLDescription": "Lämna tomt för att använda https://opu.sh. Ange endast detta om det gäller företagets egen Opush-server. En fullständig push-URL i fältet ovan inkluderar redan servern.",
+    "opushDownLevel": "Nivå för NERE-händelser",
+    "opushUpLevel": "Nivå för UPPE-händelser",
+    "opushLevelDescription": "Andra händelser, såsom certifikatutgång och testmeddelandet, skickas med nivån ”Aktiv”.",
+    "opushLevelPassive": "Passiv (inget ljud)",
+    "opushLevelActive": "Aktiv",
+    "opushLevelTimeSensitive": "Tidskänsligt (bryter igenom Fokus)",
+    "opushGroup": "Grupp",
+    "opushSoundDescription": "Valfritt. Ett ljudnamn, till exempel ”chime” eller ”alarm”. Lämna tomt för att använda appens standardljud."
 }
