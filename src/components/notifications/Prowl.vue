@@ -30,7 +30,7 @@
 
     <div class="mb-3">
         <i18n-t tag="p" keypath="More info on:" class="form-text">
-            <a href="https://www.prowl.app/api" target="_blank" rel="noopener noreferrer">https://www.prowl.app/api</a>
+            <a href="https://prowl.app/api" target="_blank" rel="noopener noreferrer">https://prowl.app/api</a>
         </i18n-t>
     </div>
 </template>
