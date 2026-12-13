@@ -1789,5 +1789,11 @@
     "kwtsmsRecipientDescription": "Un ou plusieurs nombres au format international, séparés par une virgule (par exemple 965XXXXXX). Les espaces et le signe + ou 00 sont retirés.",
     "kwtsmsTestMode": "Mode de test",
     "kwtsmsTestModeDescription": "kwtSMS accepte le message mais ne le transmet pas. Utilisez-le pour vérifier la configuration, puis désactivez-le.",
-    "Legacy API Keys": "Clés API héritées"
+    "Legacy API Keys": "Clés API héritées",
+    "Require analytics consent": "Exiger le consentement pour les analyses",
+    "analyticsConsentRequiredDescription": "Les scripts d’analyse ne sont chargés qu’après que le visiteur a accepté une bannière de consentement.",
+    "analyticsConsentBannerText": "Cette page d’état utilise des cookies de mesure d’audience pour comprendre comment elle est consultée. Les acceptez-vous ?",
+    "Accept": "Accepter",
+    "Decline": "Refuser",
+    "Cookie preferences": "Préférences de cookies"
 }
