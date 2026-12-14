@@ -1791,5 +1791,11 @@
     "kwtsmsSenderId": "发信人 ID",
     "kwtsmsApiCredentialsDescription": "请使用 kwtSMS API 用户名和 API 密码（而非账户绑定的手机号码）。可在 kwtSMS 账户的“API”部分找到这些信息（参见 {here}）。",
     "legacyAPIKeyMsg": "2.x 版本的旧版密钥仅适用于 Prometheus 的 `/metrics` 接口。",
-    "Legacy API Keys": "旧版 API 密钥"
+    "Legacy API Keys": "旧版 API 密钥",
+    "Cookie preferences": "Cookie 偏好设置",
+    "Decline": "拒绝",
+    "Accept": "接受",
+    "analyticsConsentBannerText": "本状态页面使用分析用的 Cookie 来了解其访问情况。是否接受这些 Cookie ？",
+    "analyticsConsentRequiredDescription": "分析用的脚本仅在访问者在请求许可横幅中接受了请求后才会加载。",
+    "Require analytics consent": "请求分析许可"
 }
