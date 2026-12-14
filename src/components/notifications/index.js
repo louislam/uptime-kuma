@@ -4,6 +4,7 @@ import AliyunSMS from "./AliyunSms.vue";
 import Apprise from "./Apprise.vue";
 import Bale from "./Bale.vue";
 import Bark from "./Bark.vue";
+import EchoNotify from "./EchoNotify.vue";
 import BearSMS from "./BearSMS.vue";
 import Bitrix24 from "./Bitrix24.vue";
 import ClickUp from "./ClickUp.vue";
@@ -125,6 +126,7 @@ const NotificationFormList = {
     apprise: Apprise,
     bale: Bale,
     Bark: Bark,
+    echonotify: EchoNotify,
     bearsms: BearSMS,
     Bitrix24: Bitrix24,
     ClickUp: ClickUp,

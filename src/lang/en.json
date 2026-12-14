@@ -1682,5 +1682,10 @@
     "opushLevelActive": "Active",
     "opushLevelTimeSensitive": "Time Sensitive (breaks through Focus)",
     "opushGroup": "Group",
-    "opushSoundDescription": "Optional. A sound name such as chime or alarm. Leave empty to use the app's default sound."
+    "opushSoundDescription": "Optional. A sound name such as chime or alarm. Leave empty to use the app's default sound.",
+    "echoNotifyPushId": "Push ID",
+    "echoNotifyPushIdHelp": "Open Channel Management in the {0}. Select a regular channel and paste its Push ID here.",
+    "echoNotifyDashboard": "EchoNotify dashboard",
+    "echoNotifySigningKey": "Signing key (optional)",
+    "echoNotifySigningKeyHelp": "If you enabled signing, paste the 64-character key you saved. Otherwise, leave this blank."
 }

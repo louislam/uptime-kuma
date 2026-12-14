@@ -333,6 +333,7 @@ export default {
 
             // Regional - Not supported in most regions or documentation is not in English
             let regional = {
+                echonotify: "EchoNotify (Echo酱)",
                 AliyunSMS: "AliyunSMS (阿里云短信服务)",
                 bearsms: "BearSMS (Israel)",
                 egosms: "EgoSMS (Uganda)",
