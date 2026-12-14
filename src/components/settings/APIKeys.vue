@@ -61,7 +61,7 @@
             {{ $t("deleteAPIKeyMsg") }}
         </Confirm>
 
-        <APIKeyDialog ref="apiKeyDialog" @keyAdded="loadAPIKeys" />
+        <APIKeyDialog ref="apiKeyDialog" @key-added="loadAPIKeys" />
     </div>
 </template>
 
