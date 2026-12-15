@@ -324,6 +324,8 @@
     "promosmsSMSSender": "短信发信人名称：已注册的名称或以下默认值之一：InfoSMS、SMS Info、MaxSMS、INFO、SMS",
     "Feishu": "飞书",
     "Feishu WebHookUrl": "飞书 WebHook URL",
+    "Feishu Sign Secret": "飞书签名校验密钥",
+    "feishuSignSecretDescription": "可选。仅当机器人开启签名校验时需要填写。",
     "matrixHomeserverURL": "服务器 URL（包含 http(s):// 和可选的端口号）",
     "Internal Room Id": "内部房间 ID",
     "matrixDesc1": "您可以在 Matrix 客户端房间设置的高级选项内找到内部房间 ID。格式类似于 !QMdRCpUIfLwsfjxye6:home.server。",
