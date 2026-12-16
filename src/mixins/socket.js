@@ -825,6 +825,7 @@ export default {
 /**
  * Reconnect the socket.io connection.
  * Usage: Reconnect socket.io with auth-ed cookie, or drop the auth-ed session.
+ * @returns {void}
  */
 export function reconnectSocket() {
     if (socket) {
