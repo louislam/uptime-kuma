@@ -934,8 +934,8 @@ export default {
         },
 
         /**
-         * Starts a loop that reloads the time till next Heartbet
-         * Multiple Calls are idempotent
+         * Starts or replaces the timer that updates the heartbeat countdown.
+         * @returns {void}
          */
         updateTimeTillNextBeat() {
             clearInterval(this.updateCountdown);
