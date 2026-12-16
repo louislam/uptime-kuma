@@ -486,6 +486,7 @@ class Monitor extends BeanModel {
         const scheduleHeartbeat = (callback, delayMs) => {
             this.nextHeartbeatTime = R.isoDateTimeMillis(dayjs.utc().add(delayMs, "millisecond"));
             this.heartbeatInterval = setTimeout(callback, delayMs);
+            this.emitTimeTillNextHeartbeat(io);
         };
 
         this.rootCertificates = rootCertificates;
@@ -1127,6 +1128,7 @@ class Monitor extends BeanModel {
             if (liveStats) {
                 beatJSON.stats = liveStats;
             }
+
             emitHeartbeat(io, beatJSON);
             Monitor.sendStats(io, this.id);
 
@@ -1211,6 +1213,22 @@ class Monitor extends BeanModel {
 
         // Offload brotli compression from main event loop to libuv thread pool
         bean.response = (await brotliCompress(Buffer.from(responseData, "utf8"))).toString("base64");
+    }
+
+    /**
+     * Send the next scheduled heartbeat time to dashboard clients.
+     * @param {Server} io Socket server instance
+     * @returns {Promise<boolean>} Whether the event was emitted
+     */
+    async emitTimeTillNextHeartbeat(io) {
+        if (getTotalClientInRoom(io, socketRoom) <= 0 || !this.nextHeartbeatTime) {
+            return false;
+        }
+        io.to(socketRoom).emit("timeTillNextHeartbeat", {
+            monitorID: this.id,
+            nextHeartbeatTime: this.nextHeartbeatTime,
+        });
+        return true;
     }
 
     /**
