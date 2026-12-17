@@ -179,7 +179,7 @@ export default {
          * Checks if the monitor is active
          * Also returns false if it is non existent
          * @param {object} monitor Monitor wich activity shall be determined
-         * @returns {boolean}
+         * @returns {boolean} if the monitor is active
          */
         isActive(monitor) {
             if (!this.$root.publicMonitorList[monitor.element.id]) {
