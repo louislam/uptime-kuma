@@ -880,9 +880,8 @@ class Monitor extends BeanModel {
                     if (res.data.State.Paused) {
                         throw Error("Container is in a paused state");
                     }
-                    if (res.data.State.Restarting) {
-                        bean.status = PENDING;
-                        bean.msg = "Container is reporting it is currently restarting";
+                    if (res.data.State.Restarting || res.data.State.Status === "restarting") {
+                        throw Error("Container State is restarting");
                     } else if (res.data.State.Health && res.data.State.Health.Status !== "none") {
                         // if healthchecks are disabled (?), Health MAY not be present
                         if (res.data.State.Health.Status === "healthy") {
