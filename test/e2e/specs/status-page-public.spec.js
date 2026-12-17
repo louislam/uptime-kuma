@@ -102,9 +102,17 @@ test.describe("Public status page", () => {
 
         await page.getByTestId("save-button").click();
 
-        await expect(page.getByTestId("monitor-name")).toHaveCount(1);
-        await expect(page.getByTestId("monitor-name")).toContainText("Active Public Monitor");
-        await expect(page.getByTestId("monitor-name")).not.toContainText("Inactive Public Monitor");
+        await expect(page.getByTestId("monitor-name")).toHaveCount(2);
+        await expect(
+            page
+                .getByTestId("monitor")
+                .filter({ has: page.getByTestId("monitor-name").filter({ hasText: "Active Public Monitor" }) })
+        ).not.toContainClass("disabled");
+        await expect(
+            page
+                .getByTestId("monitor")
+                .filter({ has: page.getByTestId("monitor-name").filter({ hasText: "Inactive Public Monitor" }) })
+        ).toContainClass("disabled");
     });
 
     test("shows a published monitor to logged-out visitors", async ({ page }) => {
