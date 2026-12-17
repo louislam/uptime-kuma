@@ -46,11 +46,7 @@
                             item-key="id"
                         >
                             <template #item="monitor">
-                                <div
-                                    class="item"
-                                    :class="{ disabled: !isActive(monitor) }"
-                                    data-testid="monitor"
-                                >
+                                <div class="item" :class="{ disabled: !isActive(monitor) }" data-testid="monitor">
                                     <div class="row">
                                         <div class="col-9 col-xl-6 small-padding">
                                             <div class="info">
