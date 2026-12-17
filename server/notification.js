@@ -1,3 +1,4 @@
+const { NotificationBundler } = require("./notification-bundler");
 const { R } = require("redbean-node");
 const { log } = require("../src/util");
 const Alerta = require("./notification-providers/alerta");
@@ -300,6 +301,7 @@ class Notification {
         // applyExisting is one time only, don't save it to database.
         const applyExisting = notification.applyExisting || false;
         notification.applyExisting = false;
+        notification.debounceSeconds = NotificationBundler.parseDebounceSeconds(notification.debounceSeconds, true);
 
         bean.name = notification.name;
         bean.user_id = userID;
@@ -309,6 +311,10 @@ class Notification {
 
         if (applyExisting) {
             await applyNotificationEveryMonitor(bean.id);
+        }
+
+        if (notificationID) {
+            await NotificationBundler.flush(bean.id, notification);
         }
 
         return bean;
@@ -327,6 +333,7 @@ class Notification {
         }
 
         await R.trash(bean);
+        NotificationBundler.discard(notificationID);
     }
 
     /**
@@ -363,4 +370,5 @@ async function applyNotificationEveryMonitor(notificationID) {
 
 module.exports = {
     Notification,
+    NotificationBundler,
 };

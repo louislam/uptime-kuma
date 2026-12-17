@@ -41,7 +41,7 @@ const {
 } = require("../util");
 const { R } = require("redbean-node");
 const { BeanModel } = require("redbean-node/dist/bean-model");
-const { Notification } = require("../notification");
+const { Notification, NotificationBundler } = require("../notification");
 const { Proxy } = require("../proxy");
 const { demoMode } = require("../config");
 const version = require("../../package.json").version;
@@ -1587,14 +1587,11 @@ class Monitor extends BeanModel {
                 }
             }
 
+            const monitorJSON = monitor.toJSON(preloadData, false);
+
             for (let notification of notificationList) {
                 try {
-                    await Notification.send(
-                        JSON.parse(notification.config),
-                        msg,
-                        monitor.toJSON(preloadData, false),
-                        heartbeatJSON
-                    );
+                    await NotificationBundler.enqueue(notification, msg, monitorJSON, heartbeatJSON);
                 } catch (e) {
                     log.error("monitor", "Cannot send notification to " + notification.name);
                     log.error("monitor", e);

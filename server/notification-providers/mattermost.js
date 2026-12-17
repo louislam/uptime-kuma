@@ -64,7 +64,7 @@ class Mattermost extends NotificationProvider {
                 statusField = {
                     short: false,
                     title: "Ping",
-                    value: heartbeatJSON.ping + "ms",
+                    value: heartbeatJSON.ping != null ? heartbeatJSON.ping + "ms" : "N/A",
                 };
                 statusText = "up!";
                 color = "#32CD32";

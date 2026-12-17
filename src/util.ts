@@ -531,10 +531,13 @@ export function genSecret(length = 64) {
 
 /**
  * Get the path of a monitor
- * @param id ID of monitor
+ * @param id ID of monitor (or null/empty for dashboard home)
  * @returns Formatted relative path
  */
-export function getMonitorRelativeURL(id: string) {
+export function getMonitorRelativeURL(id: string | number | null | undefined) {
+    if (id === null || id === undefined || id === "") {
+        return "/dashboard";
+    }
     return "/dashboard/" + id;
 }
 
