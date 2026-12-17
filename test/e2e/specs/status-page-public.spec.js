@@ -72,9 +72,9 @@ async function addStatusPageWithMonitor(page, name, slug, monitorName) {
 
 test.describe("Public status page", () => {
     test("hides inactive monitors from visitors and marks them for editing admins", async ({ page }) => {
-        const activeMonitorID = await addHttpMonitor(page, "Active Public Monitor");
+        const activeMonitorID = await addHttpMonitor(page, "AActive Public Monitor"); // DOuble A because otherwise it would be a suffix of Inactive
         await addHttpMonitor(page, "Inactive Public Monitor");
-        await addStatusPageWithMonitor(page, "Active Monitors", "active-monitors", "Active Public Monitor");
+        await addStatusPageWithMonitor(page, "Active Monitors", "active-monitors", "AActive Public Monitor");
 
         await page.goto("./status/active-monitors?edit");
         await page.getByTestId("monitor-select").click();
@@ -103,10 +103,11 @@ test.describe("Public status page", () => {
         await page.getByTestId("save-button").click();
 
         await expect(page.getByTestId("monitor-name")).toHaveCount(2);
+
         await expect(
             page
                 .getByTestId("monitor")
-                .filter({ has: page.getByTestId("monitor-name").filter({ hasText: "Active Public Monitor" }) })
+                .filter({ has: page.getByTestId("monitor-name").filter({ hasText: "AActive Public Monitor" }) })
         ).not.toContainClass("disabled");
         await expect(
             page
