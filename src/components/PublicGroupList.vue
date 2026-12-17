@@ -47,7 +47,6 @@
                         >
                             <template #item="monitor">
                                 <div
-                                    v-if="editMode || isActive(monitor)"
                                     class="item"
                                     :class="{ disabled: !isActive(monitor) }"
                                     data-testid="monitor"
