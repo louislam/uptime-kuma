@@ -56,6 +56,7 @@ const PagerTree = require("./notification-providers/pagertree");
 const Pinglet = require("./notification-providers/pinglet");
 const Plivo = require("./notification-providers/plivo");
 const PromoSMS = require("./notification-providers/promosms");
+const Prowl = require("./notification-providers/prowl");
 const Pushbullet = require("./notification-providers/pushbullet");
 const PushDeer = require("./notification-providers/pushdeer");
 const Pushover = require("./notification-providers/pushover");
@@ -187,6 +188,7 @@ class Notification {
             new Pinglet(),
             new Plivo(),
             new PromoSMS(),
+            new Prowl(),
             new Pumble(),
             new Pushbullet(),
             new PushDeer(),
