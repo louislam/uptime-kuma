@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert";
-import { applyBeat, applyHeartbeatSnapshot, applyLatestBeats, beatStatusEntry } from "../../src/beat-state";
+import { applyBeat, applyHeartbeatSnapshot, applyLatestBeats, beatStatusEntry, isRetryDue } from "../../src/beat-state";
 import { DOWN, MAINTENANCE, PENDING, UP } from "../../src/util";
 
 /**
@@ -36,6 +36,14 @@ describe("beatStatusEntry()", () => {
             color: "secondary",
         });
     });
+});
+
+test("the countdown uses the retry interval at the retry limit while the monitor is pending", () => {
+    assert.strictEqual(isRetryDue({ status: PENDING, retries: 1 }, 2), true);
+    assert.strictEqual(isRetryDue({ status: PENDING, retries: 2 }, 2), true);
+    assert.strictEqual(isRetryDue({ status: PENDING, retries: 3 }, 2), false);
+    assert.strictEqual(isRetryDue({ status: DOWN, retries: 2 }, 2), false);
+    assert.strictEqual(isRetryDue({ status: PENDING }, 2), false);
 });
 
 describe("applyLatestBeats()", () => {
