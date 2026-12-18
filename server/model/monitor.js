@@ -800,9 +800,13 @@ class Monitor extends BeanModel {
                         log.debug("monitor", `[${this.name}] msSinceLastBeat = ${msSinceLastBeat}`);
 
                         // If the previous beat was down or pending we use the regular
-                        // beatInterval/retryInterval in the setTimeout further below
+                        // beatInterval/retryInterval in the setTimeout further below.
+                        // Heartbeats stored during maintenance, pushes and checks alike, are
+                        // MAINTENANCE; the latest one counts like an up beat, so the push
+                        // window starts again when maintenance ends.
+                        const receivedStatus = this.isUpsideDown() ? DOWN : UP;
                         if (
-                            previousBeat.status !== (this.isUpsideDown() ? DOWN : UP) ||
+                            (previousBeat.status !== receivedStatus && previousBeat.status !== MAINTENANCE) ||
                             msSinceLastBeat > beatInterval * 1000 + bufferTime
                         ) {
                             bean.duration = Math.round(msSinceLastBeat / 1000);
