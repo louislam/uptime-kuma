@@ -289,7 +289,7 @@ class DomainExpiry extends BeanModel {
                 bean.lastExpiryNotificationSent = null;
             }
 
-            bean.expiry = R.isoDateTimeMillis(expiryDate);
+            bean.expiry = R.isoDateTimeMillis(dayjs.utc(expiryDate));
             bean.lastCheck = R.isoDateTimeMillis(dayjs.utc());
             await R.store(bean);
         }
