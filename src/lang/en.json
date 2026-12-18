@@ -1682,5 +1682,7 @@
     "opushLevelActive": "Active",
     "opushLevelTimeSensitive": "Time Sensitive (breaks through Focus)",
     "opushGroup": "Group",
-    "opushSoundDescription": "Optional. A sound name such as chime or alarm. Leave empty to use the app's default sound."
+    "opushSoundDescription": "Optional. A sound name such as chime or alarm. Leave empty to use the app's default sound.",
+    "notificationDebounceSeconds": "Merge Alerts Within (seconds)",
+    "notificationDebounceSecondsDescription": "Wait this many seconds for additional UP/DOWN alerts to arrive on this notification before sending, merging simultaneous outages into a single summary message. Set to 0 to send immediately."
 }

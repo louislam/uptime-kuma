@@ -126,7 +126,7 @@ const Monitor = require("./model/monitor");
 log.debug("server", "Importing Settings");
 
 log.debug("server", "Importing Notification");
-const { Notification } = require("./notification");
+const { Notification, NotificationBundler } = require("./notification");
 Notification.init();
 log.debug("server", "Importing Web-Push");
 const webpush = require("web-push");
@@ -1671,6 +1671,7 @@ async function shutdownFunction(signal) {
         let monitor = server.monitorList[id];
         await monitor.stop();
     }
+    await NotificationBundler.flushAll();
     await sleep(2000);
     await Database.close();
 

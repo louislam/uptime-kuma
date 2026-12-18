@@ -128,6 +128,27 @@
                                 <input v-model="notification.applyExisting" class="form-check-input" type="checkbox" />
                                 <label class="form-check-label">{{ $t("Apply on all existing monitors") }}</label>
                             </div>
+
+                            <br />
+
+                            <div class="mb-2">
+                                <label for="notification-debounce-seconds" class="form-label">
+                                    {{ $t("notificationDebounceSeconds") }}
+                                </label>
+                                <input
+                                    id="notification-debounce-seconds"
+                                    v-model.number="notification.debounceSeconds"
+                                    type="number"
+                                    class="form-control"
+                                    min="0"
+                                    max="3600"
+                                    step="1"
+                                    placeholder="0"
+                                />
+                                <div class="form-text">
+                                    {{ $t("notificationDebounceSecondsDescription") }}
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -445,6 +466,9 @@ export default {
 
                         // applyExisting is one time only, but it got saved to database previously. Workaround fix, set it to false here to deal with the problem.
                         this.notification.applyExisting = false;
+                        if (this.notification.debounceSeconds == null) {
+                            this.notification.debounceSeconds = 0;
+                        }
 
                         break;
                     }
@@ -455,6 +479,7 @@ export default {
                     name: "",
                     type: "telegram",
                     isDefault: false,
+                    debounceSeconds: 0,
                 };
             }
 
