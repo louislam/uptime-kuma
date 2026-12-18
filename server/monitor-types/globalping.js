@@ -116,7 +116,7 @@ class GlobalpingMonitorType extends MonitorType {
         const result = measurement.data.results[0].result;
 
         if (result.status === "failed") {
-            throw new Error(this.formatResponse(probe, `Failed: ${result.rawOutput}`));
+            throw this.createFailedResultError(probe, result, false);
         }
 
         if (!result.timings?.length) {
@@ -220,7 +220,7 @@ class GlobalpingMonitorType extends MonitorType {
         const result = measurement.data.results[0].result;
 
         if (result.status === "failed") {
-            throw new Error(this.formatResponse(probe, `Failed: ${result.rawOutput}`));
+            throw this.createFailedResultError(probe, result, false);
         }
 
         heartbeat.ping = result.timings.total || 0;
@@ -316,7 +316,7 @@ class GlobalpingMonitorType extends MonitorType {
         const result = measurement.data.results[0].result;
 
         if (result.status === "failed") {
-            throw new Error(this.formatResponse(probe, `Failed: ${result.rawOutput}`));
+            throw this.createFailedResultError(probe, result, true);
         }
 
         let dnsMessage = (result.answers || []).map((answer) => answer.value).join(" | ");
@@ -625,6 +625,27 @@ class GlobalpingMonitorType extends MonitorType {
      */
     formatResponse(probe, text) {
         return `${this.formatProbeLocation(probe)} : ${text}`;
+    }
+
+    /**
+     * Creates the error for a failed measurement result. The error is inconclusive when the failure
+     * was caused by the probe and not by the target.
+     * @param {object} probe - The probe object containing location information.
+     * @param {object} result - The failed measurement result.
+     * @param {boolean} isDnsCheck - Whether the measurement is a DNS check, where resolver failures count.
+     * @returns {Error} The error to throw.
+     */
+    createFailedResultError(probe, result, isDnsCheck) {
+        const { failureSource, rawOutput } = result;
+        const inconclusive = failureSource === "internal" || (failureSource === "resolver" && !isDnsCheck);
+
+        if (!inconclusive) {
+            return new Error(this.formatResponse(probe, `Failed: ${rawOutput}`));
+        }
+
+        const error = new Error(this.formatResponse(probe, `Inconclusive (${failureSource} failure): ${rawOutput}`));
+        error.inconclusive = true;
+        return error;
     }
 }
 
