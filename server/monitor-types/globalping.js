@@ -231,6 +231,8 @@ class GlobalpingMonitorType extends MonitorType {
             );
         }
 
+        await this.handleTLSInfo(monitor, protocol, probe, result.tls);
+
         heartbeat.msg = this.formatResponse(probe, `${result.statusCode} - ${result.statusCodeName}`);
 
         // keyword
@@ -244,8 +246,6 @@ class GlobalpingMonitorType extends MonitorType {
             await this.handleJSONQueryForHTTP(monitor, heartbeat, result, probe);
             return;
         }
-
-        await this.handleTLSInfo(monitor, protocol, probe, result.tls);
 
         heartbeat.msg = this.formatResponse(probe, "OK");
         heartbeat.status = UP;
@@ -451,7 +451,7 @@ class GlobalpingMonitorType extends MonitorType {
             return;
         }
 
-        if (!monitor.ignoreTls && protocol === "HTTPS" && !tlsInfo.authorized) {
+        if (!monitor.ignoreTls && (protocol === "HTTPS" || protocol === "HTTP2") && !tlsInfo.authorized) {
             throw new Error(this.formatResponse(probe, `TLS certificate is not authorized: ${tlsInfo.error}`));
         }
 
