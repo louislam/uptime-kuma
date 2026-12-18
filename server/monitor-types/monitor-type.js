@@ -24,7 +24,8 @@ class MonitorType {
      * Run the monitoring check on the given monitor
      *
      * Successful cases: Should update heartbeat.status to "up" and set response time.
-     * Failure cases: Throw an error with a descriptive message.
+     * Failure cases: Throw an error with a descriptive message. Set `inconclusive = true` on the error
+     * when the failure says nothing about the target, so the monitor keeps its previous status.
      * @param {Monitor} monitor Monitor to check
      * @param {Heartbeat} heartbeat Monitor heartbeat to update
      * @param {UptimeKumaServer} server Uptime Kuma server
