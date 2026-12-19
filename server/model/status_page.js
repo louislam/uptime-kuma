@@ -245,9 +245,10 @@ class StatusPage extends BeanModel {
 
     /**
      * @param {number} status from overallStatus
+     * @param {object[]} maintenanceList Active maintenances of the status page
      * @returns {string} description
      */
-    static getStatusDescription(status) {
+    static getStatusDescription(status, maintenanceList = []) {
         if (status === -1) {
             return "No Services";
         }
@@ -264,9 +265,10 @@ class StatusPage extends BeanModel {
             return "Degraded Service";
         }
 
-        // TODO: show the real maintenance information: title, description, time
-        if (status === MAINTENANCE) {
-            return "Under maintenance";
+        if (status === STATUS_PAGE_MAINTENANCE) {
+            // Empty if the maintenance is not shown on this status page
+            const titles = maintenanceList.map((maintenance) => maintenance.title).join(", ");
+            return titles ? `Under maintenance: ${titles}` : "Under maintenance";
         }
 
         return "?";
@@ -278,7 +280,7 @@ class StatusPage extends BeanModel {
      * @returns {object} Status page data
      */
     static async getRSSPageData(statusPage) {
-        const { incidents, publicGroupList } = await StatusPage.getStatusPageData(statusPage);
+        const { incidents, publicGroupList, maintenanceList } = await StatusPage.getStatusPageData(statusPage);
 
         let heartbeats = [];
 
@@ -297,7 +299,7 @@ class StatusPage extends BeanModel {
 
         // calculate RSS feed description
         let status = StatusPage.overallStatus(heartbeats);
-        let statusDescription = StatusPage.getStatusDescription(status);
+        let statusDescription = StatusPage.getStatusDescription(status, maintenanceList);
 
         // keep only DOWN heartbeats in the RSS feed
         const downHeartbeats = heartbeats.filter((heartbeat) => heartbeat.status === DOWN);
