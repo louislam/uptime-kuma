@@ -1712,5 +1712,20 @@
     "analyticsConsentBannerText": "Aquesta pàgina d'estat utilitza cookies d'analítica per entendre com s'hi accedeix. Les acceptes?",
     "Accept": "Acceptar",
     "Decline": "Rebutjar",
-    "Cookie preferences": "Preferències de cookies"
+    "Cookie preferences": "Preferències de cookies",
+    "kudosityApiKeyDescription": "La vostra clau API del Kudosity V2. Troba-ho a l'aplicació de Kudosity {here}, a Configuració > Configuració de l'API.",
+    "kudositySender": "Remitent",
+    "kudositySenderDescription": "Un número virtual o ID del remitent assignat al vostre compte de Kudosity per al país de destinació.",
+    "kudosityRecipientDescription": "Un o més números mòbils en format internacional, separats per una coma (per exemple 61400000000). S'eliminen els espais, un + inicial i un prefix internacional (00 o 0011); un nombre no vàlid atura l'alerta amb un error.",
+    "opushKey": "Tecla d'empenta o URL d'empenta",
+    "opushKeyDescription": "La tecla push de l'aplicació Opush o la consola web, o l'URL push complet com https://opu.sh/KEY. Un URL del canal d'equip (https://opu.sh/c/KEY) s'envia a tots els membres del canal.",
+    "opushServerURLDescription": "Deixeu-ho buit per utilitzar https://opu.sh. Establiu-lo només per al servidor Opush d'una empresa. Un URL push complet en el camp anterior ja inclou el servidor.",
+    "opushDownLevel": "Nivell per a esdeveniments DOWN",
+    "opushUpLevel": "Nivell per a esdeveniments UP",
+    "opushLevelDescription": "Altres esdeveniments, com el venciment del certificat i el missatge de prova, s'envien amb el nivell Active.",
+    "opushLevelPassive": "Passiu (sense so)",
+    "opushLevelActive": "Actiu",
+    "opushLevelTimeSensitive": "Sensible al temps (trenca a través del focus)",
+    "opushGroup": "Grup",
+    "opushSoundDescription": "Opcional. Un nom de so com el xiulet o l'alarma. Deixeu-ho buit per utilitzar el so predeterminat de l'aplicació."
 }
