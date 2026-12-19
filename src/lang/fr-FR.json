@@ -1795,5 +1795,20 @@
     "analyticsConsentBannerText": "Cette page d’état utilise des cookies de mesure d’audience pour comprendre comment elle est consultée. Les acceptez-vous ?",
     "Accept": "Accepter",
     "Decline": "Refuser",
-    "Cookie preferences": "Préférences de cookies"
+    "Cookie preferences": "Préférences de cookies",
+    "kudosityApiKeyDescription": "Votre clé API Kudosity V2. Trouvez-la dans l’application Kudosity {here}, sous Paramètres > Paramètres d’API.",
+    "kudositySender": "Expéditeur",
+    "kudositySenderDescription": "Un numéro virtuel ou un ID d’expéditeur attribué à votre compte Kudosity pour le pays de destination.",
+    "kudosityRecipientDescription": "Un ou plusieurs numéros de portable au format international, séparés par une virgule (par exemple 61400000000). Les espaces, un + de début et un préfixe international (00 ou 0011) sont retirés ; un numéro non valide arrête l’alerte avec une erreur.",
+    "opushKey": "Clé de transmission ou URL de transmission",
+    "opushKeyDescription": "La touche push de l’application Opush ou de la console web, ou l’URL push complète telle que https://opu.sh/KEY. Une URL de canal d’équipe (https://opu.sh/c/KEY) est envoyée à chaque membre du canal.",
+    "opushServerURLDescription": "Laissez vide pour utiliser https://opu.sh. Définissez-le uniquement pour le propre serveur Opush d’une entreprise. Une URL push complète dans le champ ci-dessus inclut déjà le serveur.",
+    "opushDownLevel": "Niveau pour les événements de type « DOWN »",
+    "opushUpLevel": "Niveau pour les événements de type « UP»",
+    "opushLevelDescription": "D’autres événements, tels que l’expiration du certificat et le message de test, sont envoyés avec le niveau Actif.",
+    "opushLevelPassive": "Passif (aucun son)",
+    "opushLevelActive": "Actif",
+    "opushLevelTimeSensitive": "Sensible au temps (franchit la mise au point",
+    "opushGroup": "Groupe",
+    "opushSoundDescription": "Facultatif. Un nom de son, tel que carillon ou alarme. Laissez vide pour utiliser le son par défaut de l’application."
 }
