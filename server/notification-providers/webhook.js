@@ -42,6 +42,13 @@ class Webhook extends NotificationProvider {
                 data = formData;
             } else if (notification.webhookContentType === "custom") {
                 data = await this.renderTemplate(notification.webhookCustomBody, msg, monitorJSON, heartbeatJSON);
+                // The custom body is already a rendered string and must be sent
+                // exactly as rendered. Axios' default transformRequest would
+                // JSON.stringify it again when Content-Type is application/json
+                // and the rendered body is not valid JSON (e.g. a multiline
+                // msg interpolated into a JSON template), double-encoding the
+                // whole payload into a quoted string (#3778).
+                config.transformRequest = [(body) => body];
             }
 
             if (notification.webhookAdditionalHeaders) {
