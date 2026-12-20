@@ -2158,6 +2158,53 @@ class Monitor extends BeanModel {
     }
 
     /**
+     * Resolve active PagerDuty incidents for a monitor whose last status was DOWN.
+     * @param {number} monitorID ID of the monitor being paused or deleted
+     * @param {string} title Notification title
+     * @param {string} body Notification body
+     * @returns {Promise<void>}
+     */
+    static async resolvePagerDutyIfDown(monitorID, title, body) {
+        const monitor = await R.findOne("monitor", " id = ? ", [monitorID]);
+        if (!monitor) {
+            return;
+        }
+
+        const lastHeartbeat = await Monitor.getPreviousHeartbeat(monitorID);
+        if (!lastHeartbeat || lastHeartbeat.status !== DOWN) {
+            return;
+        }
+
+        const pagerDutyProvider = Notification.providerList["PagerDuty"];
+        if (!pagerDutyProvider) {
+            return;
+        }
+
+        const notificationList = await Monitor.getNotificationList(monitor);
+        const monitorInfo = {
+            id: monitor.id,
+            name: monitor.name,
+            type: monitor.type,
+            hostname: monitor.hostname,
+            port: monitor.port,
+            url: monitor.url,
+        };
+
+        for (let notification of notificationList) {
+            try {
+                const config = JSON.parse(notification.config);
+                if (config.type !== "PagerDuty" || config.pagerdutyAutoResolve !== "resolve") {
+                    continue;
+                }
+                await pagerDutyProvider.postNotification(config, title, body, monitorInfo, "resolve");
+            } catch (e) {
+                log.error("monitor", "Cannot resolve PagerDuty notification for " + notification.name);
+                log.error("monitor", e);
+            }
+        }
+    }
+
+    /**
      * Delete a monitor from the system
      * @param {number} monitorID ID of the monitor to delete
      * @returns {Promise<void>}
@@ -2170,6 +2217,8 @@ class Monitor extends BeanModel {
             await server.monitorList[monitorID].stop();
             delete server.monitorList[monitorID];
         }
+
+        await Monitor.resolvePagerDutyIfDown(monitorID, "Uptime Kuma Monitor Deleted", "Monitor deleted");
 
         // Delete from database
         await R.exec("DELETE FROM monitor WHERE id = ? ", [monitorID]);

@@ -1630,6 +1630,8 @@ async function pauseMonitor(userID, monitorID) {
         await server.monitorList[monitorID].stop();
         server.monitorList[monitorID].active = 0;
     }
+
+    await Monitor.resolvePagerDutyIfDown(monitorID, "Uptime Kuma Monitor Paused", "Monitor paused");
 }
 
 /**
