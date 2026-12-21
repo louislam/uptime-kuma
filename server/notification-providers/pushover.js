@@ -1,5 +1,5 @@
 const { getMonitorRelativeURL } = require("../../src/util");
-const { setting } = require("../util");
+const { Settings } = require("../settings");
 const { UP } = require("../../src/util");
 
 const NotificationProvider = require("./notification-provider");
@@ -27,7 +27,7 @@ class Pushover extends NotificationProvider {
             html: 1,
         };
 
-        const baseURL = await setting("primaryBaseURL");
+        const baseURL = await Settings.get("primaryBaseURL");
         if (baseURL && monitorJSON) {
             data["url"] = baseURL + getMonitorRelativeURL(monitorJSON.id);
             data["url_title"] = "Link to Monitor";
@@ -41,18 +41,28 @@ class Pushover extends NotificationProvider {
         }
 
         try {
+            if (heartbeatJSON != null) {
+                if (heartbeatJSON.status === UP && notification.pushoversounds_up) {
+                    // default = DOWN => DOWN-sound is also played for non-UP/DOWN notiifcations
+                    data.sound = notification.pushoversounds_up;
+                }
+
+                data.message += `\n<b>Time (${heartbeatJSON["timezone"]})</b>: ${heartbeatJSON["localDateTime"]}`;
+            }
+
+            if (notification.pushoverUseTemplate) {
+                const customTitle = notification.pushoverCustomTitle?.trim() || "";
+                if (customTitle !== "") {
+                    data.title = await this.renderTemplate(customTitle, msg, monitorJSON, heartbeatJSON);
+                }
+
+                const customMessage = notification.pushoverCustomMessage?.trim() || "";
+                if (customMessage !== "") {
+                    data.message = await this.renderTemplate(customMessage, msg, monitorJSON, heartbeatJSON);
+                }
+            }
+
             let config = this.getAxiosConfigWithProxy({});
-            if (heartbeatJSON == null) {
-                await axios.post(url, data, config);
-                return okMsg;
-            }
-
-            if (heartbeatJSON.status === UP && notification.pushoversounds_up) {
-                // default = DOWN => DOWN-sound is also played for non-UP/DOWN notiifcations
-                data.sound = notification.pushoversounds_up;
-            }
-
-            data.message += `\n<b>Time (${heartbeatJSON["timezone"]})</b>: ${heartbeatJSON["localDateTime"]}`;
             await axios.post(url, data, config);
             return okMsg;
         } catch (error) {

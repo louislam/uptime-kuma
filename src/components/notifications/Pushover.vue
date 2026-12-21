@@ -57,6 +57,47 @@
             class="form-control"
         />
 
+        <div class="mb-3 mt-3">
+            <div class="form-check form-switch">
+                <input
+                    id="pushover-use-template"
+                    v-model="$parent.notification.pushoverUseTemplate"
+                    class="form-check-input"
+                    type="checkbox"
+                />
+                <label class="form-check-label" for="pushover-use-template">
+                    {{ $t("pushoverUseTemplate") }}
+                </label>
+            </div>
+            <div class="form-text">
+                {{ $t("pushoverUseTemplateDescription") }}
+            </div>
+        </div>
+
+        <template v-if="$parent.notification.pushoverUseTemplate">
+            <div class="mb-3">
+                <label for="pushover-custom-title" class="form-label">{{ $t("pushoverCustomTitle") }}</label>
+                <TemplatedInput
+                    id="pushover-custom-title"
+                    v-model="$parent.notification.pushoverCustomTitle"
+                    :required="false"
+                    placeholder=""
+                ></TemplatedInput>
+                <div class="form-text">{{ $t("pushoverNotificationTemplateFallback") }}</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="pushover-custom-message" class="form-label">{{ $t("pushoverCustomMessage") }}</label>
+                <TemplatedTextarea
+                    id="pushover-custom-message"
+                    v-model="$parent.notification.pushoverCustomMessage"
+                    :required="false"
+                    :placeholder="pushoverTemplatedTextareaPlaceholder"
+                ></TemplatedTextarea>
+                <div class="form-text">{{ $t("pushoverNotificationTemplateFallback") }}</div>
+            </div>
+        </template>
+
         <div class="form-text">
             <span style="color: red"><sup>*</sup></span>
             {{ $t("Required") }}
@@ -75,10 +116,14 @@
 
 <script>
 import HiddenInput from "../HiddenInput.vue";
+import TemplatedInput from "../TemplatedInput.vue";
+import TemplatedTextarea from "../TemplatedTextarea.vue";
 
 export default {
     components: {
         HiddenInput,
+        TemplatedInput,
+        TemplatedTextarea,
     },
     data() {
         return {
@@ -108,6 +153,17 @@ export default {
                 "none",
             ],
         };
+    },
+    computed: {
+        pushoverTemplatedTextareaPlaceholder() {
+            return this.$t("Example:", [
+                `
+Uptime Kuma Alert{% if monitorJSON %} - {{ monitorJSON['name'] }}{% endif %}
+
+{{ msg }}
+                `,
+            ]);
+        },
     },
 };
 </script>
