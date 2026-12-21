@@ -479,8 +479,13 @@ describe("Group beat notifications", () => {
             const statuses = [status, ...nextStatuses];
             const storedStatuses: number[] = [];
             const historyReads: number[] = [];
-            t.mock.method(Prometheus.prototype, "remove", () => {});
-            t.after(() => monitor.stop());
+            t.after(async () => {
+                // The shared afterEach restores prototype mocks before this cleanup runs.
+                if (monitor.prometheus) {
+                    monitor.prometheus.remove = () => {};
+                }
+                await monitor.stop();
+            });
 
             const db = new BetterSqlite3(":memory:");
             t.after(() => db.close());
