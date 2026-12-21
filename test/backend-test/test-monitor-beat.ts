@@ -421,6 +421,26 @@ describe("Group beat notifications", () => {
         { name: "sends recovery after pending", history: [DOWN, PENDING, PENDING], status: UP, alerts: [UP] },
         { name: "does not repeat an outage after pending", history: [DOWN, PENDING], status: DOWN, alerts: [] },
         { name: "alerts on the first failure after pending", history: [PENDING], status: DOWN, alerts: [DOWN] },
+        {
+            name: "recovers after consecutive pending beats without another history read",
+            history: [DOWN],
+            status: PENDING,
+            nextStatuses: [PENDING, UP],
+            alerts: [UP],
+        },
+        {
+            name: "does not duplicate an outage after pending beats without another history read",
+            history: [DOWN],
+            status: PENDING,
+            nextStatuses: [PENDING, DOWN],
+            alerts: [],
+        },
+        {
+            name: "restores maintenance as the last non-pending state",
+            history: [DOWN, MAINTENANCE, PENDING],
+            status: UP,
+            alerts: [],
+        },
         { name: "keeps the existing AND behavior", history: [DOWN, PENDING], status: UP, alerts: [], mode: "all" },
         {
             name: "alerts when the remaining child goes down during maintenance",
@@ -439,18 +459,38 @@ describe("Group beat notifications", () => {
         },
     ];
 
-    for (const { name, history, status, alerts, mode = "any", maintenance = false, resendInterval = 0 } of cases) {
+    for (const {
+        name,
+        history,
+        status,
+        nextStatuses = [],
+        alerts,
+        mode = "any",
+        maintenance = false,
+        resendInterval = 0,
+    } of cases) {
         test(name, { timeout: 5000 }, async (t) => {
             const monitor = fakeMonitor("");
             monitor.type = "group";
             monitor.resendInterval = resendInterval;
             monitor.applyClientConfig({ groupMode: mode });
-            monitor.isStop = true; // Run a single check against stored heartbeat history.
+            monitor.interval = 0.001;
+            monitor.retryInterval = 0.001;
+            const statuses = [status, ...nextStatuses];
+            const storedStatuses: number[] = [];
+            const historyReads: number[] = [];
+            t.after(async () => {
+                // The shared afterEach restores prototype mocks before this cleanup runs.
+                if (monitor.prometheus) {
+                    monitor.prometheus.remove = () => {};
+                }
+                await monitor.stop();
+            });
 
             const db = new BetterSqlite3(":memory:");
             t.after(() => db.close());
             db.exec(
-                "CREATE TABLE heartbeat (id INTEGER PRIMARY KEY, monitor_id INTEGER, status INTEGER, retries INTEGER)"
+                "CREATE TABLE heartbeat (id INTEGER PRIMARY KEY, monitor_id INTEGER, status INTEGER, retries INTEGER, down_count INTEGER DEFAULT 0)"
             );
             const insertBeat = db.prepare("INSERT INTO heartbeat (monitor_id, status, retries) VALUES (?, ?, 0)");
             for (const previousStatus of history) {
@@ -484,27 +524,48 @@ describe("Group beat notifications", () => {
                 notifiedStatuses.push(beat.status);
             });
 
-            t.mock.method(R, "findOne", async (_table, where, params) =>
-                db.prepare("SELECT * FROM heartbeat WHERE " + where).get(...params)
-            );
-            t.mock.method(R, "getRow", async (sql, params) => db.prepare(sql).get(...params));
+            t.mock.method(R, "findOne", async (_table, where, params) => {
+                if (params[0] === monitor.id) {
+                    historyReads.push(storedStatuses.length);
+                }
+                return db.prepare("SELECT * FROM heartbeat WHERE " + where).get(...params);
+            });
+            t.mock.method(R, "getRow", async (sql, params) => {
+                if (
+                    sql.includes("last_non_pending_status") ||
+                    sql.startsWith("SELECT status FROM heartbeat WHERE monitor_id")
+                ) {
+                    historyReads.push(storedStatuses.length);
+                }
+                return db.prepare(sql).get(...params);
+            });
             t.mock.method(R, "dispense", () => ({
                 toJSON() {
                     return { status: this.status };
                 },
             }));
-            const stored = Promise.withResolvers<{ status: number }>();
-            t.mock.method(R, "store", async (beat) => stored.resolve(beat));
+            const stored = Promise.withResolvers<void>();
+            t.mock.method(R, "store", async (beat) => {
+                insertBeat.run(monitor.id, beat.status);
+                storedStatuses.push(beat.status);
+                if (storedStatuses.length === statuses.length) {
+                    monitor.isStop = true;
+                    stored.resolve();
+                } else {
+                    insertBeat.run(children[0].id, statuses[storedStatuses.length]);
+                }
+            });
             t.mock.method(UptimeCalculator, "getUptimeCalculator", async () => ({
                 update: async () => ({ unix: () => 1704067200 }),
             }));
             t.mock.method(Prometheus.prototype, "update", () => {});
 
             await monitor.start(fakeIo());
-            const beat = await stored.promise;
+            await stored.promise;
 
-            assert.strictEqual(beat.status, status);
+            assert.deepStrictEqual(storedStatuses, statuses);
             assert.deepStrictEqual(notifiedStatuses, alerts);
+            assert.deepStrictEqual(historyReads, [0], "only read the group history at startup");
         });
     }
 });
