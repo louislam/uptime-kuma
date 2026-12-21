@@ -479,6 +479,7 @@ describe("Group beat notifications", () => {
             const statuses = [status, ...nextStatuses];
             const storedStatuses: number[] = [];
             const historyReads: number[] = [];
+            t.mock.method(Prometheus.prototype, "remove", () => {});
             t.after(() => monitor.stop());
 
             const db = new BetterSqlite3(":memory:");
