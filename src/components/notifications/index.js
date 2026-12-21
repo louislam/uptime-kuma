@@ -90,6 +90,7 @@ import ZohoCliq from "./ZohoCliq.vue";
 import Splunk from "./Splunk.vue";
 import SpugPush from "./SpugPush.vue";
 import SevenIO from "./SevenIO.vue";
+import SelfPing from "./SelfPing.vue";
 import Whapi from "./Whapi.vue";
 import WAHA from "./WAHA.vue";
 import Whatsapp360messenger from "./360messenger.vue";
@@ -212,6 +213,7 @@ const NotificationFormList = {
     ServerChan: ServerChan,
     ZohoCliq: ZohoCliq,
     SevenIO: SevenIO,
+    selfping: SelfPing,
     whapi: Whapi,
     evolution: Evolution,
     openwa: OpenWa,
