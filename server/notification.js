@@ -30,6 +30,8 @@ const Indigo = require("./notification-providers/indigo");
 const HeiiOnCall = require("./notification-providers/heii-oncall");
 const Keep = require("./notification-providers/keep");
 const Kook = require("./notification-providers/kook");
+const Kudosity = require("./notification-providers/kudosity");
+const Kwtsms = require("./notification-providers/kwtsms");
 const Line = require("./notification-providers/line");
 const LunaSea = require("./notification-providers/lunasea");
 const Matrix = require("./notification-providers/matrix");
@@ -38,6 +40,7 @@ const NextcloudTalk = require("./notification-providers/nextcloudtalk");
 const Nostr = require("./notification-providers/nostr");
 const NotifyApp = require("./notification-providers/notifyapp");
 const Ntfy = require("./notification-providers/ntfy");
+const Opush = require("./notification-providers/opush");
 const Octopush = require("./notification-providers/octopush");
 const OneChat = require("./notification-providers/onechat");
 const OneBot = require("./notification-providers/onebot");
@@ -158,6 +161,8 @@ class Notification {
             new HeiiOnCall(),
             new Keep(),
             new Kook(),
+            new Kudosity(),
+            new Kwtsms(),
             new Line(),
             new LunaSea(),
             new Matrix(),
@@ -166,6 +171,7 @@ class Notification {
             new Nostr(),
             new NotifyApp(),
             new Ntfy(),
+            new Opush(),
             new Octopush(),
             new OneChat(),
             new OneBot(),
