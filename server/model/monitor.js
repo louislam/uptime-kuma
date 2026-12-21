@@ -478,6 +478,8 @@ class Monitor extends BeanModel {
      */
     async start(io) {
         let previousBeat = null;
+        let lastNonPendingStatus;
+        const isAnyGroup = this.type === "group" && this.getConfigValue("groupMode", "all") === "any";
         let retries = 0;
         this.nextHeartbeatTime = null;
 
@@ -514,7 +516,27 @@ class Monitor extends BeanModel {
             let tlsInfo = undefined;
 
             if (!previousBeat || this.type === "push") {
-                previousBeat = await R.findOne("heartbeat", " monitor_id = ? ORDER BY id DESC", [this.id]);
+                if (isAnyGroup) {
+                    // Restore the last non-PENDING state in the existing initial heartbeat lookup.
+                    const row = await R.getRow(
+                        `SELECT h.*,
+                            CASE WHEN h.status = ? THEN (
+                                SELECT status FROM heartbeat
+                                WHERE monitor_id = h.monitor_id AND id < h.id AND status <> ?
+                                ORDER BY id DESC LIMIT 1
+                            ) ELSE h.status END AS last_non_pending_status
+                        FROM heartbeat h
+                        WHERE h.monitor_id = ?
+                        ORDER BY h.id DESC LIMIT 1`,
+                        [PENDING, PENDING, this.id]
+                    );
+                    if (row) {
+                        previousBeat = { ...row, downCount: row.down_count };
+                        lastNonPendingStatus = row.last_non_pending_status;
+                    }
+                } else {
+                    previousBeat = await R.findOne("heartbeat", " monitor_id = ? ORDER BY id DESC", [this.id]);
+                }
                 if (previousBeat) {
                     retries = previousBeat.retries;
                 }
@@ -1019,15 +1041,10 @@ class Monitor extends BeanModel {
             if (
                 previousStatus === PENDING &&
                 (bean.status === UP || bean.status === DOWN) &&
-                this.type === "group" &&
-                this.getConfigValue("groupMode", "all") === "any"
+                isAnyGroup
             ) {
                 // A period of unknown availability must not split an existing outage.
-                const lastNonPending = await R.getRow(
-                    "SELECT status FROM heartbeat WHERE monitor_id = ? AND id < ? AND status <> ? ORDER BY id DESC LIMIT 1",
-                    [this.id, previousBeat.id, PENDING]
-                );
-                previousStatus = lastNonPending?.status ?? previousStatus;
+                previousStatus = lastNonPendingStatus ?? previousStatus;
             }
 
             log.debug("monitor", `[${this.name}] Check isImportant`);
@@ -1155,6 +1172,9 @@ class Monitor extends BeanModel {
             }
 
             previousBeat = bean;
+            if (isAnyGroup && bean.status !== PENDING) {
+                lastNonPendingStatus = bean.status;
+            }
 
             if (!this.isStop) {
                 log.debug("monitor", `[${this.name}] SetTimeout for next check.`);
