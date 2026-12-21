@@ -1,7 +1,7 @@
 const { log } = require("../../src/util");
 const { R } = require("redbean-node");
 const dayjs = require("dayjs");
-const apicache = require("../modules/apicache");
+const apicache = require("../utils/response-cache");
 const { Settings } = require("../settings");
 const { auth, createHeaders, checkLogin } = require("../better-auth");
 

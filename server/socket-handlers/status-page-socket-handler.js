@@ -1,10 +1,10 @@
 const { R } = require("redbean-node");
-const { checkLogin } = require("../util-server");
+const { checkLogin } = require("../util");
 const dayjs = require("dayjs");
 const { log } = require("../../src/util");
 const ImageDataURI = require("../image-data-uri");
 const Database = require("../database");
-const apicache = require("../modules/apicache");
+const apicache = require("../utils/response-cache");
 const StatusPage = require("../model/status_page");
 const { UptimeKumaServer } = require("../uptime-kuma-server");
 const { Settings } = require("../settings");
@@ -339,6 +339,7 @@ module.exports.statusPageSocketHandler = (socket) => {
             statusPage.modified_date = R.isoDateTime();
             statusPage.analytics_id = config.analyticsId;
             statusPage.analytics_script_url = config.analyticsScriptUrl;
+            statusPage.analytics_consent_required = !!config.analyticsConsentRequired;
             const validAnalyticsTypes = ["google", "umami", "plausible", "matomo", "rybbit"];
             if (config.analyticsType !== null && !validAnalyticsTypes.includes(config.analyticsType)) {
                 throw new Error("Invalid analytics type");
