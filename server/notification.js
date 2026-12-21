@@ -105,6 +105,7 @@ const Brevo = require("./notification-providers/brevo");
 const Resend = require("./notification-providers/resend");
 const YZJ = require("./notification-providers/yzj");
 const AmootSMS = require("./notification-providers/amootsms");
+const FarazSMS = require("./notification-providers/farazsms");
 const SMSPlanet = require("./notification-providers/sms-planet");
 const SpugPush = require("./notification-providers/spugpush");
 const SMSIR = require("./notification-providers/smsir");
@@ -234,6 +235,7 @@ class Notification {
             new Resend(),
             new YZJ(),
             new AmootSMS(),
+            new FarazSMS(),
             new SMSPlanet(),
             new SpugPush(),
             new Notifery(),
