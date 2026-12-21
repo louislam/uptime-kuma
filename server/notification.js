@@ -34,6 +34,7 @@ const Kudosity = require("./notification-providers/kudosity");
 const Kwtsms = require("./notification-providers/kwtsms");
 const Line = require("./notification-providers/line");
 const LunaSea = require("./notification-providers/lunasea");
+const MeowPush = require("./notification-providers/meowpush");
 const Matrix = require("./notification-providers/matrix");
 const Mattermost = require("./notification-providers/mattermost");
 const NextcloudTalk = require("./notification-providers/nextcloudtalk");
@@ -165,6 +166,7 @@ class Notification {
             new Kwtsms(),
             new Line(),
             new LunaSea(),
+            new MeowPush(),
             new Matrix(),
             new Mattermost(),
             new NextcloudTalk(),
