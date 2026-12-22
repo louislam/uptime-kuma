@@ -19,6 +19,15 @@ interface ApiOperation {
 }
 
 /**
+ * A route that api-router.js registered with a resolver
+ */
+interface RegisteredApiOperation {
+    method: string;
+    path: string;
+    operation: ApiOperation;
+}
+
+/**
  * Wrap a payload as the single JSON text block of a tool result
  * @param payload Data returned by the tool
  * @returns MCP tool result
@@ -44,7 +53,8 @@ function createServer() {
         version: checkVersion.version,
     });
 
-    const operations: ApiOperation[] = apiRouter.apiOperations;
+    // api-router.js attaches the registered operations to the router
+    const operations = (apiRouter as typeof apiRouter & { apiOperations: RegisteredApiOperation[] }).apiOperations;
 
     for (const { method, path, operation } of operations) {
         // A route with a path parameter needs an input schema, so it is not bridged yet

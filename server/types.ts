@@ -1,3 +1,4 @@
+import type { Socket } from "socket.io";
 import { z } from "zod";
 
 /**
@@ -23,4 +24,11 @@ export interface MonitorObject {
     hostname?: string | null;
     config: MonitorConfig;
     [key: string]: unknown;
+}
+
+/**
+ * Socket of a logged-in client; server.js sets userID from the session on login.
+ */
+export interface AuthenticatedSocket extends Socket {
+    userID: string;
 }

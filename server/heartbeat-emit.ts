@@ -1,4 +1,4 @@
-import { getTotalClientInRoom } from "./util";
+import { getTotalClientInRoom, type SocketRoomCounter } from "./util";
 
 /**
  * Room every logged-in socket joins; v3 has a single dashboard.
@@ -14,7 +14,7 @@ export const socketRoom = "dashboard";
  * @returns True when the event was emitted
  */
 export function emitHeartbeat(
-    io: { to: (room: string) => { emit: (event: string, payload: unknown) => unknown } },
+    io: SocketRoomCounter & { to: (room: string) => { emit: (event: string, payload: unknown) => unknown } },
     payload: unknown
 ): boolean {
     if (getTotalClientInRoom(io, socketRoom) <= 0) {

@@ -1619,9 +1619,9 @@ class Monitor extends BeanModel {
     /**
      * Send a certificate notification when certificate expires in less
      * than target days
-     * @param {string} certCN  Common Name attribute from the certificate subject
-     * @param {string} certType  certificate type
-     * @param {number} daysRemaining Number of days remaining on certificate
+     * @param {string|string[]|undefined} certCN  Common Name attribute from the certificate subject
+     * @param {string|undefined} certType  certificate type
+     * @param {number|undefined} daysRemaining Number of days remaining on certificate
      * @param {number} targetDays Number of days to alert after
      * @param {LooseObject<any>[]} notificationList List of notification providers
      * @returns {Promise<void>}
