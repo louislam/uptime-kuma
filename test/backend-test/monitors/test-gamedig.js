@@ -251,7 +251,7 @@ describe("GameDig Monitor", () => {
 
         const monitor = {
             game: "discord",
-            gamedigGuildId: "123456789"
+            gamedigGuildId: "123456789",
         };
 
         const heartbeat = {
@@ -267,6 +267,5 @@ describe("GameDig Monitor", () => {
         } finally {
             mock.restoreAll();
         }
-
     });
 });
