@@ -50,6 +50,7 @@ const Opsgenie = require("./notification-providers/opsgenie");
 const OpsiMate = require("./notification-providers/opsimate");
 const JiraServiceManagement = require("./notification-providers/jira-service-management");
 const PagerDuty = require("./notification-providers/pagerduty");
+const TeamPager = require("./notification-providers/teampager");
 const Pumble = require("./notification-providers/pumble");
 const FlashDuty = require("./notification-providers/flashduty");
 const Flowtriq = require("./notification-providers/flowtriq");
@@ -184,6 +185,7 @@ class Notification {
             new OpsiMate(),
             new JiraServiceManagement(),
             new PagerDuty(),
+            new TeamPager(),
             new FlashDuty(),
             new Flowtriq(),
             new PagerTree(),
