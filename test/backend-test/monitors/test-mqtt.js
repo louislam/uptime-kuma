@@ -50,18 +50,24 @@ async function testMqtt(
     };
 
     const testMqttClient = mqtt.connect(connectionString);
+    let publishTimer;
     testMqttClient.on("connect", () => {
         testMqttClient.subscribe(monitorTopic, (error) => {
-            if (!error) {
-                testMqttClient.publish(publishTopic, receivedMessage);
+            if (error || publishTimer) {
+                return;
             }
+            // The monitor subscribes on its own connection and may not be subscribed yet, so keep publishing
+            const publish = () => testMqttClient.publish(publishTopic, receivedMessage);
+            publish();
+            publishTimer = setInterval(publish, 100);
         });
     });
 
     try {
         await mqttMonitorType.check(monitor, heartbeat, {});
     } finally {
-        testMqttClient.end();
+        clearInterval(publishTimer);
+        await new Promise((resolve) => testMqttClient.end(false, {}, resolve));
     }
     return heartbeat;
 }
