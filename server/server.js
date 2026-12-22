@@ -1675,7 +1675,7 @@ async function shutdownFunction(signal) {
     await Database.close();
 
     if (EmbeddedMariaDB.hasInstance()) {
-        EmbeddedMariaDB.getInstance().stop();
+        await EmbeddedMariaDB.getInstance().stop();
     }
 
     stopBackgroundJobs();

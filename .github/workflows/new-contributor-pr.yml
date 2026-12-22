@@ -23,16 +23,7 @@ jobs:
       - uses: plbstl/first-contribution@2c36bdb58684587f60549a69aaa3ec00b9d5f4fe # v4.3.3
         with:
           pr-reactions: rocket
-          pr-opened-msg: >
-            Hello and thanks for lending a paw to Uptime Kuma! 🐻👋
-
-            As this is your first contribution, please be sure to check out our [Pull Request guidelines](https://github.com/louislam/uptime-kuma/blob/master/CONTRIBUTING.md#can-i-create-a-pull-request-for-uptime-kuma).
-
-            In particular:
-            - Mark your PR as Draft while you’re still making changes
-            - Mark it as Ready for review once it’s fully ready
-
-            If you have any design or process questions, feel free to ask them right here in this pull request - unclear documentation is a bug too.
+          # The welcome message is posted by pr-description-check.yml, together with the testing hint
           pr-merged-msg: >
             @{fc-author} congrats on your first contribution to Uptime Kuma! 🐻
 

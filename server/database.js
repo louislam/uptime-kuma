@@ -6,7 +6,6 @@ const knex = require("knex");
 const path = require("path");
 const { EmbeddedMariaDB } = require("./embedded-mariadb");
 const mysql = require("mysql2/promise");
-const { Pool } = mysql;
 const { Settings } = require("./settings");
 const { UptimeCalculator } = require("./uptime-calculator");
 const dayjs = require("dayjs");
@@ -67,7 +66,7 @@ class Database {
     static authSQLite = null;
 
     /**
-     * @type {Pool}
+     * @type {import("mysql2/promise").Pool}
      */
     static authMariaDB = null;
 
@@ -454,6 +453,7 @@ class Database {
      * Initialize SQLite for each connection
      * @param {import("better-sqlite3").Database} rawConn The raw better-sqlite3 Database object
      * @param {boolean} testMode Should the connection be started in test mode?
+     * @returns {void}
      */
     static initSQLite(rawConn, testMode) {
         // Required for legacy SQL patch files that use unsafe PRAGMAs (e.g. PRAGMA writable_schema)
@@ -876,7 +876,7 @@ class Database {
 
         // Stop Embedded MariaDB if this process started it, so CLI tools can exit
         if (Database.dbConfig.type === "embedded-mariadb" && EmbeddedMariaDB.hasInstance()) {
-            EmbeddedMariaDB.getInstance().stop();
+            await EmbeddedMariaDB.getInstance().stop();
         }
 
         process.removeListener("unhandledRejection", listener);

@@ -113,6 +113,7 @@
             btn-style="btn-danger"
             :yes-text="$t('I understand, please disable')"
             :no-text="$t('Leave')"
+            :auto-close="false"
             @yes="disableAuth"
         >
             <i18n-t tag="p" keypath="disableauth.message1">
@@ -213,14 +214,18 @@ export default {
          * @returns {void}
          */
         disableAuth() {
-            this.settings.disableAuth = true;
-
             // Need current password to disable auth
-            // Set it to empty if done
-            this.saveSettings(() => {
-                this.password.currentPassword = "";
-                this.$root.username = null;
-            }, this.password.currentPassword);
+            // Send a copy, so the page and the dialog only change once the server has accepted the password
+            const data = { ...this.settings, disableAuth: true };
+            this.$root.getSocket().emit("setSettings", data, this.password.currentPassword, (res) => {
+                this.$root.toastRes(res);
+                if (res.ok) {
+                    this.settings.disableAuth = true;
+                    this.password.currentPassword = "";
+                    this.$root.username = null;
+                    this.$refs.confirmDisableAuth.modal.hide();
+                }
+            });
         },
 
         /**
