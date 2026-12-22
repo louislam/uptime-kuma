@@ -31,7 +31,7 @@ class FarazSMS extends NotificationProvider {
                 headers: {
                     "Api-Key": apiKey,
                     "Content-Type": "application/json",
-                    "Accept": "application/json",
+                    Accept: "application/json",
                 },
             };
 
@@ -73,7 +73,7 @@ class FarazSMS extends NotificationProvider {
             )
             .filter((number) => /^\+?\d{7,15}$/.test(number));
 
-        return [ ...new Set(numbers) ];
+        return [...new Set(numbers)];
     }
 }
 

@@ -34,11 +34,11 @@ describe("Faraz SMS notification provider", () => {
         assert.deepStrictEqual(requests[0].config.headers, {
             "Api-Key": "test-api-key-123",
             "Content-Type": "application/json",
-            "Accept": "application/json",
+            Accept: "application/json",
         });
         assert.deepStrictEqual(requests[0].data, {
             text: "[Service] Down alert",
-            recipients: [ "09120000000", "09350000000" ],
+            recipients: ["09120000000", "09350000000"],
             line_number: "3000505",
             number_format: "english",
         });
@@ -46,10 +46,7 @@ describe("Faraz SMS notification provider", () => {
 
     test("send() throws when the API returns a non-success status", async () => {
         reply = { status: "error", message: "Insufficient credit" };
-        await assert.rejects(
-            new FarazSMS().send(notification, "Test"),
-            /Insufficient credit/
-        );
+        await assert.rejects(new FarazSMS().send(notification, "Test"), /Insufficient credit/);
     });
 
     test("send() throws when axios rejects with an HTTP error", async () => {
@@ -60,10 +57,7 @@ describe("Faraz SMS notification provider", () => {
             throw err;
         });
 
-        await assert.rejects(
-            new FarazSMS().send(notification, "Test"),
-            /401|Unauthorized/
-        );
+        await assert.rejects(new FarazSMS().send(notification, "Test"), /401|Unauthorized/);
     });
 
     test("send() throws when required fields are missing or invalid", async () => {
@@ -83,6 +77,6 @@ describe("Faraz SMS notification provider", () => {
 
     test("parseRecipients() normalizes Persian/Arabic-Indic digits and deduplicates", () => {
         const numbers = new FarazSMS().parseRecipients("۰۹۱۲۰۰۰۰۰۰۰; ٠٩١٢٠٠٠٠٠٠٠\n+98 935-000-0000, abc");
-        assert.deepStrictEqual(numbers, [ "09120000000", "+989350000000" ]);
+        assert.deepStrictEqual(numbers, ["09120000000", "+989350000000"]);
     });
 });

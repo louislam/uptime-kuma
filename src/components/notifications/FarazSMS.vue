@@ -9,7 +9,9 @@
         ></HiddenInput>
         <i18n-t tag="div" class="form-text" keypath="farazsmsApiKeyDescription">
             <template #docs>
-                <a href="https://docs.farazsms.com" target="_blank" rel="noopener noreferrer">{{ $t("farazsmsDocs") }}</a>
+                <a href="https://docs.farazsms.com" target="_blank" rel="noopener noreferrer">
+                    {{ $t("farazsmsDocs") }}
+                </a>
             </template>
         </i18n-t>
     </div>
