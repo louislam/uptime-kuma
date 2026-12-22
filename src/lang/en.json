@@ -1683,5 +1683,6 @@
     "opushLevelActive": "Active",
     "opushLevelTimeSensitive": "Time Sensitive (breaks through Focus)",
     "opushGroup": "Group",
-    "opushSoundDescription": "Optional. A sound name such as chime or alarm. Leave empty to use the app's default sound."
+    "opushSoundDescription": "Optional. A sound name such as chime or alarm. Leave empty to use the app's default sound.",
+    "selfpingApiKeyDescription": "SelfPing texts only the phone number that created the key. Create one {here}."
 }
