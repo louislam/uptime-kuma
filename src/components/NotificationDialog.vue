@@ -282,6 +282,7 @@ export default {
                 octopush: "Octopush",
                 Onesender: "Onesender",
                 plivo: "Plivo",
+                selfping: "SelfPing",
                 SevenIO: "SevenIO",
                 SMSEagle: "SMSEagle",
                 SMSGateway: "SMS Gateway",
