@@ -88,6 +88,7 @@ jobs:
                     "As this is your first contribution, please be sure to check out our [Pull Request guidelines](https://github.com/louislam/uptime-kuma/blob/master/CONTRIBUTING.md#can-i-create-a-pull-request-for-uptime-kuma).",
                     "",
                     "In particular:",
+                    "",
                     "- Mark your PR as Draft while you’re still making changes",
                     "- Mark it as Ready for review once it’s fully ready",
                     "",
