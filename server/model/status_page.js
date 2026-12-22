@@ -268,7 +268,7 @@ class StatusPage extends BeanModel {
         if (status === STATUS_PAGE_MAINTENANCE) {
             // Empty if the maintenance is not shown on this status page
             const titles = maintenanceList.map((maintenance) => maintenance.title).join(", ");
-            return titles ? `Under maintenance: ${titles}` : "Under maintenance";
+            return titles ? `Under maintenance (${titles})` : "Under maintenance";
         }
 
         return "?";

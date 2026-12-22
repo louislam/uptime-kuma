@@ -63,7 +63,7 @@ describe("StatusPage", () => {
             const maintenanceList = [{ title: "Database upgrade" }, { title: "Network work" }];
             assert.strictEqual(
                 StatusPage.getStatusDescription(STATUS_PAGE_MAINTENANCE, maintenanceList),
-                "Under maintenance: Database upgrade, Network work"
+                "Under maintenance (Database upgrade, Network work)"
             );
             assert.strictEqual(
                 StatusPage.getStatusDescription(STATUS_PAGE_ALL_UP, maintenanceList),
