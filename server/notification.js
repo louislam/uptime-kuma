@@ -30,9 +30,11 @@ const Indigo = require("./notification-providers/indigo");
 const HeiiOnCall = require("./notification-providers/heii-oncall");
 const Keep = require("./notification-providers/keep");
 const Kook = require("./notification-providers/kook");
+const Kudosity = require("./notification-providers/kudosity");
 const Kwtsms = require("./notification-providers/kwtsms");
 const Line = require("./notification-providers/line");
 const LunaSea = require("./notification-providers/lunasea");
+const MeowPush = require("./notification-providers/meowpush");
 const Matrix = require("./notification-providers/matrix");
 const Mattermost = require("./notification-providers/mattermost");
 const NextcloudTalk = require("./notification-providers/nextcloudtalk");
@@ -89,6 +91,7 @@ const SMSManager = require("./notification-providers/smsmanager");
 const ServerChan = require("./notification-providers/serverchan");
 const ZohoCliq = require("./notification-providers/zoho-cliq");
 const SevenIO = require("./notification-providers/sevenio");
+const SelfPing = require("./notification-providers/selfping");
 const Whapi = require("./notification-providers/whapi");
 const WAHA = require("./notification-providers/waha");
 const Evolution = require("./notification-providers/evolution");
@@ -160,9 +163,11 @@ class Notification {
             new HeiiOnCall(),
             new Keep(),
             new Kook(),
+            new Kudosity(),
             new Kwtsms(),
             new Line(),
             new LunaSea(),
+            new MeowPush(),
             new Matrix(),
             new Mattermost(),
             new NextcloudTalk(),
@@ -220,6 +225,7 @@ class Notification {
             new GoAlert(),
             new ZohoCliq(),
             new SevenIO(),
+            new SelfPing(),
             new Whapi(),
             new WAHA(),
             new Evolution(),

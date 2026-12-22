@@ -44,7 +44,7 @@ export default {
 };
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .timeslot {
     margin-top: 5px;
     display: inline-block;
