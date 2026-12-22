@@ -1797,5 +1797,20 @@
     "Accept": "接受",
     "analyticsConsentBannerText": "本状态页面使用分析用的 Cookie 来了解其访问情况。是否接受这些 Cookie ？",
     "analyticsConsentRequiredDescription": "分析用的脚本仅在访问者在请求许可横幅中接受了请求后才会加载。",
-    "Require analytics consent": "请求分析许可"
+    "Require analytics consent": "请求分析许可",
+    "kudosityRecipientDescription": "一个或多个国际通用格式手机号，用逗号分隔（例如 61400000000）。空格、前导 + 号或国际区号前缀（00 或 0011）会被移除；使用格式错误的号码会导致报错并停止发出报警。",
+    "kudositySenderDescription": "在目标国家或地区所被分配的 Kudosity 账户、虚拟号码或发信人 ID。",
+    "kudositySender": "发信人",
+    "kudosityApiKeyDescription": "Kudosity V2 API 密钥。可在 Kudosity app 的设置 → API 设置里找到。",
+    "opushSoundDescription": "可选的声音名称。例如 chime、alarm。留空以使用 app 默认声音。",
+    "opushGroup": "分组",
+    "opushLevelTimeSensitive": "即时通知（忽略专注模式）",
+    "opushLevelActive": "主动通知",
+    "opushLevelPassive": "被动通知（无声）",
+    "opushLevelDescription": "其他事件，例如证书过期或测试消息，会使用主动通知。",
+    "opushUpLevel": "恢复正常事件的时效性",
+    "opushDownLevel": "故障事件的时效性",
+    "opushServerURLDescription": "留空以使用 https://opu.sh。仅在使用自建服务器时设置。上方的完整推送链接已经包括服务器地址。",
+    "opushKeyDescription": "在 Opush 应用或网页控制台上获取的推送密钥（Push Key），或是完整的推送 URL（例如 https://opu.sh/KEY）。若使用团队频道 URL（https://opu.sh/c/KEY），则消息会发送给该频道的所有成员。",
+    "opushKey": "推送密钥或推送 URL"
 }
