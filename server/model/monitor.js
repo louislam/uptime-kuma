@@ -195,6 +195,7 @@ class Monitor extends BeanModel {
             radiusCallingStationId: this.radiusCallingStationId,
             game: this.game,
             gamedigGivenPortOnly: this.getGameDigGivenPortOnly(),
+            gamedigGuildId: this.gamedigGuildId,
             httpBodyEncoding: this.httpBodyEncoding,
             jsonPath: this.jsonPath,
             expectedValue: this.expectedValue,

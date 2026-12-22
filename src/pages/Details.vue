@@ -79,8 +79,11 @@
                     <span class="keyword">{{ monitor.dns_last_result }}</span>
                 </span>
                 <span v-if="monitor.type === 'docker'">Docker container: {{ monitor.docker_container }}</span>
-                <span v-if="monitor.type === 'gamedig'">
+                <span v-if="monitor.type === 'gamedig' && monitor.game !== 'discord'">
                     Gamedig - {{ monitor.game }}: {{ monitor.hostname }}:{{ monitor.port }}
+                </span>
+                <span v-if="monitor.type === 'gamedig' && monitor.game === 'discord'">
+                    Gamedig - {{ monitor.game }}: {{ monitor.gamedigGuildId }}
                 </span>
                 <span v-if="monitor.type === 'grpc-keyword'">
                     gRPC - {{ filterPassword(monitor.grpcUrl) }}
