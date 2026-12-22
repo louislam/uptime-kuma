@@ -26,7 +26,12 @@
                 <div class="row">
                     <div class="small-padding d-flex gap-2 align-items-center" :class="monitorStyle">
                         <div class="me-1">
-                            <Uptime :monitor="monitor" type="24" :pill="true" @click.prevent="hasChildren && changeCollapsed()"/>
+                            <Uptime
+                                :monitor="monitor"
+                                type="24"
+                                :pill="true"
+                                @click.prevent="hasChildren && changeCollapsed()"
+                            />
                         </div>
                         <div class="d-flex align-items-center gap-2 flex-fill" style="min-width: 0">
                             <span
