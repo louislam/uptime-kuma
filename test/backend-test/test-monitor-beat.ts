@@ -3,9 +3,13 @@ import assert from "node:assert";
 import { createRequire } from "node:module";
 import http from "node:http";
 import https from "node:https";
+import BetterSqlite3 from "better-sqlite3";
+import { DOWN, MAINTENANCE, PENDING, UP } from "../../src/util";
 
 const require = createRequire(import.meta.url);
+const { UptimeKumaServer } = require("../../server/uptime-kuma-server");
 const Monitor = require("../../server/model/monitor");
+const { GroupMonitorType } = require("../../server/monitor-types/group");
 const { R } = require("redbean-node");
 const { UptimeCalculator } = require("../../server/uptime-calculator");
 const { Prometheus } = require("../../server/prometheus");
@@ -410,4 +414,158 @@ describe("Monitor beat over HTTP", () => {
             await server.close();
         }
     });
+});
+
+describe("Group beat notifications", () => {
+    const cases = [
+        { name: "sends recovery after pending", history: [DOWN, PENDING, PENDING], status: UP, alerts: [UP] },
+        { name: "does not repeat an outage after pending", history: [DOWN, PENDING], status: DOWN, alerts: [] },
+        { name: "alerts on the first failure after pending", history: [PENDING], status: DOWN, alerts: [DOWN] },
+        {
+            name: "recovers after consecutive pending beats without another history read",
+            history: [DOWN],
+            status: PENDING,
+            nextStatuses: [PENDING, UP],
+            alerts: [UP],
+        },
+        {
+            name: "does not duplicate an outage after pending beats without another history read",
+            history: [DOWN],
+            status: PENDING,
+            nextStatuses: [PENDING, DOWN],
+            alerts: [],
+        },
+        {
+            name: "restores maintenance as the last non-pending state",
+            history: [DOWN, MAINTENANCE, PENDING],
+            status: UP,
+            alerts: [],
+        },
+        { name: "keeps the existing AND behavior", history: [DOWN, PENDING], status: UP, alerts: [], mode: "all" },
+        {
+            name: "alerts when the remaining child goes down during maintenance",
+            history: [UP],
+            status: DOWN,
+            maintenance: true,
+            alerts: [DOWN],
+        },
+        {
+            name: "resends an outage alert during maintenance when configured",
+            history: [DOWN],
+            status: DOWN,
+            maintenance: true,
+            resendInterval: 1,
+            alerts: [DOWN],
+        },
+    ];
+
+    for (const {
+        name,
+        history,
+        status,
+        nextStatuses = [],
+        alerts,
+        mode = "any",
+        maintenance = false,
+        resendInterval = 0,
+    } of cases) {
+        test(name, { timeout: 5000 }, async (t) => {
+            const monitor = fakeMonitor("");
+            monitor.type = "group";
+            monitor.resendInterval = resendInterval;
+            monitor.applyClientConfig({ groupMode: mode });
+            monitor.interval = 0.001;
+            monitor.retryInterval = 0.001;
+            const statuses = [status, ...nextStatuses];
+            const storedStatuses: number[] = [];
+            const historyReads: number[] = [];
+            t.after(async () => {
+                // The shared afterEach restores prototype mocks before this cleanup runs.
+                if (monitor.prometheus) {
+                    monitor.prometheus.remove = () => {};
+                }
+                await monitor.stop();
+            });
+
+            const db = new BetterSqlite3(":memory:");
+            t.after(() => db.close());
+            db.exec(
+                "CREATE TABLE heartbeat (id INTEGER PRIMARY KEY, monitor_id INTEGER, status INTEGER, retries INTEGER, down_count INTEGER DEFAULT 0)"
+            );
+            const insertBeat = db.prepare("INSERT INTO heartbeat (monitor_id, status, retries) VALUES (?, ?, 0)");
+            for (const previousStatus of history) {
+                insertBeat.run(monitor.id, previousStatus);
+            }
+            const children = [{ id: monitor.id + 1, active: 1 }];
+            insertBeat.run(children[0].id, status);
+            if (maintenance) {
+                const childId = monitor.id + 2;
+                children.push({ id: childId, active: 1 });
+                insertBeat.run(childId, MAINTENANCE);
+            }
+
+            const previousType = UptimeKumaServer.monitorTypeList.group;
+            UptimeKumaServer.monitorTypeList.group = new GroupMonitorType();
+            t.after(() => {
+                if (previousType) {
+                    UptimeKumaServer.monitorTypeList.group = previousType;
+                } else {
+                    delete UptimeKumaServer.monitorTypeList.group;
+                }
+            });
+            t.mock.method(UptimeKumaServer, "getInstance", () => ({
+                sendMaintenanceListToDashboard: async () => {},
+            }));
+            t.mock.method(Monitor, "getChildren", async () => children);
+            t.mock.method(Monitor, "isUnderMaintenance", async () => false);
+            t.mock.method(Monitor, "sendStats", async () => {});
+            const notifiedStatuses: number[] = [];
+            t.mock.method(Monitor, "sendNotification", async (_firstBeat, _monitor, beat) => {
+                notifiedStatuses.push(beat.status);
+            });
+
+            t.mock.method(R, "findOne", async (_table, where, params) => {
+                if (params[0] === monitor.id) {
+                    historyReads.push(storedStatuses.length);
+                }
+                return db.prepare("SELECT * FROM heartbeat WHERE " + where).get(...params);
+            });
+            t.mock.method(R, "getRow", async (sql, params) => {
+                if (
+                    sql.includes("last_non_pending_status") ||
+                    sql.startsWith("SELECT status FROM heartbeat WHERE monitor_id")
+                ) {
+                    historyReads.push(storedStatuses.length);
+                }
+                return db.prepare(sql).get(...params);
+            });
+            t.mock.method(R, "dispense", () => ({
+                toJSON() {
+                    return { status: this.status };
+                },
+            }));
+            const stored = Promise.withResolvers<void>();
+            t.mock.method(R, "store", async (beat) => {
+                insertBeat.run(monitor.id, beat.status);
+                storedStatuses.push(beat.status);
+                if (storedStatuses.length === statuses.length) {
+                    monitor.isStop = true;
+                    stored.resolve();
+                } else {
+                    insertBeat.run(children[0].id, statuses[storedStatuses.length]);
+                }
+            });
+            t.mock.method(UptimeCalculator, "getUptimeCalculator", async () => ({
+                update: async () => ({ unix: () => 1704067200 }),
+            }));
+            t.mock.method(Prometheus.prototype, "update", () => {});
+
+            await monitor.start(fakeIo());
+            await stored.promise;
+
+            assert.deepStrictEqual(storedStatuses, statuses);
+            assert.deepStrictEqual(notifiedStatuses, alerts);
+            assert.deepStrictEqual(historyReads, [0], "only read the group history at startup");
+        });
+    }
 });
