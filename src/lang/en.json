@@ -1689,5 +1689,6 @@
     "prowlPriorityDescription": "Other events, such as certificate expiry and the test message, are sent with Normal priority.",
     "prowlPriorityVeryLow": "Very Low",
     "prowlPriorityModerate": "Moderate",
-    "prowlPriorityEmergency": "Emergency"
+    "prowlPriorityEmergency": "Emergency",
+    "selfpingApiKeyDescription": "SelfPing texts only the phone number that created the key. Create one {here}."
 }
