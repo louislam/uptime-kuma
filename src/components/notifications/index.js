@@ -29,9 +29,11 @@ import Indigo from "./Indigo.vue";
 import HeiiOnCall from "./HeiiOnCall.vue";
 import Keep from "./Keep.vue";
 import Kook from "./Kook.vue";
+import Kudosity from "./Kudosity.vue";
 import Kwtsms from "./Kwtsms.vue";
 import Line from "./Line.vue";
 import LunaSea from "./LunaSea.vue";
+import MeowPush from "./MeowPush.vue";
 import Matrix from "./Matrix.vue";
 import Mattermost from "./Mattermost.vue";
 import NextcloudTalk from "./NextcloudTalk.vue";
@@ -89,6 +91,7 @@ import ZohoCliq from "./ZohoCliq.vue";
 import Splunk from "./Splunk.vue";
 import SpugPush from "./SpugPush.vue";
 import SevenIO from "./SevenIO.vue";
+import SelfPing from "./SelfPing.vue";
 import Whapi from "./Whapi.vue";
 import WAHA from "./WAHA.vue";
 import Whatsapp360messenger from "./360messenger.vue";
@@ -149,9 +152,11 @@ const NotificationFormList = {
     HeiiOnCall: HeiiOnCall,
     Keep: Keep,
     Kook: Kook,
+    kudosity: Kudosity,
     kwtsms: Kwtsms,
     line: Line,
     lunasea: LunaSea,
+    meowpush: MeowPush,
     matrix: Matrix,
     mattermost: Mattermost,
     nextcloudtalk: NextcloudTalk,
@@ -210,6 +215,7 @@ const NotificationFormList = {
     ServerChan: ServerChan,
     ZohoCliq: ZohoCliq,
     SevenIO: SevenIO,
+    selfping: SelfPing,
     whapi: Whapi,
     evolution: Evolution,
     openwa: OpenWa,

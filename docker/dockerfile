@@ -40,6 +40,8 @@ LABEL org.opencontainers.image.source="https://github.com/louislam/uptime-kuma"
 
 ENV UPTIME_KUMA_IS_CONTAINER=1
 ENV NODE_ENV=production
+# Signal only node, so it can stop embedded MariaDB in order
+ENV DUMB_INIT_SETSID=0
 
 # Copy app files from build layer
 COPY --chown=node:node --from=build /app /app

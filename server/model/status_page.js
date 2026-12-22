@@ -336,7 +336,11 @@ class StatusPage extends BeanModel {
         const list = await R.find("group", "public = 1 AND status_page_id = ? ORDER BY weight", [statusPage.id]);
 
         for (let groupBean of list) {
-            let monitorGroup = await groupBean.toPublicJSON(showTags, config?.showCertificateExpiry);
+            let monitorGroup = await groupBean.toPublicJSON(
+                showTags,
+                config.showCertificateExpiry,
+                config.showDomainExpiry
+            );
             publicGroupList.push(monitorGroup);
         }
 
@@ -460,6 +464,7 @@ class StatusPage extends BeanModel {
             analyticsType: this.analytics_type,
             analyticsConsentRequired: !!this.analytics_consent_required,
             showCertificateExpiry: !!this.show_certificate_expiry,
+            showDomainExpiry: !!this.show_domain_expiry,
             showOnlyLastHeartbeat: !!this.show_only_last_heartbeat,
             rssTitle: this.rss_title,
         };
@@ -488,6 +493,7 @@ class StatusPage extends BeanModel {
             analyticsType: this.analytics_type,
             analyticsConsentRequired: !!this.analytics_consent_required,
             showCertificateExpiry: !!this.show_certificate_expiry,
+            showDomainExpiry: !!this.show_domain_expiry,
             showOnlyLastHeartbeat: !!this.show_only_last_heartbeat,
             rssTitle: this.rss_title,
         };
