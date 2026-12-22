@@ -891,7 +891,7 @@ export async function checkCertExpiryNotifications(
     monitor: Bean,
     tlsInfoObject: { certInfo?: CertificateInfo | null } | null
 ): Promise<void> {
-    if (!tlsInfoObject || !tlsInfoObject.certInfo || !tlsInfoObject.certInfo.daysRemaining) {
+    if (!tlsInfoObject || !tlsInfoObject.certInfo || tlsInfoObject.certInfo.daysRemaining == null) {
         return;
     }
 
