@@ -258,6 +258,7 @@ export default {
                 gorush: "Gorush",
                 gotify: "Gotify",
                 lunasea: "LunaSea",
+                meowpush: this.$t("meowpushName"),
                 notifery: "Notifery",
                 notifyapp: "Notify!",
                 ntfy: "Ntfy",
