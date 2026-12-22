@@ -258,9 +258,11 @@ export default {
                 gorush: "Gorush",
                 gotify: "Gotify",
                 lunasea: "LunaSea",
+                meowpush: this.$t("meowpushName"),
                 notifery: "Notifery",
                 notifyapp: "Notify!",
                 ntfy: "Ntfy",
+                opush: "Opush",
                 pinglet: "Pinglet",
                 pushbullet: "Pushbullet",
                 PushByTechulus: "Push by Techulus",
@@ -277,9 +279,11 @@ export default {
                 Elks: "46elks",
                 Cellsynt: "Cellsynt",
                 gtxmessaging: "GtxMessaging",
+                kudosity: "Kudosity",
                 octopush: "Octopush",
                 Onesender: "Onesender",
                 plivo: "Plivo",
+                selfping: "SelfPing",
                 SevenIO: "SevenIO",
                 SMSEagle: "SMSEagle",
                 SMSGateway: "SMS Gateway",
@@ -338,6 +342,7 @@ export default {
                 Feishu: "Feishu (飞书)",
                 FlashDuty: "FlashDuty (快猫星云)",
                 FreeMobile: "FreeMobile (mobile.free.fr)",
+                kwtsms: "kwtSMS (Kuwait)",
                 Ooredoo: "Ooredoo (Maldives)",
                 PushDeer: "PushDeer",
                 promosms: "PromoSMS",
@@ -542,6 +547,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+/* eslint-disable vue-scoped-css/no-unused-selector -- classes come from parents or dynamic bindings */
 @import "../assets/vars.scss";
 
 .dark {
