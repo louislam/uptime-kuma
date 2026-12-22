@@ -78,9 +78,13 @@ export default {
             this.controller = controller;
             this.failed = false;
             try {
-                const { protocol, origin } = globalThis.location ?? {};
+                const { protocol, hostname, origin } = globalThis.location ?? {};
                 const websiteUrl =
-                    (protocol === "http:" || protocol === "https:") && origin && origin !== "null"
+                    (protocol === "http:" || protocol === "https:") &&
+                    hostname !== "localhost" &&
+                    hostname !== "127.0.0.1" &&
+                    origin &&
+                    origin !== "null"
                         ? origin
                         : "https://uptime.kuma.pet/";
                 const { pushKey } = await connect({
