@@ -26,9 +26,10 @@ export interface MonitorObject {
     [key: string]: unknown;
 }
 
-/**
- * Socket of a logged-in client; server.js sets userID from the session on login.
- */
-export interface AuthenticatedSocket extends Socket {
+export interface KumaSocket extends Socket {
+    userID?: string;
+}
+
+export interface AuthenticatedSocket extends KumaSocket {
     userID: string;
 }

@@ -19,9 +19,6 @@ export interface CompactMonitor {
     weight: number | null;
 }
 
-/**
- * Monitor columns toCompactMonitor() reads
- */
 export interface CompactMonitorSource {
     id: number;
     name: string;

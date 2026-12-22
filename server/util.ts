@@ -13,7 +13,6 @@ import type { Bean } from "redbean-node/dist/bean";
 import type { Socket } from "socket.io";
 import type { DetailedPeerCertificate, TLSSocket } from "tls";
 import type { NetworkInterfaceInfo } from "node:os";
-import type MonitorModel from "./model/monitor";
 
 const { R } = require("redbean-node");
 const { log, badgeConstants } = require("../src/util");
@@ -37,6 +36,12 @@ const crypto = require("crypto");
 
 export const execAsync = promisify(exec);
 export const execFileAsync = promisify(execFile);
+
+interface OidcGrantParams {
+    grant_type: string;
+    scope?: string;
+    audience?: string;
+}
 
 /**
  * Gets an Access Token from an oidc/oauth2 provider
@@ -67,7 +72,7 @@ export async function getOidcTokenClientCredentials(
     client[oidc.custom.http_options] = () => ({ timeout: 10000 });
     client[oidc.custom.clock_tolerance] = 5;
 
-    let grantParams: { grant_type: string; scope?: string; audience?: string } = { grant_type: "client_credentials" };
+    let grantParams: OidcGrantParams = { grant_type: "client_credentials" };
     if (scope) {
         grantParams.scope = scope;
     }
@@ -78,9 +83,8 @@ export async function getOidcTokenClientCredentials(
     return await client.grant(grantParams);
 }
 
-/**
- * Kafka producer settings, see kafkaProducerAsync() for the defaults
- */
+type KafkaSaslSetting = SASLOptions | { mechanism?: "None" };
+
 interface KafkaProducerOptions {
     interval?: number;
     allowAutoTopicCreation?: boolean;
@@ -108,8 +112,7 @@ export function kafkaProducerAsync(
     topic: string,
     message: string,
     options: KafkaProducerOptions = {},
-    // The UI stores mechanism "None" when SASL is off
-    saslOptions: SASLOptions | { mechanism?: "None" } | undefined = {}
+    saslOptions: KafkaSaslSetting | undefined = {}
 ): Promise<string> {
     return new Promise((resolve, reject) => {
         const {
@@ -222,11 +225,8 @@ export function httpNtlm(options: object, ntlmOptions: object): Promise<string[]
     });
 }
 
-/**
- * Error thrown by radius(), with the server response and the original error
- */
 interface RadiusError extends Error {
-    response?: unknown;
+    response?: { code?: string };
     originalError?: unknown;
 }
 
@@ -270,7 +270,7 @@ export function radius(
                 [attributes.CALLED_STATION_ID, calledStationId],
             ],
         })
-        .catch((error: Error & { response?: { code?: string } }) => {
+        .catch((error: RadiusError) => {
             // Preserve error stack trace and provide better context
             if (error.response?.code) {
                 const radiusError: RadiusError = new Error(`RADIUS ${error.response.code} from ${hostname}:${port}`);
@@ -354,9 +354,6 @@ export function getDaysRemaining(validFrom: Date, validTo: Date): number {
     return daysRemaining;
 }
 
-/**
- * Link of a peer certificate chain, with the display fields parseCertificateInfo() adds
- */
 export interface CertificateInfo extends Omit<DetailedPeerCertificate, "issuerCertificate"> {
     issuerCertificate: CertificateInfo | null;
     validTo?: Date;
@@ -502,9 +499,6 @@ export function checkStatusCode(status: number, acceptedCodes: string[]): boolea
     return false;
 }
 
-/**
- * The part of a Socket.IO server that getTotalClientInRoom() reads
- */
 export interface SocketRoomCounter {
     sockets?: {
         adapter?: {
@@ -702,9 +696,6 @@ export function sendHttpError(res: Response, msg: string = ""): void {
     }
 }
 
-/**
- * Time of day as used by maintenance windows
- */
 export interface TimeObject {
     hours: number;
     minutes: number;
@@ -897,7 +888,7 @@ export function encodeBase64(user: string | null, pass: string | null): string {
  * @returns
  */
 export async function checkCertExpiryNotifications(
-    monitor: MonitorModel,
+    monitor: Bean,
     tlsInfoObject: { certInfo?: CertificateInfo | null } | null
 ): Promise<void> {
     if (!tlsInfoObject || !tlsInfoObject.certInfo || !tlsInfoObject.certInfo.daysRemaining) {
@@ -926,7 +917,7 @@ export async function checkCertExpiryNotifications(
         let certInfo: CertificateInfo | null = tlsInfoObject.certInfo;
         while (certInfo) {
             let subjectCN = certInfo.subject["CN"];
-            if (monitor.rootCertificates!.has(certInfo.fingerprint256)) {
+            if (monitor.rootCertificates.has(certInfo.fingerprint256)) {
                 log.debug(
                     "monitor",
                     `Known root cert: ${certInfo.certType} certificate "${subjectCN}" (${certInfo.daysRemaining} days valid) on ${targetDays} deadline.`

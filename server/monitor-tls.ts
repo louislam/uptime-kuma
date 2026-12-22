@@ -19,7 +19,6 @@ export interface TlsInfoDeps {
 }
 
 const defaultDeps: TlsInfoDeps = {
-    // Production callers pass a connected TLSSocket, which always has a certificate result
     checkCertificate: (socket) => checkCertificate(socket as TLSSocket)!,
     checkCertificateHostname: (raw, hostname) => checkCertificateHostname(raw, hostname),
 };

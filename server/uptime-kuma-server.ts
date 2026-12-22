@@ -22,8 +22,11 @@ import type { Bean } from "redbean-node/dist/bean";
 import qs from "qs";
 import type { MonitorType } from "./monitor-types/monitor-type";
 import type Maintenance from "./model/maintenance";
-import type MonitorModel from "./model/monitor";
-import type { AuthenticatedSocket } from "./types";
+import type { AuthenticatedSocket, KumaSocket } from "./types";
+
+interface EngineRequest extends http.IncomingMessage {
+    _query?: { transport?: string };
+}
 
 /**
  * The Uptime Kuma server: express app, socket.io server, monitors and maintenances.
@@ -37,7 +40,7 @@ export class UptimeKumaServer {
     /**
      * Main monitor list
      */
-    monitorList: Record<number, MonitorModel> = {};
+    monitorList: Record<number, Bean> = {};
 
     /**
      * Main maintenance list
@@ -166,8 +169,7 @@ export class UptimeKumaServer {
             },
             allowRequest: async (req, callback) => {
                 let transport;
-                // engine.io sets _query, but its types do not declare it
-                const engineRequest = req as typeof req & { _query?: { transport?: string } };
+                const engineRequest = req as EngineRequest;
                 // It should be always true, but just in case, because this property is not documented
                 if (engineRequest._query) {
                     transport = engineRequest._query.transport;
@@ -364,12 +366,11 @@ export class UptimeKumaServer {
      * @returns {Promise<void>}
      */
     async loadMaintenanceList() {
-        // redbean returns Maintenance model instances for the maintenance table
         let maintenanceList = (await R.findAll("maintenance", " ORDER BY end_date DESC, title", [])) as Maintenance[];
 
         for (let maintenance of maintenanceList) {
             this.maintenanceList[maintenance.id] = maintenance;
-            // @ts-expect-error BUG: passes the server as `throwError`, so errors are rethrown from this un-awaited call
+            // @ts-expect-error
             maintenance.run(this);
         }
     }
@@ -598,8 +599,7 @@ export class UptimeKumaServer {
      */
     disconnectAllSocketClients(userID: string, currentSocketID: string | undefined = undefined) {
         for (const socket of this.io.sockets.sockets.values()) {
-            // userID is only set once the socket has logged in
-            if ((socket as Socket & { userID?: string }).userID === userID && socket.id !== currentSocketID) {
+            if ((socket as KumaSocket).userID === userID && socket.id !== currentSocketID) {
                 try {
                     socket.emit("refresh");
                     socket.disconnect();
@@ -609,9 +609,6 @@ export class UptimeKumaServer {
     }
 }
 
-/**
- * Server information sent by the `info` socket event and the API
- */
 export interface ServerInfo {
     primaryBaseURL: unknown;
     serverTimezone: string;
