@@ -13,6 +13,7 @@ const { UP, PENDING } = require("../../../src/util");
  * @param {string} monitorTopic which MQTT topic is monitored (wildcards are allowed)
  * @param {string} publishTopic to which MQTT topic the message is sent
  * @param {string|null} conditions JSON string of conditions or null
+ * @param {number} interval monitor interval in seconds, the check times out after 80% of it
  * @returns {Promise<Heartbeat>} the heartbeat produced by the check
  */
 async function testMqtt(
@@ -21,7 +22,8 @@ async function testMqtt(
     receivedMessage,
     monitorTopic = "test",
     publishTopic = "test",
-    conditions = null
+    conditions = null,
+    interval = 20
 ) {
     const hiveMQContainer = await new HiveMQContainer("hivemq/hivemq-ce:2023.5").start();
     const connectionString = hiveMQContainer.getConnectionString();
@@ -34,7 +36,7 @@ async function testMqtt(
         mqttUsername: null,
         mqttPassword: null,
         mqttWebsocketPath: null, // for WebSocket connections
-        interval: 20, // controls the timeout
+        interval: interval, // controls the timeout
         mqttSuccessMessage: mqttSuccessMessage, // for keywords
         expectedValue: mqttSuccessMessage, // for json-query
         mqttCheckType: mqttCheckType,
@@ -110,21 +112,21 @@ describe(
 
         test("check() rejects with timeout when topic does not match", async () => {
             await assert.rejects(
-                testMqtt("keyword will not be checked anyway", null, "message", "x/y/z", "a/b/c"),
+                testMqtt("keyword will not be checked anyway", null, "message", "x/y/z", "a/b/c", null, 5),
                 new Error("Timeout, Message not received")
             );
         });
 
         test("check() rejects with timeout when # wildcard is not last character", async () => {
             await assert.rejects(
-                testMqtt("", null, "# should be last character", "#/c", "a/b/c"),
+                testMqtt("", null, "# should be last character", "#/c", "a/b/c", null, 5),
                 new Error("Timeout, Message not received")
             );
         });
 
         test("check() rejects with timeout when + wildcard topic does not match", async () => {
             await assert.rejects(
-                testMqtt("", null, "message", "x/+/z", "a/b/c"),
+                testMqtt("", null, "message", "x/+/z", "a/b/c", null, 5),
                 new Error("Timeout, Message not received")
             );
         });
