@@ -314,13 +314,19 @@ function maintenanceHandler(operationId, run) {
 }
 
 /**
- * Look up the maintenance of a `:id` route and answer 404 when it does not exist
+ * Look up the maintenance of a `:id` route, answer 400 when the id is not a positive integer
+ * and 404 when it does not exist
  * @param {express.Request} request Express request
  * @param {express.Response} response Express response
- * @returns {object|null} Maintenance bean, or null after the 404 was sent
+ * @returns {object|null} Maintenance bean, or null after the 400 or 404 was sent
  */
 function findMaintenanceOr404(request, response) {
-    const maintenance = server.getMaintenance(Number(request.params.id));
+    const id = Number(request.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+        response.status(400).json({ ok: false, msg: "Invalid maintenance id" });
+        return null;
+    }
+    const maintenance = server.getMaintenance(id);
     if (!maintenance) {
         response.status(404).json({ ok: false, msg: "Maintenance not found" });
     }
@@ -353,6 +359,7 @@ openAPIRouter.get(
             200: okResponse("Maintenance window", {
                 maintenance: maintenanceSchema,
             }),
+            400: errorResponse("The maintenance id is invalid"),
             404: errorResponse("The maintenance window does not exist"),
         },
     },
@@ -425,6 +432,7 @@ for (const [action, active] of [
                     maintenanceID: z.number(),
                     active: z.boolean(),
                 }),
+                400: errorResponse("The maintenance id is invalid"),
                 404: errorResponse("The maintenance window does not exist"),
             },
         },
@@ -449,6 +457,7 @@ openAPIRouter.delete(
             200: okResponse("The maintenance window was deleted", {
                 maintenanceID: z.number(),
             }),
+            400: errorResponse("The maintenance id is invalid"),
             404: errorResponse("The maintenance window does not exist"),
         },
     },
