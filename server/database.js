@@ -6,7 +6,6 @@ const knex = require("knex");
 const path = require("path");
 const { EmbeddedMariaDB } = require("./embedded-mariadb");
 const mysql = require("mysql2/promise");
-const { Pool } = mysql;
 const { Settings } = require("./settings");
 const { UptimeCalculator } = require("./uptime-calculator");
 const dayjs = require("dayjs");
@@ -67,7 +66,7 @@ class Database {
     static authSQLite = null;
 
     /**
-     * @type {Pool}
+     * @type {import("mysql2/promise").Pool}
      */
     static authMariaDB = null;
 
@@ -358,22 +357,24 @@ class Database {
                 user: dbConfig.username,
                 password: dbConfig.password,
                 socketPath: dbConfig.socketPath,
-                ...(dbConfig.ssl
-                    ? {
-                          ssl: {
-                              rejectUnauthorized: true,
-                              ...(dbConfig.ca && dbConfig.ca.trim() !== "" ? { ca: [dbConfig.ca] } : {}),
-                          },
-                      }
-                    : {}),
+                ...Database.getMariaDBSSLConfig(dbConfig),
             });
 
             // Set to true, so for example "uptime.kuma", becomes `uptime.kuma`, not `uptime`.`kuma`
             // Doc: https://github.com/mysqljs/sqlstring?tab=readme-ov-file#escaping-query-identifiers
             const escapedDBName = SqlString.escapeId(dbConfig.dbName, true);
 
-            await connection.execute("CREATE DATABASE IF NOT EXISTS " + escapedDBName + " CHARACTER SET utf8mb4");
-            connection.end();
+            // Only create the database if it is missing, as users on shared hosting may not be allowed to run CREATE DATABASE
+            try {
+                await connection.query("USE " + escapedDBName);
+            } catch (e) {
+                if (e.code !== "ER_BAD_DB_ERROR") {
+                    throw e;
+                }
+                await connection.execute("CREATE DATABASE IF NOT EXISTS " + escapedDBName + " CHARACTER SET utf8mb4");
+            } finally {
+                connection.end();
+            }
 
             config = {
                 client: "mysql2",
@@ -392,14 +393,7 @@ class Database {
                         }
                         return next();
                     },
-                    ...(dbConfig.ssl
-                        ? {
-                              ssl: {
-                                  rejectUnauthorized: true,
-                                  ...(dbConfig.ca && dbConfig.ca.trim() !== "" ? { ca: [dbConfig.ca] } : {}),
-                              },
-                          }
-                        : {}),
+                    ...Database.getMariaDBSSLConfig(dbConfig),
                 },
                 pool: mariadbPoolConfig,
             };
@@ -459,6 +453,7 @@ class Database {
      * Initialize SQLite for each connection
      * @param {import("better-sqlite3").Database} rawConn The raw better-sqlite3 Database object
      * @param {boolean} testMode Should the connection be started in test mode?
+     * @returns {void}
      */
     static initSQLite(rawConn, testMode) {
         // Required for legacy SQL patch files that use unsafe PRAGMAs (e.g. PRAGMA writable_schema)
@@ -549,6 +544,23 @@ class Database {
     }
 
     /**
+     * Get the mysql2 SSL options for an external MariaDB/MySQL connection
+     * @param {object} dbConfig The database configuration
+     * @returns {object} `{ ssl }` when SSL is enabled, otherwise an empty object
+     */
+    static getMariaDBSSLConfig(dbConfig) {
+        if (!dbConfig.ssl) {
+            return {};
+        }
+        return {
+            ssl: {
+                rejectUnauthorized: true,
+                ...(dbConfig.ca && dbConfig.ca.trim() !== "" ? { ca: [dbConfig.ca] } : {}),
+            },
+        };
+    }
+
+    /**
      * Create a database connection for better-auth, because better-auth doesn't use knex, so it needs a separate connection.
      * @param {object} dbConfig The database configuration
      * @returns {Pool|BetterSqlite3Database.Database} The database connection
@@ -564,6 +576,7 @@ class Database {
                 password: dbConfig.password,
                 timezone: "Z",
                 ...(dbConfig.socketPath ? { socketPath: dbConfig.socketPath } : {}),
+                ...Database.getMariaDBSSLConfig(dbConfig),
             });
             Database.authMariaDB = database;
         } else if (dbConfig.type === "embedded-mariadb") {
@@ -863,7 +876,7 @@ class Database {
 
         // Stop Embedded MariaDB if this process started it, so CLI tools can exit
         if (Database.dbConfig.type === "embedded-mariadb" && EmbeddedMariaDB.hasInstance()) {
-            EmbeddedMariaDB.getInstance().stop();
+            await EmbeddedMariaDB.getInstance().stop();
         }
 
         process.removeListener("unhandledRejection", listener);
