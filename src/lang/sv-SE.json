@@ -1758,5 +1758,9 @@
     "opushLevelActive": "Aktiv",
     "opushLevelTimeSensitive": "Tidskänsligt (bryter igenom Fokus)",
     "opushGroup": "Grupp",
-    "opushSoundDescription": "Valfritt. Ett ljudnamn, till exempel ”chime” eller ”alarm”. Lämna tomt för att använda appens standardljud."
+    "opushSoundDescription": "Valfritt. Ett ljudnamn, till exempel ”chime” eller ”alarm”. Lämna tomt för att använda appens standardljud.",
+    "kudosityApiKeyDescription": "Din API-nyckel för Kudosity V2. Du hittar den i Kudosity-appen {here}, under Inställningar > API-inställningar.",
+    "kudositySender": "Avsändare",
+    "kudositySenderDescription": "Ett virtuellt nummer eller ett avsändar-ID som tilldelats ditt Kudosity-konto för destinationslandet.",
+    "kudosityRecipientDescription": "Ett eller flera mobilnummer i internationellt format, separerade med kommatecken (till exempel 61400000000). Mellanslag, inledande plustecken (+) samt internationella prefix (00 eller 0011) tas bort; om ett nummer är ogiltigt avbryts aviseringen och ett felmeddelande visas."
 }

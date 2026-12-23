@@ -258,6 +258,7 @@ export default {
                 gorush: "Gorush",
                 gotify: "Gotify",
                 lunasea: "LunaSea",
+                meowpush: this.$t("meowpushName"),
                 notifery: "Notifery",
                 notifyapp: "Notify!",
                 ntfy: "Ntfy",
@@ -282,6 +283,7 @@ export default {
                 octopush: "Octopush",
                 Onesender: "Onesender",
                 plivo: "Plivo",
+                selfping: "SelfPing",
                 SevenIO: "SevenIO",
                 SMSEagle: "SMSEagle",
                 SMSGateway: "SMS Gateway",
@@ -318,6 +320,7 @@ export default {
                 SIGNL4: "SIGNL4",
                 Splunk: "Splunk",
                 squadcast: "SquadCast",
+                TeamPager: "TeamPager",
             };
 
             // Home Automation - Smart home and IoT platforms
