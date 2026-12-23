@@ -1,5 +1,6 @@
 const { describe, test } = require("node:test");
 const assert = require("node:assert");
+const Module = require("node:module");
 const { MSSQLServerContainer } = require("@testcontainers/mssqlserver");
 const { MssqlMonitorType } = require("../../../server/monitor-types/mssql");
 const { UP, PENDING } = require("../../../src/util");
@@ -264,3 +265,40 @@ describe(
         });
     }
 );
+
+describe("MSSQL Monitor without the mssql driver", () => {
+    test("the monitor type loads and check() rejects with a clear message when mssql is not installed", async (t) => {
+        const modulePath = require.resolve("../../../server/monitor-types/mssql");
+        const originalLoad = Module._load;
+        Module._load = function (request, ...args) {
+            if (request === "mssql") {
+                const error = new Error("Cannot find module 'mssql'");
+                error.code = "MODULE_NOT_FOUND";
+                throw error;
+            }
+            return originalLoad.call(this, request, ...args);
+        };
+        t.after(() => {
+            Module._load = originalLoad;
+            delete require.cache[modulePath];
+        });
+        delete require.cache[modulePath];
+
+        const { MssqlMonitorType: MssqlMonitorTypeWithoutDriver } = require(modulePath);
+        const mssqlMonitor = new MssqlMonitorTypeWithoutDriver();
+        const monitor = {
+            databaseConnectionString: "Server=localhost,15433;Database=master;User Id=Fail;Password=Fail;Encrypt=false",
+            conditions: "[]",
+        };
+        const heartbeat = {
+            msg: "",
+            status: PENDING,
+        };
+
+        await assert.rejects(
+            mssqlMonitor.check(monitor, heartbeat, {}),
+            /The SQL Server driver \(mssql\) is not installed/
+        );
+        assert.strictEqual(heartbeat.status, PENDING);
+    });
+});

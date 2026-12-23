@@ -1,11 +1,28 @@
 const { MonitorType } = require("./monitor-type");
 const { log, UP } = require("../../src/util");
 const dayjs = require("dayjs");
-const mssql = require("mssql");
 const { ConditionVariable } = require("../monitor-conditions/variables");
 const { defaultStringOperators } = require("../monitor-conditions/operators");
 const { ConditionExpressionGroup } = require("../monitor-conditions/expression");
 const { evaluateExpressionGroup } = require("../monitor-conditions/evaluator");
+
+/**
+ * Load the mssql driver on first use instead of at startup, so that Uptime Kuma
+ * still starts when the driver is not installed (e.g. a slim image that drops
+ * it). Only SQL Server monitors are affected, with a clear error message.
+ * @returns {object} The mssql module
+ * @throws {Error} When the mssql driver cannot be loaded
+ */
+function loadMssql() {
+    try {
+        return require("mssql");
+    } catch (error) {
+        if (error.code === "MODULE_NOT_FOUND") {
+            throw new Error(`The SQL Server driver (mssql) is not installed: ${error.message}`);
+        }
+        throw error;
+    }
+}
 
 class MssqlMonitorType extends MonitorType {
     name = "sqlserver";
@@ -67,6 +84,7 @@ class MssqlMonitorType extends MonitorType {
     async mssqlQuery(connectionString, query) {
         let pool;
         try {
+            const mssql = loadMssql();
             pool = new mssql.ConnectionPool(connectionString);
             await pool.connect();
             const result = await pool.request().query(query);
@@ -95,6 +113,7 @@ class MssqlMonitorType extends MonitorType {
     async mssqlQuerySingleValue(connectionString, query) {
         let pool;
         try {
+            const mssql = loadMssql();
             pool = new mssql.ConnectionPool(connectionString);
             await pool.connect();
             const result = await pool.request().query(query);
