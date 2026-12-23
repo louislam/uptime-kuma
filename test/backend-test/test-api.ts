@@ -251,6 +251,14 @@ test("API", async (t) => {
             assert.strictEqual(anonymousDocs.status, 401);
             assert.match(anonymousDocsBody, /Log in to Uptime Kuma/);
 
+            // With auth disabled, the docs are readable without a session or API key
+            await Settings.set("disableAuth", true);
+            const noAuthSpec = await fetch(`${baseUrl}/api/openapi.json`);
+            const noAuthDocs = await fetch(`${baseUrl}/api/docs`);
+            assert.strictEqual(noAuthSpec.status, 200);
+            assert.strictEqual(noAuthDocs.status, 200);
+            await Settings.set("disableAuth", false);
+
             const headers = { authorization: `Bearer ${apiKey}` };
             const specResponse = await fetch(`${baseUrl}/api/openapi.json`, { headers });
             const spec = await specResponse.json();
