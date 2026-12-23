@@ -4452,7 +4452,10 @@ message HealthCheckResponse {
                 this.$root.getSocket().emit("editMonitor", this.monitor, (res) => {
                     this.processing = false;
                     this.$root.toastRes(res);
-                    this.init();
+
+                    if (res.ok) {
+                        this.init();
+                    }
 
                     // Start the new parent monitor after edit is done
                     if (createdNewParent) {
