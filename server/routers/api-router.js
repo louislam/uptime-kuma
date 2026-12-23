@@ -591,7 +591,7 @@ router.get("/api/badge/:id/uptime/:duration?", cache("5 minutes"), async (reques
     const {
         label,
         labelPrefix,
-        labelSuffix = badgeConstants.defaultUptimeLabelSuffix,
+        labelSuffix,
         prefix,
         suffix = badgeConstants.defaultUptimeValueSuffix,
         color,
@@ -610,7 +610,7 @@ router.get("/api/badge/:id/uptime/:duration?", cache("5 minutes"), async (reques
         const overrideValue = value && parseFloat(value);
 
         if (/^[0-9]+$/.test(requestedDuration)) {
-            requestedDuration = `${requestedDuration}h`;
+            requestedDuration = `${requestedDuration}${badgeConstants.defaultUptimeLabelSuffix}`;
         }
 
         const publicMonitor = await isMonitorPublic(requestedMonitorId);
@@ -635,7 +635,7 @@ router.get("/api/badge/:id/uptime/:duration?", cache("5 minutes"), async (reques
             // build a label string. If a custom label is given, override the default one (requestedDuration)
             badgeValues.label = filterAndJoin([
                 labelPrefix,
-                label ?? `Uptime (${requestedDuration.slice(0, -1)}${labelSuffix})`,
+                label ?? `Uptime (${requestedDuration.slice(0, -1)}${labelSuffix ?? requestedDuration.slice(-1)})`,
             ]);
             badgeValues.message = filterAndJoin([prefix, cleanUptime, suffix]);
         }
