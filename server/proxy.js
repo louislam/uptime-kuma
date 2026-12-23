@@ -50,7 +50,7 @@ class Proxy {
         bean.auth = proxy.auth;
         bean.username = proxy.username;
         bean.password = proxy.password;
-        bean.active = proxy.active || true;
+        bean.active = proxy.active ?? true;
         bean.default = proxy.default || false;
 
         await R.store(bean);
