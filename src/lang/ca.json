@@ -1727,5 +1727,11 @@
     "opushLevelActive": "Actiu",
     "opushLevelTimeSensitive": "Sensible al temps (trenca a través del focus)",
     "opushGroup": "Grup",
-    "opushSoundDescription": "Opcional. Un nom de so com el xiulet o l'alarma. Deixeu-ho buit per utilitzar el so predeterminat de l'aplicació."
+    "opushSoundDescription": "Opcional. Un nom de so com el xiulet o l'alarma. Deixeu-ho buit per utilitzar el so predeterminat de l'aplicació.",
+    "showDomainExpiry": "Mostra la caducitat del domini",
+    "gamedigGuildId": "ID del servidor",
+    "meowpushName": "MeowPush",
+    "meowpushKey": "Clau push",
+    "meowpushGroupHelp": "Agrupa les notificacions relaciones (fins a 64 caràcters).",
+    "meowpushConnect": "Connecta MeowPush"
 }
