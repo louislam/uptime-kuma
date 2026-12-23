@@ -320,6 +320,7 @@ export default {
                 SIGNL4: "SIGNL4",
                 Splunk: "Splunk",
                 squadcast: "SquadCast",
+                TeamPager: "TeamPager",
             };
 
             // Home Automation - Smart home and IoT platforms

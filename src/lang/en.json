@@ -1164,12 +1164,14 @@
     "nostrRecipients": "Recipients Public Keys (npub)",
     "nostrRecipientsHelp": "npub format, one per line",
     "showCertificateExpiry": "Show Certificate Expiry",
+    "showDomainExpiry": "Show Domain Expiry",
     "showOnlyLastHeartbeat": "Show Only Last Heartbeat",
     "noOrBadCertificate": "No/Bad Certificate",
     "cacheBusterParam": "Add the {0} parameter",
     "cacheBusterParamDescription": "Randomly generated parameter to skip caches.",
     "gamedigToken": "Token",
     "gamedigTokenDescription": "Optional. Some game servers require an authentication token.",
+    "gamedigGuildId": "Server ID",
     "gamedigGuessPort": "Gamedig: Guess Port",
     "gamedigGuessPortDescription": "The port used by Valve Server Query Protocol may be different from the client port. Try this if the monitor cannot connect to your server.",
     "Message format": "Message format",
@@ -1691,5 +1693,8 @@
     "opushLevelTimeSensitive": "Time Sensitive (breaks through Focus)",
     "opushGroup": "Group",
     "opushSoundDescription": "Optional. A sound name such as chime or alarm. Leave empty to use the app's default sound.",
+    "teampagerWebhookURLDescription": "Copy it from TeamPager, Organization → Integrations. To page a specific board, use the address shown for that board.",
+    "teampagerWebhookSecret": "Webhook secret",
+    "teampagerWebhookSecretDescription": "Shown once in TeamPager, Organization → Integrations → Webhook secret. It starts with tpwh_.",
     "selfpingApiKeyDescription": "SelfPing texts only the phone number that created the key. Create one {here}."
 }

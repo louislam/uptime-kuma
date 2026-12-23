@@ -50,6 +50,7 @@ import Opsgenie from "./Opsgenie.vue";
 import OpsiMate from "./OpsiMate.vue";
 import JiraServiceManagement from "./JiraServiceManagement.vue";
 import PagerDuty from "./PagerDuty.vue";
+import TeamPager from "./TeamPager.vue";
 import FlashDuty from "./FlashDuty.vue";
 import Flowtriq from "./Flowtriq.vue";
 import PagerTree from "./PagerTree.vue";
@@ -173,6 +174,7 @@ const NotificationFormList = {
     OpsiMate: OpsiMate,
     JiraServiceManagement: JiraServiceManagement,
     PagerDuty: PagerDuty,
+    TeamPager: TeamPager,
     FlashDuty: FlashDuty,
     Flowtriq: Flowtriq,
     PagerTree: PagerTree,
