@@ -118,9 +118,9 @@
                                                                 monitor.element.domainExpiryDaysRemaining
                                                             ),
                                                             color:
-                                                                monitor.element.domainExpiryDaysRemaining < 0
+                                                                monitor.element.domainExpiryDaysRemaining < 4
                                                                     ? '#DC2626'
-                                                                    : monitor.element.domainExpiryDaysRemaining <= 30
+                                                                    : monitor.element.domainExpiryDaysRemaining < 6
                                                                         ? '#F59E0B'
                                                                         : '#059669',
                                                         }"
