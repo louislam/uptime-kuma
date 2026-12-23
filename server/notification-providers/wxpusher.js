@@ -28,6 +28,7 @@ class WxPusher extends NotificationProvider {
             const summary = this.checkStatus(heartbeatJSON, monitorJSON).slice(0, 100);
             const config = this.getAxiosConfigWithProxy({});
 
+            let unconfirmed = false;
             // Send in batches so more than 10 SPTs are all delivered, never silently dropped.
             for (let i = 0; i < sptList.length; i += WxPusher.SPT_PER_REQUEST) {
                 const context = {
@@ -41,9 +42,16 @@ class WxPusher extends NotificationProvider {
                     context,
                     config
                 );
-                if (result.data.code !== 1000) {
-                    throw result.data.msg;
+                if (result.data?.code !== 1000) {
+                    throw new Error("WxPusher did not confirm the request");
                 }
+                const targets = result.data.data;
+                const complete = Array.isArray(targets) && targets.length === context.sptList.length;
+                // Finish sending the remaining batches even if one recipient was rejected.
+                unconfirmed ||= !complete || targets.some((target) => target?.code !== 1000);
+            }
+            if (unconfirmed) {
+                throw new Error("WxPusher did not confirm acceptance for all recipients");
             }
 
             return okMsg;
