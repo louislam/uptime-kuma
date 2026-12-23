@@ -3421,6 +3421,7 @@ export default {
             processing: false,
             monitor: {
                 notificationIDList: {},
+                config: {},
                 // Do not add default value here, please check init() method
             },
             domainExpiryUnsupportedReason: null,
@@ -4122,6 +4123,11 @@ message HealthCheckResponse {
                         }
 
                         this.monitor = res.monitor;
+
+                        // Ensure config exists for monitors created before this field was added
+                        if (!this.monitor.config) {
+                            this.monitor.config = {};
+                        }
 
                         if (this.isClone) {
                             /*
