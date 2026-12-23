@@ -145,6 +145,5 @@ test.describe("Public status page", () => {
 
         expect(badge.status()).toBe(200);
         expect(await badge.text()).toContain("Uptime (1h)");
-
     });
 });
