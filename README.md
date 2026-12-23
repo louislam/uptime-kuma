@@ -47,7 +47,7 @@ curl -o compose.yaml https://raw.githubusercontent.com/louislam/uptime-kuma/mast
 docker compose up -d
 ```
 
-Uptime Kuma is now running on all network interfaces (e.g. http://localhost:3001 or http://your-ip:3001).
+Uptime Kuma is now running on all network interfaces (e.g. <http://localhost:3001> or http://your-ip:3001).
 
 > [!WARNING]
 > File Systems like **NFS** (Network File System) are **NOT** supported. Please map to a local directory or volume.
