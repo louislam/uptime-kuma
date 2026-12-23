@@ -111,6 +111,8 @@
     "Subprotocol(s)": "Subprotocol(s)",
     "maxRedirectDescription": "Maximum number of redirects to follow. Set to 0 to disable redirects.",
     "Upside Down Mode": "Upside Down Mode",
+    "Notify Other Down Monitors": "Notify Other Down Monitors",
+    "notifyOtherDownMonitorsDescription": "Include a list of other monitors that are currently down in the notification message.",
     "Max. Redirects": "Max. Redirects",
     "saveResponseForNotifications": "Save HTTP Success Response for Notifications",
     "saveErrorResponseForNotifications": "Save HTTP Error Response for Notifications",

@@ -1892,6 +1892,21 @@
                                 </div>
                             </div>
 
+                            <div class="my-3 form-check">
+                                <input
+                                    id="notify-other-down-monitors"
+                                    v-model="monitor.config.notifyOtherDownMonitors"
+                                    class="form-check-input"
+                                    type="checkbox"
+                                />
+                                <label class="form-check-label" for="notify-other-down-monitors">
+                                    {{ $t("Notify Other Down Monitors") }}
+                                </label>
+                                <div class="form-text">
+                                    {{ $t("notifyOtherDownMonitorsDescription") }}
+                                </div>
+                            </div>
+
                             <div v-if="monitor.type === 'gamedig'" class="my-3 form-check">
                                 <input
                                     id="gamedig-guess-port"
@@ -3378,7 +3393,9 @@ const monitorDefaults = {
     ntpStratumThreshold: 5,
     ntpTimeOffsetThreshold: 1000,
     ntpRootDispersionThreshold: 500,
-    config: {},
+    config: {
+        notifyOtherDownMonitors: false,
+    },
 };
 
 export default {
