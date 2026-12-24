@@ -8,16 +8,22 @@
             :required="true"
             :readonly="controller ? 'readonly' : undefined"
         />
-        <button type="button" class="btn btn-outline-primary" @click="controller ? cancel() : authorize()">
+        <button
+            v-if="canConnect"
+            type="button"
+            class="btn btn-outline-primary"
+            @click="controller ? cancel() : authorize()"
+        >
             {{ controller ? $t("Cancel") : $t("meowpushConnect") }}
         </button>
         <a v-if="authURL" :href="authURL" target="_blank" rel="noopener noreferrer" class="ms-2">
             {{ $t("meowpushConnect") }}
         </a>
         <p v-if="failed" role="alert" class="text-danger mt-2">{{ $t("meowpushError") }}</p>
-        <i18n-t tag="div" keypath="meowpushHelp" class="form-text">
+        <i18n-t tag="div" :keypath="canConnect ? 'meowpushHelp' : 'meowpushManualHelp'" class="form-text">
             <a
                 :href="`https://docs.meowpush.com/${$i18n.locale.startsWith('zh') || $i18n.locale === 'yue' ? 'zh' : 'en'}/applications/`"
+                class="text-nowrap"
                 target="_blank"
                 rel="noopener noreferrer"
             >
@@ -41,13 +47,13 @@
 </template>
 
 <script>
-import { connect } from "@azurdream/meowpush-app-connect";
+import { connect, isConnectSupported } from "@azurdream/meowpush-app-connect";
 import HiddenInput from "../HiddenInput.vue";
 
 export default {
     components: { HiddenInput },
     data() {
-        return { controller: null, authURL: "", failed: false };
+        return { canConnect: isConnectSupported(), controller: null, authURL: "", failed: false };
     },
     mounted() {
         this.$parent.$refs.modal.addEventListener("hide.bs.modal", this.cancel);
