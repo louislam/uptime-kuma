@@ -113,6 +113,8 @@
     "Upside Down Mode": "Upside Down Mode",
     "Notify Other Down Monitors": "Notify Other Down Monitors",
     "notifyOtherDownMonitorsDescription": "Include a list of other monitors that are currently down in the notification message.",
+    "Include in Other Down Monitors List": "Include in Other Down Monitors List",
+    "includeInOtherDownMonitorsDescription": "Include this monitor in the list of other down monitors in other monitors' notifications.",
     "Max. Redirects": "Max. Redirects",
     "saveResponseForNotifications": "Save HTTP Success Response for Notifications",
     "saveErrorResponseForNotifications": "Save HTTP Error Response for Notifications",

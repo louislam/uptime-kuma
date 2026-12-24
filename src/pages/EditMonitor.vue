@@ -1907,6 +1907,21 @@
                                 </div>
                             </div>
 
+                            <div class="my-3 form-check">
+                                <input
+                                    id="include-in-other-down-monitors"
+                                    v-model="monitor.config.includeInOtherDownMonitors"
+                                    class="form-check-input"
+                                    type="checkbox"
+                                />
+                                <label class="form-check-label" for="include-in-other-down-monitors">
+                                    {{ $t("Include in Other Down Monitors List") }}
+                                </label>
+                                <div class="form-text">
+                                    {{ $t("includeInOtherDownMonitorsDescription") }}
+                                </div>
+                            </div>
+
                             <div v-if="monitor.type === 'gamedig'" class="my-3 form-check">
                                 <input
                                     id="gamedig-guess-port"
@@ -3395,6 +3410,7 @@ const monitorDefaults = {
     ntpRootDispersionThreshold: 500,
     config: {
         notifyOtherDownMonitors: false,
+        includeInOtherDownMonitors: true,
     },
 };
 

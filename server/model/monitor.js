@@ -1641,13 +1641,13 @@ class Monitor extends BeanModel {
         const server = UptimeKumaServer.getInstance();
         const monitors = server.monitorList;
 
-        for (const [id, mon] of Object.entries(monitors)) {
+        for (const [, mon] of Object.entries(monitors)) {
             if (mon.id === monitor.id) {
                 continue; // skip the one that triggered the notification
             }
-            const tags = await mon.getTags();
-            if (tags.some(tag => tag.name === "notify_ignore")) {
-                continue; // skip any which have a notify_ignore tag on it
+            // Skip monitors that opted out of being listed in other down monitors
+            if (!mon.getConfigValue("includeInOtherDownMonitors", true)) {
+                continue;
             }
             const heartbeat = await Monitor.getPreviousHeartbeat(mon.id);
             if (heartbeat && heartbeat.status === 0) {

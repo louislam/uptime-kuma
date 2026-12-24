@@ -7,6 +7,7 @@ import { z } from "zod";
 export const monitorConfigSchema = z.object({
     systemServiceName: z.string().max(255).optional(),
     notifyOtherDownMonitors: z.boolean().optional(),
+    includeInOtherDownMonitors: z.boolean().optional(),
 });
 
 export type MonitorConfig = z.infer<typeof monitorConfigSchema>;
