@@ -1810,5 +1810,19 @@
     "opushLevelActive": "Actif",
     "opushLevelTimeSensitive": "Sensible au temps (franchit la mise au point",
     "opushGroup": "Groupe",
-    "opushSoundDescription": "Facultatif. Un nom de son, tel que carillon ou alarme. Laissez vide pour utiliser le son par défaut de l’application."
+    "opushSoundDescription": "Facultatif. Un nom de son, tel que carillon ou alarme. Laissez vide pour utiliser le son par défaut de l’application.",
+    "showDomainExpiry": "Afficher l’expiration du domaine",
+    "gamedigGuildId": "ID du serveur",
+    "meowpushGroupHelp": "Regrouper les notifications associées (jusqu’à 64 caractères).",
+    "meowpushPurpose": "Recevez des alertes de surveillance et des notifications de rétablissement.",
+    "meowpushHelp": "Connectez-vous pour autoriser Uptime Kuma ou collez une clé d’application MeowPush existante. {0",
+    "meowpushLearnMore": "En savoir plus",
+    "meowpushError": "Impossible de se connecter à MeowPush. Réessayez ou collez votre clé d’application.",
+    "teampagerWebhookURLDescription": "Copiez-le depuis TeamPager, Organisation → Intégrations. Pour paginer un tableau spécifique, utilisez l’adresse indiquée pour ce tableau.",
+    "teampagerWebhookSecret": "Secret Webhook",
+    "teampagerWebhookSecretDescription": "Affiché une fois dans TeamPager, Organisation → Intégrations → Secret Webhook. Il commence par tpwh_.",
+    "selfpingApiKeyDescription": "SelfPing envoie uniquement le numéro de téléphone qui a créé la clé. Créez-en un {here}.",
+    "meowpushName": "MeowPush",
+    "meowpushKey": "Touche à enfoncer",
+    "meowpushConnect": "Connection MeowPush"
 }

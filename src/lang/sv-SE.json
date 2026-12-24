@@ -1762,5 +1762,19 @@
     "kudosityApiKeyDescription": "Din API-nyckel för Kudosity V2. Du hittar den i Kudosity-appen {here}, under Inställningar > API-inställningar.",
     "kudositySender": "Avsändare",
     "kudositySenderDescription": "Ett virtuellt nummer eller ett avsändar-ID som tilldelats ditt Kudosity-konto för destinationslandet.",
-    "kudosityRecipientDescription": "Ett eller flera mobilnummer i internationellt format, separerade med kommatecken (till exempel 61400000000). Mellanslag, inledande plustecken (+) samt internationella prefix (00 eller 0011) tas bort; om ett nummer är ogiltigt avbryts aviseringen och ett felmeddelande visas."
+    "kudosityRecipientDescription": "Ett eller flera mobilnummer i internationellt format, separerade med kommatecken (till exempel 61400000000). Mellanslag, inledande plustecken (+) samt internationella prefix (00 eller 0011) tas bort; om ett nummer är ogiltigt avbryts aviseringen och ett felmeddelande visas.",
+    "showDomainExpiry": "Visa domänens utgångsdatum",
+    "gamedigGuildId": "Server-ID",
+    "meowpushName": "MeowPush",
+    "meowpushKey": "Push-nyckel",
+    "meowpushGroupHelp": "Gruppera relaterade notiser (högst 64 tecken).",
+    "meowpushConnect": "Anslut MeowPush",
+    "meowpushPurpose": "Ta emot övervakningsvarningar och meddelanden om återställning.",
+    "meowpushHelp": "Anslut för att auktorisera Uptime Kuma, eller klistra in en befintlig applikationsnyckel för MeowPush. {0}",
+    "meowpushLearnMore": "Läs mer",
+    "meowpushError": "Kunde inte ansluta till MeowPush. Försök igen eller klistra in din applikationsnyckel.",
+    "teampagerWebhookURLDescription": "Kopiera den från TeamPager, under Organisation → Integrationer. För att skicka ett anrop till en specifik tavla använder du den adress som visas för den tavlan.",
+    "teampagerWebhookSecret": "Webhook-hemlighet",
+    "teampagerWebhookSecretDescription": "Visas en gång i TeamPager, under Organisation → Integrationer → Webhook-hemlighet. Den börjar med tpwh_.",
+    "selfpingApiKeyDescription": "SelfPing skickar endast SMS till det telefonnummer som skapade nyckeln. Skapa en {here}."
 }
