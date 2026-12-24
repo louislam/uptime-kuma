@@ -31,6 +31,8 @@ class HomeAssistant extends NotificationProvider {
                         data: {
                             name: monitorJSON?.name,
                             status: heartbeatJSON?.status,
+                            ttl: 0,
+                            priority: "high",
                             channel: "Uptime Kuma",
                             icon_url: "https://github.com/louislam/uptime-kuma/blob/master/public/icon.png?raw=true",
                         },
