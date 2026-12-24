@@ -57,7 +57,8 @@ class RadiusClient {
             // Encode packet
             let encodedPacket;
             try {
-                encodedPacket = radius.encode(packet);
+                // Message-Authenticator lets servers that require it (BlastRADIUS, CVE-2024-3596) accept the request
+                encodedPacket = radius.encode({ ...packet, add_message_authenticator: true });
             } catch (error) {
                 return reject(new Error(`RADIUS packet encoding failed: ${error.message}`));
             }
@@ -134,6 +135,9 @@ class RadiusClient {
 
                 let response;
                 try {
+                    if (!radius.verify_response({ response: msg, request: encodedPacket, secret: secret })) {
+                        return reject(new Error("RADIUS response failed authenticator check (wrong shared secret?)"));
+                    }
                     response = radius.decode({ packet: msg, secret: secret });
                 } catch (error) {
                     return reject(new Error(`RADIUS response decoding failed: ${error.message}`));
