@@ -22,14 +22,14 @@ class SMSC extends NotificationProvider {
 
             let getArray = [
                 "fmt=3",
-                "translit=" + notification.smscTranslit,
-                "login=" + notification.smscLogin,
-                "psw=" + notification.smscPassword,
-                "phones=" + notification.smscToNumber,
+                "translit=" + encodeURIComponent(notification.smscTranslit),
+                "login=" + encodeURIComponent(notification.smscLogin),
+                "psw=" + encodeURIComponent(notification.smscPassword),
+                "phones=" + encodeURIComponent(notification.smscToNumber),
                 "mes=" + encodeURIComponent(msg.replace(/[^\x00-\x7F]/g, "")),
             ];
             if (notification.smscSenderName !== "") {
-                getArray.push("sender=" + notification.smscSenderName);
+                getArray.push("sender=" + encodeURIComponent(notification.smscSenderName));
             }
 
             let resp = await axios.get(url + getArray.join("&"), config);
