@@ -1676,6 +1676,7 @@
     "kwtsmsTestModeDescription": "kwtSMS accepts the message but does not deliver it. Use it to check the setup, then turn it off.",
     "meowpushName": "MeowPush",
     "meowpushKey": "Push Key",
+    "meowpushManualHelp": "Paste your push key or set up HTTPS for one-click authorization. {0}",
     "meowpushGroupHelp": "Group related notifications together (up to 64 characters).",
     "meowpushConnect": "Connect MeowPush",
     "meowpushPurpose": "Receive monitor alerts and recovery notices.",

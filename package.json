@@ -164,7 +164,7 @@
     },
     "devDependencies": {
         "@actions/github": "~9.1.1",
-        "@azurdream/meowpush-app-connect": "~0.2.0",
+        "@azurdream/meowpush-app-connect": "~0.2.1",
         "@fortawesome/fontawesome-svg-core": "~1.2.36",
         "@fortawesome/free-regular-svg-icons": "~5.15.4",
         "@fortawesome/free-solid-svg-icons": "~5.15.4",
