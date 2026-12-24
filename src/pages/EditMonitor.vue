@@ -4145,6 +4145,15 @@ message HealthCheckResponse {
                             this.monitor.config = {};
                         }
 
+                        // Default values for other-down-monitors config keys so the UI
+                        // reflects the server-side defaults and explicit false values persist
+                        if (this.monitor.config.notifyOtherDownMonitors === undefined) {
+                            this.monitor.config.notifyOtherDownMonitors = false;
+                        }
+                        if (this.monitor.config.includeInOtherDownMonitors === undefined) {
+                            this.monitor.config.includeInOtherDownMonitors = true;
+                        }
+
                         if (this.isClone) {
                             /*
                              * Cloning a monitor will include properties that can not be posted to backend
@@ -4396,6 +4405,17 @@ message HealthCheckResponse {
             if (!this.isInputValid()) {
                 this.processing = false;
                 return;
+            }
+
+            // Ensure config keys have default values so they are persisted to the database
+            if (!this.monitor.config) {
+                this.monitor.config = {};
+            }
+            if (this.monitor.config.notifyOtherDownMonitors === undefined) {
+                this.monitor.config.notifyOtherDownMonitors = false;
+            }
+            if (this.monitor.config.includeInOtherDownMonitors === undefined) {
+                this.monitor.config.includeInOtherDownMonitors = true;
             }
 
             this.lowIntervalConfirmation.confirmed = false;
