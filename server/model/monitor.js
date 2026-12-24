@@ -1604,6 +1604,16 @@ class Monitor extends BeanModel {
                 }
             }
 
+            // Optionally add info about other down monitors to the notification message
+            if (monitor.getConfigValue("notifyOtherDownMonitors")) {
+                try {
+                    msg = await Monitor.addOtherDownMonitorsToMsg(monitor, msg);
+                } catch (e) {
+                    log.warn("monitor", "Failed to add other down monitors to message");
+                    log.warn("monitor", e);
+                }
+            }
+
             for (let notification of notificationList) {
                 try {
                     await Notification.send(
@@ -1618,6 +1628,37 @@ class Monitor extends BeanModel {
                 }
             }
         }
+    }
+
+    /**
+     * Add info about other down monitors to a notification message
+     * @param {Monitor} monitor The monitor that triggered the notification
+     * @param {string} msg The notification message to append to
+     * @returns {Promise<string>} The updated message
+     */
+    static async addOtherDownMonitorsToMsg(monitor, msg) {
+        let downMonitors = [];
+        const server = UptimeKumaServer.getInstance();
+        const monitors = server.monitorList;
+
+        for (const [, mon] of Object.entries(monitors)) {
+            if (mon.id === monitor.id) {
+                continue; // skip the one that triggered the notification
+            }
+            // Skip monitors that opted out of being listed in other down monitors
+            if (!mon.getConfigValue("includeInOtherDownMonitors", true)) {
+                continue;
+            }
+            const heartbeat = await Monitor.getPreviousHeartbeat(mon.id);
+            if (heartbeat && heartbeat.status === 0) {
+                downMonitors.push(`${mon.name} (${mon.url})`);
+            }
+        }
+
+        if (downMonitors.length > 0) {
+            msg += `\n\n🔴 Other monitors down:\n- ${downMonitors.join("\n- ")}`;
+        }
+        return msg;
     }
 
     /**
