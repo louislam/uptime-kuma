@@ -1044,6 +1044,75 @@ describe("GlobalpingMonitorType", () => {
         });
     });
 
+    describe("failure source", () => {
+        const checks = {
+            ping: {
+                createMeasurement: createPingMeasurement,
+                monitor: { hostname: "example.com", location: "Europe", ping_count: 3, protocol: "ICMP" },
+            },
+            http: {
+                createMeasurement: createHttpMeasurement,
+                monitor: {
+                    url: "https://example.com",
+                    location: "Europe",
+                    method: "GET",
+                    accepted_statuscodes_json: JSON.stringify(["200-299"]),
+                    headers: null,
+                },
+            },
+            dns: {
+                createMeasurement: createDnsMeasurement,
+                monitor: { hostname: "example.com", location: "Europe", dns_resolve_type: "A", port: 53 },
+            },
+        };
+
+        const cases = [
+            { check: "ping", failureSource: "internal", inconclusive: true },
+            { check: "ping", failureSource: "resolver", inconclusive: true },
+            { check: "ping", failureSource: "target", inconclusive: false },
+            { check: "ping", failureSource: undefined, inconclusive: false },
+            { check: "http", failureSource: "internal", inconclusive: true },
+            { check: "http", failureSource: "resolver", inconclusive: true },
+            { check: "http", failureSource: "target", inconclusive: false },
+            { check: "http", failureSource: undefined, inconclusive: false },
+            { check: "dns", failureSource: "internal", inconclusive: true },
+            { check: "dns", failureSource: "resolver", inconclusive: false },
+            { check: "dns", failureSource: "target", inconclusive: false },
+            { check: "dns", failureSource: undefined, inconclusive: false },
+        ];
+
+        for (const { check, failureSource, inconclusive } of cases) {
+            test(`${check} failure with source ${failureSource} is ${inconclusive ? "inconclusive" : "a failure"}`, async () => {
+                const monitorType = new GlobalpingMonitorType("test-agent/1.0");
+                const mockClient = createGlobalpingClientMock();
+                const measurement = checks[check].createMeasurement();
+                const result = measurement.results[0].result;
+                result.status = "failed";
+                result.rawOutput = "Probe output";
+                result.failureSource = failureSource;
+
+                mockClient.createMeasurement.mock.mockImplementation(() =>
+                    createMockResponse({ id: "2g8T7V3OwXG3JV6Y10011zF2v" })
+                );
+                mockClient.awaitMeasurement.mock.mockImplementation(() => createMockResponse(measurement));
+
+                const heartbeat = { status: PENDING, msg: "" };
+
+                await assert.rejects(
+                    monitorType[check](mockClient, { ...checks[check].monitor }, heartbeat, true, createRedbeanMock()),
+                    (error) => {
+                        const expectedText = inconclusive
+                            ? `Inconclusive (${failureSource} failure): Probe output`
+                            : "Failed: Probe output";
+                        assert.ok(error.message.endsWith(` : ${expectedText}`), error.message);
+                        assert.strictEqual(error.inconclusive === true, inconclusive);
+                        return true;
+                    }
+                );
+            });
+        }
+    });
+
     describe("helper methods", () => {
         test("formatProbeLocation should format location correctly", () => {
             const monitorType = new GlobalpingMonitorType("test-agent/1.0");
