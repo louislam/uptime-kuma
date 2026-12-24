@@ -266,6 +266,7 @@ export default {
                 pinglet: "Pinglet",
                 pushbullet: "Pushbullet",
                 PushByTechulus: "Push by Techulus",
+                Pushmark: "Pushmark",
                 pushover: "Pushover",
                 pushy: "Pushy",
                 signalgrid: "Signalgrid",
