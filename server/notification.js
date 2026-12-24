@@ -60,6 +60,7 @@ const Plivo = require("./notification-providers/plivo");
 const PromoSMS = require("./notification-providers/promosms");
 const Pushbullet = require("./notification-providers/pushbullet");
 const PushDeer = require("./notification-providers/pushdeer");
+const Pushmark = require("./notification-providers/pushmark");
 const Pushover = require("./notification-providers/pushover");
 const PushPlus = require("./notification-providers/pushplus");
 const Pushy = require("./notification-providers/pushy");
@@ -195,6 +196,7 @@ class Notification {
             new Pumble(),
             new Pushbullet(),
             new PushDeer(),
+            new Pushmark(),
             new Pushover(),
             new PushPlus(),
             new Pushy(),

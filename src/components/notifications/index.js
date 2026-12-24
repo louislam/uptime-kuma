@@ -60,6 +60,7 @@ import PromoSMS from "./PromoSMS.vue";
 import Pumble from "./Pumble.vue";
 import Pushbullet from "./Pushbullet.vue";
 import PushDeer from "./PushDeer.vue";
+import Pushmark from "./Pushmark.vue";
 import Pushover from "./Pushover.vue";
 import PushPlus from "./PushPlus.vue";
 import Pushy from "./Pushy.vue";
@@ -185,6 +186,7 @@ const NotificationFormList = {
     pushbullet: Pushbullet,
     PushByTechulus: TechulusPush,
     PushDeer: PushDeer,
+    Pushmark: Pushmark,
     pushover: Pushover,
     PushPlus: PushPlus,
     pushy: Pushy,
