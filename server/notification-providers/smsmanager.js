@@ -19,10 +19,10 @@ class SMSManager extends NotificationProvider {
                 gateway: notification.messageType,
             };
             let config = this.getAxiosConfigWithProxy({});
-            await axios.get(
-                `${url}?apikey=${data.apikey}&message=${data.message}&number=${data.number}&gateway=${data.messageType}`,
-                config
-            );
+            const query = Object.entries(data)
+                .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+                .join("&");
+            await axios.get(`${url}?${query}`, config);
             return okMsg;
         } catch (error) {
             this.throwGeneralAxiosError(error);

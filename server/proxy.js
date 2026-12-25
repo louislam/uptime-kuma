@@ -1,3 +1,4 @@
+const net = require("net");
 const { R } = require("redbean-node");
 const { HttpProxyAgent } = require("http-proxy-agent");
 const { HttpsProxyAgent } = require("https-proxy-agent");
@@ -21,7 +22,7 @@ class Proxy {
         let bean;
 
         if (proxyID) {
-            bean = await R.findOne("proxy", " id = ? AND user_id = ? ", [proxyID, userID]);
+            bean = await R.findOne("proxy", " id = ? ", [proxyID]);
 
             if (!bean) {
                 throw new Error("proxy not found");
@@ -55,7 +56,7 @@ class Proxy {
         await R.store(bean);
 
         if (proxy.applyExisting) {
-            await applyProxyEveryMonitor(bean.id, userID);
+            await applyProxyEveryMonitor(bean.id);
         }
 
         return bean;
@@ -64,11 +65,10 @@ class Proxy {
     /**
      * Deletes proxy with given id and removes it from monitors
      * @param {number} proxyID ID of proxy to delete
-     * @param {number} userID ID of proxy owner
      * @returns {Promise<void>}
      */
-    static async delete(proxyID, userID) {
-        const bean = await R.findOne("proxy", " id = ? AND user_id = ? ", [proxyID, userID]);
+    static async delete(proxyID) {
+        const bean = await R.findOne("proxy", " id = ? ", [proxyID]);
 
         if (!bean) {
             throw new Error("proxy not found");
@@ -100,7 +100,9 @@ class Proxy {
             cookies: { jar },
         };
 
-        const proxyUrl = new URL(`${proxy.protocol}://${proxy.host}:${proxy.port}`);
+        // An IPv6 address must be written in brackets inside a URL
+        const host = net.isIPv6(proxy.host) ? `[${proxy.host}]` : proxy.host;
+        const proxyUrl = new URL(`${proxy.protocol}://${host}:${proxy.port}`);
 
         if (proxy.auth) {
             proxyUrl.username = proxy.username;
@@ -142,6 +144,8 @@ class Proxy {
                         rejectUnauthorized: httpsAgentOptions.rejectUnauthorized,
                     },
                 });
+                // socks-proxy-agent connects to the URL's hostname, which keeps the brackets of an IPv6 address
+                agent.proxy.host = agent.proxy.host.replace(/^\[|\]$/g, "");
 
                 httpAgent = agent;
                 httpsAgent = agent;
@@ -179,12 +183,11 @@ class Proxy {
 /**
  * Applies given proxy id to monitors
  * @param {number} proxyID ID of proxy to apply
- * @param {number} userID ID of proxy owner
  * @returns {Promise<void>}
  */
-async function applyProxyEveryMonitor(proxyID, userID) {
+async function applyProxyEveryMonitor(proxyID) {
     // Find all monitors with id and proxy id
-    const monitors = await R.getAll("SELECT id, proxy_id FROM monitor WHERE user_id = ?", [userID]);
+    const monitors = await R.getAll("SELECT id, proxy_id FROM monitor");
 
     // Update proxy id not match with given proxy id
     for (const monitor of monitors) {

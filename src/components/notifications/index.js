@@ -25,25 +25,32 @@ import Gotify from "./Gotify.vue";
 import GrafanaOncall from "./GrafanaOncall.vue";
 import GtxMessaging from "./GtxMessaging.vue";
 import HomeAssistant from "./HomeAssistant.vue";
+import Indigo from "./Indigo.vue";
 import HeiiOnCall from "./HeiiOnCall.vue";
 import Keep from "./Keep.vue";
 import Kook from "./Kook.vue";
+import Kudosity from "./Kudosity.vue";
+import Kwtsms from "./Kwtsms.vue";
 import Line from "./Line.vue";
 import LunaSea from "./LunaSea.vue";
+import MeowPush from "./MeowPush.vue";
 import Matrix from "./Matrix.vue";
 import Mattermost from "./Mattermost.vue";
 import NextcloudTalk from "./NextcloudTalk.vue";
 import Nostr from "./Nostr.vue";
 import NotifyApp from "./NotifyApp.vue";
 import Ntfy from "./Ntfy.vue";
+import Opush from "./Opush.vue";
 import Octopush from "./Octopush.vue";
 import OneChat from "./OneChat.vue";
 import OneBot from "./OneBot.vue";
 import Onesender from "./Onesender.vue";
 import Ooredoo from "./Ooredoo.vue";
 import Opsgenie from "./Opsgenie.vue";
+import OpsiMate from "./OpsiMate.vue";
 import JiraServiceManagement from "./JiraServiceManagement.vue";
 import PagerDuty from "./PagerDuty.vue";
+import TeamPager from "./TeamPager.vue";
 import FlashDuty from "./FlashDuty.vue";
 import Flowtriq from "./Flowtriq.vue";
 import PagerTree from "./PagerTree.vue";
@@ -69,12 +76,14 @@ import Squadcast from "./Squadcast.vue";
 import SMSEagle from "./SMSEagle.vue";
 import Stackfield from "./Stackfield.vue";
 import STMP from "./SMTP.vue";
+import MicrosoftGraph from "./MicrosoftGraph.vue";
 import Teams from "./Teams.vue";
 import TechulusPush from "./TechulusPush.vue";
 import Telegram from "./Telegram.vue";
 import Teltonika from "./Teltonika.vue";
 import Telnyx from "./Telnyx.vue";
 import Threema from "./Threema.vue";
+import Trigv from "./Trigv.vue";
 import Twilio from "./Twilio.vue";
 import Webhook from "./Webhook.vue";
 import WeCom from "./WeCom.vue";
@@ -83,6 +92,7 @@ import ZohoCliq from "./ZohoCliq.vue";
 import Splunk from "./Splunk.vue";
 import SpugPush from "./SpugPush.vue";
 import SevenIO from "./SevenIO.vue";
+import SelfPing from "./SelfPing.vue";
 import Whapi from "./Whapi.vue";
 import WAHA from "./WAHA.vue";
 import Whatsapp360messenger from "./360messenger.vue";
@@ -139,25 +149,32 @@ const NotificationFormList = {
     gotify: Gotify,
     GrafanaOncall: GrafanaOncall,
     HomeAssistant: HomeAssistant,
+    Indigo: Indigo,
     HeiiOnCall: HeiiOnCall,
     Keep: Keep,
     Kook: Kook,
+    kudosity: Kudosity,
+    kwtsms: Kwtsms,
     line: Line,
     lunasea: LunaSea,
+    meowpush: MeowPush,
     matrix: Matrix,
     mattermost: Mattermost,
     nextcloudtalk: NextcloudTalk,
     nostr: Nostr,
     notifyapp: NotifyApp,
     ntfy: Ntfy,
+    opush: Opush,
     octopush: Octopush,
     OneChat: OneChat,
     OneBot: OneBot,
     Onesender: Onesender,
     Ooredoo: Ooredoo,
     Opsgenie: Opsgenie,
+    OpsiMate: OpsiMate,
     JiraServiceManagement: JiraServiceManagement,
     PagerDuty: PagerDuty,
+    TeamPager: TeamPager,
     FlashDuty: FlashDuty,
     Flowtriq: Flowtriq,
     PagerTree: PagerTree,
@@ -183,12 +200,14 @@ const NotificationFormList = {
     squadcast: Squadcast,
     SMSEagle: SMSEagle,
     smtp: STMP,
+    MicrosoftGraph: MicrosoftGraph,
     stackfield: Stackfield,
     teams: Teams,
     telegram: Telegram,
     Teltonika: Teltonika,
     telnyx: Telnyx,
     threema: Threema,
+    trigv: Trigv,
     twilio: Twilio,
     Splunk: Splunk,
     SpugPush: SpugPush,
@@ -198,6 +217,7 @@ const NotificationFormList = {
     ServerChan: ServerChan,
     ZohoCliq: ZohoCliq,
     SevenIO: SevenIO,
+    selfping: SelfPing,
     whapi: Whapi,
     evolution: Evolution,
     openwa: OpenWa,

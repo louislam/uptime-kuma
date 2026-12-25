@@ -30,21 +30,24 @@ const tables = [
 ];
 
 exports.up = async function (knex) {
+    // MySQL/MariaDB only accept a foreign key between columns with the same collation. better_auth_user.id
+    // carries the collation of the server that created it, while these tables may be older, so reuse it.
+    let collation = null;
+    if (knex.client.dialect !== "sqlite3") {
+        const [columns] = await knex.raw(
+            "SELECT COLLATION_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'better_auth_user' AND COLUMN_NAME = 'id'"
+        );
+        collation = columns[0]?.COLLATION_NAME ?? null;
+    }
+
     for (const table of tables) {
         try {
             await knex.schema.alterTable(table.name, (t) => {
                 t.dropForeign("user_id");
             });
         } catch (error) {
-            // Not sure why it only happens on Ubuntu 22.04 + Node.js 26
-            // Error: Can't DROP 'docker_host_user_id_foreign'; check that column/key exists
-            console.error(`Error dropping foreign key for table ${table.name}:`, error);
-
-            const columns = await knex(table.name).columnInfo();
-            console.error(`Schema for ${table.name}:`, JSON.stringify(columns, null, 2));
-
-            // Try to ignore it, because the foreign key not existing, we can just drop user_id
-            // throw error;
+            // MySQL ignores the inline REFERENCES in the legacy patch SQL, so there is no constraint to drop
+            console.warn(`Warning: MySQL has no foreign key to drop on ${table.name}.user_id (${error.message})`);
         }
 
         await knex.schema.alterTable(table.name, (t) => {
@@ -52,7 +55,10 @@ exports.up = async function (knex) {
         });
 
         await knex.schema.alterTable(table.name, (t) => {
-            t.string("user_id", 255).nullable();
+            const userID = t.string("user_id", 255).nullable();
+            if (collation) {
+                userID.collate(collation);
+            }
         });
 
         await knex.schema.alterTable(table.name, (t) => {

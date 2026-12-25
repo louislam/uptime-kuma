@@ -2,7 +2,7 @@ const { BeanModel } = require("redbean-node/dist/bean-model");
 const { R } = require("redbean-node");
 const { log, TYPES_WITH_DOMAIN_EXPIRY_SUPPORT_VIA_FIELD } = require("../../src/util");
 const { parse: parseTld } = require("tldts");
-const { setting, setSetting } = require("../util-server");
+const { setting, setSetting } = require("../util");
 const { Notification } = require("../notification");
 const TranslatableError = require("../translatable-error");
 const dayjs = require("dayjs");
@@ -187,6 +187,28 @@ class DomainExpiry extends BeanModel {
     }
 
     static parseTld = parseTld;
+
+    /**
+     * Read remaining domain registration time from the cached RDAP result.
+     * @param {Monitor} monitor Monitor whose target domain should be used
+     * @returns {Promise<number | undefined>} Remaining days, when known
+     */
+    static async getCachedDaysRemaining(monitor) {
+        const target = monitor[TYPES_WITH_DOMAIN_EXPIRY_SUPPORT_VIA_FIELD[monitor.type]];
+        if (typeof target !== "string" || !target) {
+            return;
+        }
+
+        const { domain, isIcann } = parseTld(target);
+        if (!domain || !isIcann) {
+            return;
+        }
+
+        const cached = await DomainExpiry.findByName(domain);
+        if (cached?.expiry && dayjs.utc(cached.expiry).isValid()) {
+            return cached.daysRemaining;
+        }
+    }
 
     /**
      * @typedef {import("tldts-core").IResult} DomainComponents

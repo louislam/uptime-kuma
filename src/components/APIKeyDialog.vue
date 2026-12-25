@@ -96,7 +96,7 @@ export default {
         Datepicker,
     },
     props: {},
-    // emits: [ "added" ],
+    emits: ["keyAdded"],
     data() {
         return {
             keyaddmodal: null,
@@ -149,6 +149,7 @@ export default {
                     this.clearKey = res.key;
                     this.keymodal.show();
                     this.clearForm();
+                    this.$emit("keyAdded");
                 } else {
                     this.$root.toastError(res.msg);
                 }
@@ -172,6 +173,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+/* eslint-disable vue-scoped-css/no-unused-selector -- classes come from parents or dynamic bindings */
 @import "../assets/vars.scss";
 
 .dark {
