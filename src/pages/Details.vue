@@ -387,7 +387,23 @@
             </div>
 
             <Confirm ref="confirmPause" :yes-text="$t('Yes')" :no-text="$t('No')" @yes="pauseMonitor">
-                {{ $t("pauseMonitorMsg") }}
+                <div v-if="monitor && monitor.type === 'group'">
+                    <div>{{ $t("pauseMonitorMsg") }}</div>
+                    <div v-if="hasChildren" class="form-check">
+                        <input
+                            id="pause-children-checkbox"
+                            v-model="pauseChildrenMonitors"
+                            class="form-check-input"
+                            type="checkbox"
+                        />
+                        <label class="form-check-label" for="pause-children-checkbox">
+                            {{ $t("pauseChildrenMonitors", childrenCount) }}
+                        </label>
+                    </div>
+                </div>
+                <div v-else>
+                    {{ $t("pauseMonitorMsg") }}
+                </div>
             </Confirm>
 
             <Confirm
@@ -501,6 +517,7 @@ export default {
                 code: "",
             },
             deleteChildrenMonitors: false,
+            pauseChildrenMonitors: false,
             // Full monitor loaded on demand: the dashboard list only carries its summary fields
             fetchedMonitor: null,
         };
@@ -685,6 +702,7 @@ export default {
          * @returns {void}
          */
         pauseDialog() {
+            this.pauseChildrenMonitors = false;
             this.$refs.confirmPause.show();
         },
 
@@ -706,7 +724,7 @@ export default {
          * @returns {void}
          */
         pauseMonitor() {
-            this.$root.getSocket().emit("pauseMonitor", this.monitor.id, (res) => {
+            this.$root.getSocket().emit("pauseMonitor", this.monitor.id, this.monitor.type === "group" && this.pauseChildrenMonitors, (res) => {
                 if (res.ok) {
                     this.setFetchedMonitorActive(false);
                 }
