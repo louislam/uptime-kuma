@@ -262,11 +262,7 @@
 
                     <div v-if="tlsInfo" class="col-12 col-sm col row d-flex align-items-center d-sm-block">
                         <h4 class="col-4 col-sm-12">{{ $t("Cert Exp.") }}</h4>
-                        <p class="col-4 col-sm-12 mb-0 mb-sm-2">
-                            (
-                            <Datetime :value="tlsInfo.certInfo.validTo" date-only />
-                            )
-                        </p>
+                        <p class="col-4 col-sm-12 mb-0 mb-sm-2">({{ $root.date(tlsInfo.certInfo.validTo ?? null) }})</p>
                         <span class="col-4 col-sm-12 num">
                             <a href="#" @click.prevent="toggleCertInfoBox = !toggleCertInfoBox">
                                 {{ $t("days", tlsInfo.certInfo.daysRemaining) }}
@@ -281,11 +277,7 @@
                     </div>
                     <div v-if="domainInfo" class="col-12 col-sm col row d-flex align-items-center d-sm-block">
                         <h4 class="col-4 col-sm-12">{{ $t("labelDomainExpiry") }}</h4>
-                        <p class="col-4 col-sm-12 mb-0 mb-sm-2">
-                            (
-                            <Datetime :value="domainInfo.expiresOn" date-only />
-                            )
-                        </p>
+                        <p class="col-4 col-sm-12 mb-0 mb-sm-2">({{ $root.date(domainInfo.expiresOn ?? null) }})</p>
                         <span class="col-4 col-sm-12 num">
                             {{ $t("days", domainInfo.daysRemaining) }}
                         </span>
