@@ -30,7 +30,7 @@ describe("Faraz SMS notification provider", () => {
 
         assert.strictEqual(result, "Sent Successfully.");
         assert.strictEqual(requests.length, 1);
-        assert.strictEqual(requests[0].url, "https://api.iranpayamak.com/ws/v1/sms/simple");
+        assert.strictEqual(requests[0].url, "https://api.farazsms.com/ws/v1/sms/simple");
         assert.deepStrictEqual(requests[0].config.headers, {
             "Api-Key": "test-api-key-123",
             "Content-Type": "application/json",

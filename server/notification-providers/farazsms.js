@@ -9,7 +9,7 @@ class FarazSMS extends NotificationProvider {
      */
     async send(notification, msg, monitorJSON = null, heartbeatJSON = null) {
         const okMsg = "Sent Successfully.";
-        const url = "https://api.iranpayamak.com/ws/v1/sms/simple";
+        const url = "https://api.farazsms.com/ws/v1/sms/simple";
 
         try {
             const apiKey = (notification.farazsmsApiKey || "").trim();

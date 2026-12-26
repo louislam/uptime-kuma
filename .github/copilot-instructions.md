@@ -41,6 +41,7 @@ Warning: Only maintainers of Uptime Kuma can use these instructions. Other contr
    ```bash
    npm run lint         # ESLint + Stylelint
    npm run lint:prod    # For production (zero warnings)
+   npm run typecheck    # tsc over server/**/*.ts (tsconfig.server.json)
    ```
 
 3. **Build Frontend**:
@@ -95,6 +96,7 @@ npm run dev  # Frontend on port 3000, backend on port 3001
 ├── vite.config.mjs     Vite build/dev config
 ├── playwright.config.js  Playwright test config
 ├── tsconfig.json       TypeScript config
+├── tsconfig.server.json  Server type-check config
 ├── dist/               Frontend build output (gitignored)
 ├── data/               App data directory (gitignored)
 ├── public/             Static frontend assets
@@ -118,7 +120,8 @@ npm run dev  # Frontend on port 3000, backend on port 3001
 - **.eslintrc.js**: ESLint rules (4 spaces, double quotes, JSDoc required)
 - **.stylelintrc**: Stylelint rules (4 spaces indentation)
 - **.editorconfig**: Editor settings (4 spaces, LF, UTF-8)
-- **tsconfig.json**: TypeScript config
+- **tsconfig.json**: Shared strict TypeScript base config
+- **tsconfig.server.json**: Server type check (`npm run typecheck`); no DOM types, `.js` modules are read but not checked
 - **.npmrc**: `legacy-peer-deps=true`, `min-release-age=7`
 - **.gitignore**: Excludes node_modules, dist, data, tmp, private
 

@@ -1,7 +1,7 @@
 import expressBasicAuth from "express-basic-auth";
 import dayjs from "dayjs";
 import { R } from "redbean-node";
-import type { Bean } from "redbean-node";
+import type { Bean } from "redbean-node/dist/bean";
 import type express from "express";
 import { log } from "../src/util";
 import { loginRateLimiter, apiRateLimiter } from "./rate-limiter";
