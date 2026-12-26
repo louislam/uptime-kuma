@@ -1783,5 +1783,19 @@
     "kudosityApiKeyDescription": "La tua chiave API Kudosity V2. Puoi trovarla nell'app Kudosity {qui}, alla voce Impostazioni > Impostazioni API.",
     "kudositySender": "Mittente",
     "kudositySenderDescription": "Un numero virtuale o un ID mittente assegnato al tuo account Kudosity per il paese di destinazione.",
-    "kudosityRecipientDescription": "Uno o più numeri di cellulare in formato internazionale, separati da una virgola (ad esempio 61400000000). Eventuali spazi, il simbolo \"+\" iniziale e i prefissi internazionali (00 o 0011) vengono rimossi; la presenza di un numero non valido interrompe l'invio dell'avviso, generando un errore."
+    "kudosityRecipientDescription": "Uno o più numeri di cellulare in formato internazionale, separati da una virgola (ad esempio 61400000000). Eventuali spazi, il simbolo \"+\" iniziale e i prefissi internazionali (00 o 0011) vengono rimossi; la presenza di un numero non valido interrompe l'invio dell'avviso, generando un errore.",
+    "showDomainExpiry": "Mostra scadenza del dominio",
+    "gamedigGuildId": "ID server",
+    "meowpushName": "MeowPush",
+    "meowpushKey": "Chiave Push",
+    "meowpushGroupHelp": "Raggruppa le notifiche correlate (fino a 64 caratteri).",
+    "meowpushConnect": "Collega MeowPush",
+    "meowpushPurpose": "Ricevi avvisi di monitoraggio e notifiche di ripristino.",
+    "meowpushHelp": "Effettua la connessione per autorizzare Uptime Kuma oppure incolla una chiave dell'applicazione MeowPush già esistente. {0}",
+    "meowpushLearnMore": "Altre info",
+    "meowpushError": "Impossibile connettersi a MeowPush. Riprova oppure incolla la chiave della tua applicazione.",
+    "teampagerWebhookURLDescription": "Copialo da TeamPager, in Organizzazione → Integrazioni. Per inviare una notifica a una specifica bacheca, utilizza l'indirizzo indicato per quella bacheca.",
+    "teampagerWebhookSecret": "Segreto del webhook",
+    "teampagerWebhookSecretDescription": "Visibile una sola volta in TeamPager, alla voce Organizzazione → Integrazioni → Segreto webhook. Inizia con tpwh_.",
+    "selfpingApiKeyDescription": "SelfPing invia messaggi di testo esclusivamente al numero di telefono che ha generato la chiave. Creane una {qui}."
 }

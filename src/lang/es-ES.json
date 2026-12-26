@@ -1499,5 +1499,13 @@
     "meowpushName": "MeowPush",
     "meowpushKey": "Clave push",
     "meowpushGroupHelp": "Agrupa las notificaciones relacionadas (hasta 64 caracteres).",
-    "meowpushConnect": "Conectar MeowPush"
+    "meowpushConnect": "Conectar MeowPush",
+    "meowpushPurpose": "Recibe alertas de los monitores y avisos de recuperación.",
+    "meowpushHelp": "Conecta para autoritzar Uptime Kuma o pega una clave de aplicación de MeowPush existente. {0}",
+    "meowpushLearnMore": "Más información",
+    "meowpushError": "No se ha podido conectar con MeowPush. Inténtalo de nuevo o pega tu clave de aplicación.",
+    "teampagerWebhookURLDescription": "Cópiala desde TeamPager, en Organización → Integraciones. Para enviar avisos a un tablero específico, utiliza la dirección que se muestra para ese tablero.",
+    "teampagerWebhookSecret": "Secreto del webhook",
+    "teampagerWebhookSecretDescription": "Se muestra una sola vez en TeamPager, en Organización → Integraciones → Secreto del webhook. Empieza por tpwh_.",
+    "selfpingApiKeyDescription": "SelfPing solo envía mensajes de texto al número de teléfono que creó la clave. Crea una {here}."
 }

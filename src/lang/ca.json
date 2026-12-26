@@ -1733,5 +1733,13 @@
     "meowpushName": "MeowPush",
     "meowpushKey": "Clau push",
     "meowpushGroupHelp": "Agrupa les notificacions relaciones (fins a 64 caràcters).",
-    "meowpushConnect": "Connecta MeowPush"
+    "meowpushConnect": "Connecta MeowPush",
+    "meowpushPurpose": "Rep alertes dels monitors i avisos de recuperació.",
+    "meowpushHelp": "Connecta per autoritzar Uptime Kuma o enganxa una clau d'aplicació de MeowPush existent. {0}",
+    "meowpushLearnMore": "Més informació",
+    "meowpushError": "No s'ha pogut connectar amb MeowPush. Torna-ho a provar o enganxa la teva clau d'aplicació.",
+    "teampagerWebhookURLDescription": "Copia-la des de TeamPager, a Organització → Integracions. Per enviar avisos a un tauler específic, utilitza una adreça que es mostra per aquell tauler.",
+    "teampagerWebhookSecret": "Secret del webhook",
+    "teampagerWebhookSecretDescription": "Es mostra una sola vegada a TeamPager, a Organització → Integracions → Secret del webhook. Comença per tpwh_.",
+    "selfpingApiKeyDescription": "SelfPing només envia missatges de text al número de telèfon que ha creat la clau. Crea'n una {here}."
 }
