@@ -471,6 +471,11 @@ app.use(function (req, res, next) {
                 bean.validate();
 
                 await R.store(bean);
+                try {
+                    await MonitorStats.initialize(bean.id);
+                } catch (e) {
+                    log.warn("monitor", `Failed to initialize stats for new monitor ${bean.id}: ${e.message}`);
+                }
 
                 await updateMonitorNotification(bean.id, notificationIDList);
 
@@ -617,11 +622,13 @@ app.use(function (req, res, next) {
                 bean.kafkaProducerAllowAutoTopicCreation = monitor.kafkaProducerAllowAutoTopicCreation;
                 bean.gamedigGivenPortOnly = monitor.gamedigGivenPortOnly;
                 bean.gamedigToken = monitor.gamedigToken;
+                bean.gamedigGuildId = monitor.gamedigGuildId;
                 bean.remote_browser = monitor.remote_browser;
                 bean.screenshot_delay = monitor.screenshot_delay;
                 bean.smtpSecurity = monitor.smtpSecurity;
                 bean.snmpVersion = monitor.snmpVersion;
                 bean.snmpOid = monitor.snmpOid;
+                bean.snmp_v3_username = monitor.snmpV3Username;
                 bean.jsonPathOperator = monitor.jsonPathOperator;
                 bean.retry_only_on_status_code_failure = Boolean(monitor.retryOnlyOnStatusCodeFailure);
                 bean.timeout = monitor.timeout;
@@ -1669,7 +1676,7 @@ async function shutdownFunction(signal) {
     await Database.close();
 
     if (EmbeddedMariaDB.hasInstance()) {
-        EmbeddedMariaDB.getInstance().stop();
+        await EmbeddedMariaDB.getInstance().stop();
     }
 
     stopBackgroundJobs();

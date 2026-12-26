@@ -1,9 +1,9 @@
 import { checkCertificate, checkCertificateHostname } from "./util";
+import type { TLSSocket } from "node:tls";
 
 /** Minimal TLS socket shape needed for the certificate info */
 export interface TlsSocketLike {
     authorized?: boolean;
-    [key: string]: unknown;
 }
 
 export interface TlsInfoResult {
@@ -19,7 +19,7 @@ export interface TlsInfoDeps {
 }
 
 const defaultDeps: TlsInfoDeps = {
-    checkCertificate: (socket) => checkCertificate(socket),
+    checkCertificate: (socket) => checkCertificate(socket as TLSSocket)!,
     checkCertificateHostname: (raw, hostname) => checkCertificateHostname(raw, hostname),
 };
 

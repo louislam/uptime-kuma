@@ -1,5 +1,5 @@
 import express from "express";
-import type { Request, Response } from "express";
+import type { Request, Response, Router } from "express";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { toNodeHandler } from "@modelcontextprotocol/node";
 import { requireApiKey } from "../auth";
@@ -16,6 +16,16 @@ interface ApiOperation {
     summary?: string;
     description?: string;
     resolve: (request: unknown) => Promise<Record<string, unknown>>;
+}
+
+interface RegisteredApiOperation {
+    method: string;
+    path: string;
+    operation: ApiOperation;
+}
+
+interface ApiRouterWithOperations extends Router {
+    apiOperations: RegisteredApiOperation[];
 }
 
 /**
@@ -44,7 +54,7 @@ function createServer() {
         version: checkVersion.version,
     });
 
-    const operations: ApiOperation[] = apiRouter.apiOperations;
+    const operations = (apiRouter as ApiRouterWithOperations).apiOperations;
 
     for (const { method, path, operation } of operations) {
         // A route with a path parameter needs an input schema, so it is not bridged yet

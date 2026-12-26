@@ -487,7 +487,7 @@
                                     monitor.type === 'ping' ||
                                     monitor.type === 'dns' ||
                                     monitor.type === 'steam' ||
-                                    monitor.type === 'gamedig' ||
+                                    (monitor.type === 'gamedig' && monitor.game !== 'discord') ||
                                     monitor.type === 'mqtt' ||
                                     monitor.type === 'radius' ||
                                     monitor.type === 'tailscale-ping' ||
@@ -701,7 +701,7 @@
                                 v-if="
                                     monitor.type === 'port' ||
                                     monitor.type === 'steam' ||
-                                    monitor.type === 'gamedig' ||
+                                    (monitor.type === 'gamedig' && monitor.game !== 'discord') ||
                                     monitor.type === 'mqtt' ||
                                     monitor.type === 'radius' ||
                                     monitor.type === 'smtp' ||
@@ -724,6 +724,18 @@
                                     required
                                     min="0"
                                     max="65535"
+                                    step="1"
+                                />
+                            </div>
+                            <!-- Gamedig Discord Guild ID -->
+                            <div v-if="monitor.type === 'gamedig' && monitor.game === 'discord'">
+                                <label for="gamedig-guildId" class="form-label">{{ $t("gamedigGuildId") }}</label>
+                                <input
+                                    id="gamedig-guildId"
+                                    v-model="monitor.gamedigGuildId"
+                                    type="text"
+                                    class="form-control"
+                                    required
                                     step="1"
                                 />
                             </div>
@@ -4440,7 +4452,10 @@ message HealthCheckResponse {
                 this.$root.getSocket().emit("editMonitor", this.monitor, (res) => {
                     this.processing = false;
                     this.$root.toastRes(res);
-                    this.init();
+
+                    if (res.ok) {
+                        this.init();
+                    }
 
                     // Start the new parent monitor after edit is done
                     if (createdNewParent) {

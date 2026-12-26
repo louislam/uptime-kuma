@@ -41,6 +41,7 @@ Warning: Only maintainers of Uptime Kuma can use these instructions. Other contr
    ```bash
    npm run lint         # ESLint + Stylelint
    npm run lint:prod    # For production (zero warnings)
+   npm run typecheck    # tsc over server/**/*.ts (tsconfig.server.json)
    ```
 
 3. **Build Frontend**:
@@ -95,6 +96,7 @@ npm run dev  # Frontend on port 3000, backend on port 3001
 ├── vite.config.mjs     Vite build/dev config
 ├── playwright.config.js  Playwright test config
 ├── tsconfig.json       TypeScript config
+├── tsconfig.server.json  Server type-check config
 ├── dist/               Frontend build output (gitignored)
 ├── data/               App data directory (gitignored)
 ├── public/             Static frontend assets
@@ -118,7 +120,8 @@ npm run dev  # Frontend on port 3000, backend on port 3001
 - **.eslintrc.js**: ESLint rules (4 spaces, double quotes, JSDoc required)
 - **.stylelintrc**: Stylelint rules (4 spaces indentation)
 - **.editorconfig**: Editor settings (4 spaces, LF, UTF-8)
-- **tsconfig.json**: TypeScript config
+- **tsconfig.json**: Shared strict TypeScript base config
+- **tsconfig.server.json**: Server type check (`npm run typecheck`); no DOM types, `.js` modules are read but not checked
 - **.npmrc**: `legacy-peer-deps=true`, `min-release-age=7`
 - **.gitignore**: Excludes node_modules, dist, data, tmp, private
 
@@ -127,7 +130,7 @@ npm run dev  # Frontend on port 3000, backend on port 3001
 - 4 spaces indentation, double quotes, Unix line endings (LF), semicolons required
 - Prettier enforces `printWidth: 120`; run `npm run fmt` to format (also run automatically in CI)
 - **Comments**: keep them short (one concise line explaining what/why); no multi-line essays or restating the code
-- **Commits**: one short sentence describing the change; no long body
+- **Commits**: one short sentence describing the change; no long body, no issue or PR number (the PR body carries `Fix #<number>`)
 - **Naming**: JavaScript/TypeScript (camelCase), SQLite (snake_case), CSS/SCSS (kebab-case)
 - **New code**: new files and modules are TypeScript (`*.ts`) with Zod validation for external/DB input; leave existing JavaScript files in JS unless that file is being converted for a reason
 - **No duplicate logic**: one implementation per rule; share it (e.g. an optional preloaded snapshot) instead of copying it for another caller
@@ -153,9 +156,17 @@ npm run dev  # Frontend on port 3000, backend on port 3001
 
 **After Opening a PR**: Watch CI to completion and report failures.
 
+**Linking an issue**: the PR body uses `Fix #<number>`; `Related to`, `Refs` and commit-message mentions do not count as a link.
+
 **Committing and Pushing**: Never commit or push without the user's confirmation.
 
+**Branch protection**: Treat `master` as protected — never push directly to it, not even for a one-line change. Every change goes through a pull request, and it is squash-merged from there.
+
 **Merging**: Never merge without the user's confirmation.
+
+**GitHub comments**: Never post comments, reviews or issue replies as the user.
+
+**Review threads**: Resolve every review thread once its point is addressed.
 
 ## Release & Post-release Checks
 
@@ -170,7 +181,9 @@ After it succeeds, check in this order:
 
 1. **Release**: `gh release view <version> --json isDraft,publishedAt,assets` is not a draft, has `dist.tar.gz`, and `git/ref/tags/<version>` points at the squash merge commit on `2.5.X`.
 2. **Changelog**: generated from PRs only. Base-image work (Node.js version, CA store) is not a PR, so add it by hand with `gh release edit <version> --notes-file notes.md` before publishing.
-3. **Docker Hub and GHCR**: `<version>`, `<version>-slim`, `<version>-rootless`, `<version>-slim-rootless`, plus the aliases `2`, `2-slim`, `2-rootless`, `next`, `next-slim`, `next-rootless` all point at the new build on both `louislam/uptime-kuma` and `ghcr.io/louislam/uptime-kuma`.
+3. **Docker Hub and GHCR**: `<version>`, `<version>-slim`, `<version>-rootless`, `<version>-slim-rootless` exist on **both** `louislam/uptime-kuma` and `ghcr.io/louislam/uptime-kuma`, with the same digest per tag (`docker buildx imagetools inspect`, or the registry HTTP API). Betas also move `beta`, `beta-slim`, `beta-rootless`, `beta-slim-rootless`; final releases move `3`, `3-slim`, `3-rootless`, `3-slim-rootless` and `next`, `next-slim`, `next-rootless`.
+   - Verify GHCR explicitly: a failed push to one registry does not fail the job (`buildImage()` in `extra/release/lib.mjs` ignores the buildx exit status), and `checkTagExists()` only looks at Docker Hub, so a green run can still be half-pushed (issue #8271).
+   - Re-running the `docker-images` job cannot repair a partial push: `checkTagExists()` exits with "Version `<version>` already exists" because the version tag is already on Docker Hub.
 4. **Node.js inside the images**: `docker run --rm --entrypoint node louislam/uptime-kuma:<version> -p process.versions.node` matches the base image (`louislam/uptime-kuma:base2`) on amd64, arm64 and arm/v7.
 5. **App version**: `package.json` on `2.5.X` is `<version>`; the server sends it over Socket.IO as `info.version` (`server/client.js`) and as `User-Agent: Uptime-Kuma/<version>` (`server/uptime-kuma-server.ts`). There is no `/api/version` route.
 6. **Wiki**: `🆙-How-to-Update.md` must contain `git checkout <version> --force`. If the `update-wiki` job did not run, run `RELEASE_VERSION=<version> GITHUB_TOKEN=<token> node extra/release/update-wiki.mjs`.
@@ -226,6 +239,15 @@ Files to modify:
 4. `src/components/notifications/index.js` (register frontend)
 5. `src/components/NotificationDialog.vue` (add to list)
 6. `src/lang/en.json` (add translation keys)
+
+`send()` runs for UP/DOWN (both JSONs), cert/domain expiry (`msg` only) and the Test button (`msg` only, as
+`notification.name + " Testing"`). So `msg` alone must be enough.
+
+- Never branch on the message text (`msg.endsWith("Testing")`): it skips the custom subject/body on every
+  expiry alert. Render unconditionally; `renderTemplate()` already supplies the test defaults.
+- CI cannot call the third party, so a test that mocks the HTTP call proves nothing about a real send. The
+  merge gate is the Testing row of the PR's screenshot table (`PULL_REQUEST_TEMPLATE.md`): the real Test
+  button, a real key, success plus at least one failure (wrong key or unverified sender).
 
 ### New Monitor Type
 
