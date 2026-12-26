@@ -1768,5 +1768,19 @@
     "opushGroup": "Skupina",
     "opushSoundDescription": "Voliteľné. Názov zvuku, napríklad zvonenie alebo alarm. Ak pole ponecháte prázdne, použije sa predvolený zvuk aplikácie.",
     "opushKey": "Push kľúč alebo push URL adresa",
-    "opushKeyDescription": "Push kľúč z aplikácie Opush alebo webovej konzoly, prípadne úplná push URL, napríklad https://opu.sh/KEY. URL kanála tímu (https://opu.sh/c/KEY) sa odošle každému členovi kanála."
+    "opushKeyDescription": "Push kľúč z aplikácie Opush alebo webovej konzoly, prípadne úplná push URL, napríklad https://opu.sh/KEY. URL kanála tímu (https://opu.sh/c/KEY) sa odošle každému členovi kanála.",
+    "showDomainExpiry": "Zobraziť platnosť domény",
+    "gamedigGuildId": "ID servera",
+    "meowpushName": "MeowPush",
+    "meowpushKey": "Push kľúč",
+    "meowpushGroupHelp": "Zoskupiť súvisiace oznámenia (maximálne 64 znakov).",
+    "meowpushConnect": "Pripojiť MeowPush",
+    "meowpushPurpose": "Prijímať upozornenia z monitorovacieho systému a oznámenia o obnovení.",
+    "meowpushHelp": "Pripojte sa, aby ste autorizovali Uptime Kuma, alebo vložte existujúci aplikačný kľúč MeowPush. {0}",
+    "meowpushLearnMore": "Zistiť viac",
+    "meowpushError": "Nepodarilo sa pripojiť k službe MeowPush. Skúste to znovu alebo vložte kľúč vašej aplikácie.",
+    "teampagerWebhookURLDescription": "Skopírujte to z TeamPageru, v časti Organizácia → Integrácie. Ak chcete poslať správu na konkrétnu nástenku, použite adresu uvedenú pre danú nástenku.",
+    "teampagerWebhookSecret": "Webhook tajný kľúč",
+    "teampagerWebhookSecretDescription": "Zobrazí sa raz v aplikácii TeamPager v časti Organizácia → Integrácie → Tajný kľúč webhooku. Začína sa znakmi tpwh_.",
+    "selfpingApiKeyDescription": "SelfPing posiela SMS len na telefónne číslo, z ktorého bol kľúč vytvorený. Vytvorte si ho {tu}."
 }
