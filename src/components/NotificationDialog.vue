@@ -354,6 +354,7 @@ export default {
                 PushPlus: "PushPlus (推送加)",
                 SpugPush: "SpugPush（Spug推送助手）",
                 amootsms: "Amoot SMS",
+                farazsms: "Faraz SMS",
                 smsc: "SMSC",
                 smsir: "SMS.IR",
                 WPush: "WPush(wpush.cn)",

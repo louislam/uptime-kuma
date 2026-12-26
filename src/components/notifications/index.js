@@ -107,6 +107,7 @@ import TurboSMTP from "./TurboSMTP.vue";
 import Brevo from "./Brevo.vue";
 import YZJ from "./YZJ.vue";
 import AmootSMS from "./AmootSMS.vue";
+import FarazSMS from "./FarazSMS.vue";
 import SMSPlanet from "./SMSPlanet.vue";
 import SMSIR from "./SMSIR.vue";
 import Webpush from "./Webpush.vue";
@@ -134,6 +135,7 @@ const NotificationFormList = {
     clicksendsms: ClickSendSMS,
     CallMeBot: CallMeBot,
     amootsms: AmootSMS,
+    farazsms: FarazSMS,
     smsc: SMSC,
     smsir: SMSIR,
     DingDing: DingDing,
