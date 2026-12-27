@@ -483,23 +483,29 @@ const getRandomBytes = (
  */
 export function getCryptoRandomInt(min: number, max: number): number {
     // synchronous version of: https://github.com/joepie91/node-random-number-csprng
+    if (min > max) {
+        throw new RangeError("min must be less than or equal to max");
+    }
 
     const range = max - min;
+    if (range === 0) {
+        return min;
+    }
     if (range >= Math.pow(2, 32)) {
-        console.log("Warning! Range is too large.");
+        throw new RangeError("Range is too large (must be < 2^32).");
     }
 
     let tmpRange = range;
     let bitsNeeded = 0;
     let bytesNeeded = 0;
-    let mask = 1;
+    let mask = 0;
 
     while (tmpRange > 0) {
         if (bitsNeeded % 8 === 0) {
             bytesNeeded += 1;
         }
         bitsNeeded += 1;
-        mask = (mask << 1) | 1;
+        mask = ((mask << 1) | 1) >>> 0;
         tmpRange = tmpRange >>> 1;
     }
 
@@ -507,10 +513,10 @@ export function getCryptoRandomInt(min: number, max: number): number {
     let randomValue = 0;
 
     for (let i = 0; i < bytesNeeded; i++) {
-        randomValue |= randomBytes[i] << (8 * i);
+        randomValue = (randomValue | (randomBytes[i] << (8 * i))) >>> 0;
     }
 
-    randomValue = randomValue & mask;
+    randomValue = (randomValue & mask) >>> 0;
 
     if (randomValue <= range) {
         return min + randomValue;
