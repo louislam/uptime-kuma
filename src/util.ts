@@ -219,14 +219,14 @@ class Logger {
      */
     constructor() {
         if (typeof process !== "undefined" && process.env.UPTIME_KUMA_HIDE_LOG) {
-            const list = process.env.UPTIME_KUMA_HIDE_LOG.split(",").map((v) => v.toLowerCase());
+            const list = process.env.UPTIME_KUMA_HIDE_LOG.split(",").map((v) => v.trim().toLowerCase());
 
             for (const pair of list) {
                 // split first "_" only
                 const values = pair.split(/_(.*)/s);
 
-                if (values.length >= 2) {
-                    this.hideLog[values[0]].push(values[1]);
+                if (values.length >= 2 && Object.prototype.hasOwnProperty.call(this.hideLog, values[0])) {
+                    this.hideLog[values[0]].push(values[1].trim());
                 }
             }
 
