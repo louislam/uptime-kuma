@@ -736,14 +736,14 @@ function timeObjectConvertTimezone<T extends TimeObject>(
     if (obj.minutes < 0) {
         obj.minutes += 60;
         obj.hours--;
-    } else if (obj.minutes > 60) {
+    } else if (obj.minutes >= 60) {
         obj.minutes -= 60;
         obj.hours++;
     }
 
     if (obj.hours < 0) {
         obj.hours += 24;
-    } else if (obj.hours > 24) {
+    } else if (obj.hours >= 24) {
         obj.hours -= 24;
     }
 
