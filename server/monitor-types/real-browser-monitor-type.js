@@ -94,13 +94,17 @@ async function getBrowser() {
 /**
  * Get the current instance of the browser. If there isn't one, create it
  * @param {integer} remoteBrowserID Path to executable
- * @returns {Promise<Browser>} The browser
+ * @returns {Promise<Browser>} A fresh connection to the remote browser. The
+ *   caller is responsible for closing it (issue #8400).
  */
 async function getRemoteBrowser(remoteBrowserID) {
     let remoteBrowser = await RemoteBrowser.get(remoteBrowserID);
     log.debug("chromium", `Using remote browser: ${remoteBrowser.name} (${remoteBrowser.id})`);
-    browser = await chromium.connect(remoteBrowser.url);
-    return browser;
+    // Note: we intentionally do NOT assign to the module-level `browser`
+    // cache here. The remote connection is short-lived (one check) and
+    // caching it would corrupt the local-browser cache if a local check
+    // runs afterwards. See issue #8400.
+    return await chromium.connect(remoteBrowser.url);
 }
 
 /**
@@ -248,7 +252,12 @@ class RealBrowserMonitorType extends MonitorType {
      * @inheritdoc
      */
     async check(monitor, heartbeat, server) {
-        const browser = monitor.remote_browser ? await getRemoteBrowser(monitor.remote_browser) : await getBrowser();
+        // Capture before the try so the finally block knows whether to close
+        // the browser. The cached local browser must stay open across checks;
+        // a remote browser is a fresh connection that we own and must close
+        // to avoid leaking one TCP/WS connection per check.
+        const isRemote = !!monitor.remote_browser;
+        const browser = isRemote ? await getRemoteBrowser(monitor.remote_browser) : await getBrowser();
         const context = await browser.newContext();
         try {
             const page = await context.newPage();
@@ -287,7 +296,16 @@ class RealBrowserMonitorType extends MonitorType {
                 throw new Error(res.status() + "");
             }
         } finally {
-            await context.close();
+            try {
+                await context.close();
+            } finally {
+                // Close the remote browser connection (if any) so its
+                // underlying TCP/WS connection is released. The cached
+                // local browser is intentionally left open.
+                if (isRemote) {
+                    await browser.close();
+                }
+            }
         }
     }
 }
