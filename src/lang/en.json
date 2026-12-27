@@ -1696,5 +1696,7 @@
     "teampagerWebhookURLDescription": "Copy it from TeamPager, Organization → Integrations. To page a specific board, use the address shown for that board.",
     "teampagerWebhookSecret": "Webhook secret",
     "teampagerWebhookSecretDescription": "Shown once in TeamPager, Organization → Integrations → Webhook secret. It starts with tpwh_.",
-    "selfpingApiKeyDescription": "SelfPing texts only the phone number that created the key. Create one {here}."
+    "selfpingApiKeyDescription": "SelfPing texts only the phone number that created the key. Create one {here}.",
+    "pushmarkChannel": "Channel address",
+    "pushmarkChannelDescription": "Copy it from the channel in the Pushmark app. Anyone who has it can send to the channel and read it."
 }
