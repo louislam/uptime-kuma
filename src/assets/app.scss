@@ -650,6 +650,10 @@ $shadow-box-padding: 20px;
     backdrop-filter: blur(2px);
     border-radius: 0 0 10px 10px;
 
+    .mobile & {
+        bottom: calc(60px + env(safe-area-inset-bottom));
+    }
+
     .dark & {
         background-color: rgba($dark-header-bg, 0.9);
     }
