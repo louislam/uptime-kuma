@@ -244,12 +244,40 @@ class Maintenance extends BeanModel {
                 this.beanMeta.status = "scheduled";
 
                 let startEvent = async (customDuration = 0) => {
+                    let duration;
+
+                    if (typeof customDuration === "number" && customDuration > 0) {
+                        duration = this.inferDuration(customDuration);
+                    } else {
+                        let runningTimeslot = this.getRunningTimeslot();
+
+                        if (!runningTimeslot) {
+                            log.debug(
+                                "maintenance",
+                                "Maintenance id: " + this.id + " is outside its scheduled window, skipping start event"
+                            );
+                            return;
+                        }
+
+                        let remaining = dayjs(runningTimeslot.endDate).diff(dayjs());
+                        if (remaining <= 0) {
+                            return;
+                        }
+                        duration = this.inferDuration(remaining);
+                    }
+
+                    if (duration <= 0) {
+                        log.debug(
+                            "maintenance",
+                            "Maintenance id: " + this.id + " has no remaining duration, skipping start event"
+                        );
+                        return;
+                    }
+
                     log.info("maintenance", "Maintenance id: " + this.id + " is under maintenance now");
 
                     this.beanMeta.status = "under-maintenance";
                     clearTimeout(this.beanMeta.durationTimeout);
-
-                    let duration = this.inferDuration(customDuration);
 
                     UptimeKumaServer.getInstance().sendMaintenanceListToDashboard();
 
@@ -344,11 +372,21 @@ class Maintenance extends BeanModel {
      * @returns {object|null} Maintenance time slot
      */
     getRunningTimeslot() {
-        let start = dayjs(this.beanMeta.job.nextRun(dayjs().add(-this.duration, "second").toDate()));
-        let end = start.add(this.duration, "second");
-        let current = dayjs();
+        if (!this.beanMeta?.job) {
+            return null;
+        }
 
-        if (current.isAfter(start) && current.isBefore(end)) {
+        let current = dayjs();
+        let nextRun = this.beanMeta.job.nextRun(current.add(-this.duration, "second").toDate());
+
+        if (!nextRun) {
+            return null;
+        }
+
+        let start = dayjs(nextRun);
+        let end = start.add(this.duration, "second");
+
+        if (!current.isBefore(start) && current.isBefore(end)) {
             return {
                 startDate: start.toISOString(),
                 endDate: end.toISOString(),
@@ -365,15 +403,14 @@ class Maintenance extends BeanModel {
      */
     inferDuration(customDuration) {
         // Check if duration is still in the window. If not, use the duration from the current time to the end of the window
-        if (customDuration > 0) {
-            return customDuration;
-        } else if (this.end_date) {
+        let duration = customDuration > 0 ? customDuration : this.duration * 1000;
+        if (this.end_date) {
             let d = dayjs(this.end_date).diff(dayjs(), "second");
-            if (d < this.duration) {
+            if (d * 1000 < duration) {
                 return d * 1000;
             }
         }
-        return this.duration * 1000;
+        return duration;
     }
 
     /**
