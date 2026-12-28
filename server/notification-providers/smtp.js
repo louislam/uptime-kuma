@@ -19,7 +19,7 @@ class SMTP extends NotificationProvider {
         };
 
         // Handle TLS/STARTTLS options
-        if (!notification.smtpSecure && notification.smtpIgnoreSTARTTLS) {
+        if (!notification.smtpSecure && notification.smtpIgnoreSTARTTLS && !notification.smtpRequireSTARTTLS) {
             // Disable STARTTLS completely for servers that don't support it
             // Connection will remain unencrypted
             log.warn(
@@ -30,6 +30,9 @@ class SMTP extends NotificationProvider {
         } else {
             // SMTPS (implicit TLS on port 465)
             // or STARTTLS (default behavior for ports 25, 587)
+            if (!notification.smtpSecure && notification.smtpRequireSTARTTLS) {
+                config.requireTLS = true;
+            }
             config.tls = {
                 rejectUnauthorized: !notification.smtpIgnoreTLSError || false,
             };
