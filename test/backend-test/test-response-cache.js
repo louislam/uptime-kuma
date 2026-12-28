@@ -144,6 +144,20 @@ describe("Response cache", () => {
         await new Promise((resolve) => shortServer.close(resolve));
     });
 
+    test("clear drops a stored status page response", async () => {
+        const first = await request(port, { Host: "kuma-clear.local" });
+        assert.strictEqual(first.headers["x-cache"], "miss");
+
+        const cached = await request(port, { Host: "kuma-clear.local" });
+        assert.strictEqual(cached.headers["x-cache"], "hit");
+
+        clear();
+
+        const fresh = await request(port, { Host: "kuma-clear.local" });
+        assert.strictEqual(fresh.headers["x-cache"], "miss");
+        assert.strictEqual(fresh.body, first.body);
+    });
+
     test("replies 304 for a matching If-None-Match", async () => {
         const warm = await request(port, { Host: "kuma-etag.local" });
         const response = await request(port, { Host: "kuma-etag.local", "If-None-Match": warm.headers.etag });

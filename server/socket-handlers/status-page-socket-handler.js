@@ -69,6 +69,9 @@ module.exports.statusPageSocketHandler = (socket) => {
 
             await R.store(incidentBean);
 
+            // The public status page caches incidents for five minutes.
+            apicache.clear();
+
             callback({
                 ok: true,
                 incident: incidentBean.toPublicJSON(),
@@ -88,6 +91,8 @@ module.exports.statusPageSocketHandler = (socket) => {
             let statusPageID = await StatusPage.slugToID(slug);
 
             await R.exec("UPDATE incident SET pin = 0 WHERE pin = 1 AND status_page_id = ? ", [statusPageID]);
+
+            apicache.clear();
 
             callback({
                 ok: true,
@@ -169,6 +174,8 @@ module.exports.statusPageSocketHandler = (socket) => {
 
             await R.store(bean);
 
+            apicache.clear();
+
             callback({
                 ok: true,
                 msg: "Saved.",
@@ -210,6 +217,8 @@ module.exports.statusPageSocketHandler = (socket) => {
 
             await R.trash(bean);
 
+            apicache.clear();
+
             callback({
                 ok: true,
                 msg: "successDeleted",
@@ -249,6 +258,8 @@ module.exports.statusPageSocketHandler = (socket) => {
             }
 
             await bean.resolve();
+
+            apicache.clear();
 
             callback({
                 ok: true,
