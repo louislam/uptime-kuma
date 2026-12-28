@@ -19,6 +19,15 @@ export interface CompactMonitor {
     weight: number | null;
 }
 
+export interface CompactMonitorSource {
+    id: number;
+    name: string;
+    type: string;
+    parent?: number | null;
+    interval: number;
+    weight?: number | null;
+}
+
 /**
  * Fields the dashboard needs for one monitor. toJSON() builds ~60 fields per
  * monitor, which costs over a second for thousands of monitors at login.
@@ -26,17 +35,7 @@ export interface CompactMonitor {
  * @param preloadData Data prepared for the whole list
  * @returns Slim monitor payload
  */
-export function toCompactMonitor(
-    monitor: {
-        id: number;
-        name: string;
-        type: string;
-        parent?: number | null;
-        interval: number;
-        weight?: number | null;
-    },
-    preloadData: CompactPreloadData
-): CompactMonitor {
+export function toCompactMonitor(monitor: CompactMonitorSource, preloadData: CompactPreloadData): CompactMonitor {
     const path = preloadData.paths.get(monitor.id) || [];
 
     return {
