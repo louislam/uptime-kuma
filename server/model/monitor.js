@@ -548,6 +548,8 @@ class Monitor extends BeanModel {
                 this.timeout = this.interval * 0.8;
             }
 
+            let isInconclusive = false;
+
             try {
                 if (await Monitor.isUnderMaintenance(this.id)) {
                     bean.msg = "Monitor under maintenance";
@@ -998,7 +1000,6 @@ class Monitor extends BeanModel {
                     await this.saveResponseData(bean, error.response.data);
                 }
 
-                let isInconclusive = false;
                 if (error?.inconclusive) {
                     // Keep the previous status without using a retry
                     isInconclusive = true;
