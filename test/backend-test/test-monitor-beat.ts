@@ -1,4 +1,4 @@
-import { afterEach, describe, test } from "node:test";
+import { afterEach, beforeEach, describe, mock, test } from "node:test";
 import assert from "node:assert";
 import { createRequire } from "node:module";
 import http from "node:http";
@@ -470,52 +470,14 @@ describe("Monitor beat over HTTP", () => {
 });
 
 /**
- * Run one beat of a monitor whose check fails inconclusively
- * @param {object|null} previousBeat Last stored heartbeat, null before the first beat
- * @param {object} monitorFields Monitor fields to override
- * @returns {Promise<{beat: object, notifications: number[]}>} Stored heartbeat and statuses of sent notifications
+ * Start a monitor, wait for its first beat to finish and stop it
+ * @param {object} monitor Monitor
+ * @returns {Promise<void>}
  */
-async function runInconclusiveBeat(previousBeat, monitorFields = {}) {
-    const type = "inconclusive-test";
-    const monitor = Object.assign(fakeMonitor("https://example.com/"), { type, ...monitorFields });
-    const stored = [];
-    const notifications = [];
-
-    UptimeKumaServer.monitorTypeList[type] = {
-        check: async () => {
-            const error = new Error("Probe failed");
-            error.inconclusive = true;
-            throw error;
-        },
-    };
-
-    R.findOne = async () => previousBeat;
-    R.dispense = () => ({
-        toJSON() {
-            return { status: this.status };
-        },
-    });
-    R.store = async (bean) => {
-        stored.push(bean);
-    };
-    R.isoDateTimeMillis = () => "2024-01-01 00:00:00";
-    UptimeCalculator.getUptimeCalculator = async () => ({
-        update: async () => ({ unix: () => 1704067200 }),
-    });
-    Monitor.sendNotification = async (isFirstBeat, _monitor, bean) => {
-        notifications.push(bean.status);
-    };
-    Monitor.isUnderMaintenance = async () => false;
-    Monitor.sendStats = async () => {};
-    Prometheus.prototype.remove = () => {};
-
-    let beatDone;
+async function runOneBeat(monitor) {
     const beatFinished = new Promise((resolve) => {
-        beatDone = resolve;
+        Prometheus.prototype.update = resolve;
     });
-    Prometheus.prototype.update = () => {
-        beatDone();
-    };
 
     try {
         await monitor.start(fakeIo());
@@ -525,61 +487,91 @@ async function runInconclusiveBeat(previousBeat, monitorFields = {}) {
         ]);
     } finally {
         monitor.stop();
-        delete UptimeKumaServer.monitorTypeList[type];
     }
-
-    return { beat: stored[0], notifications };
 }
 
 describe("Monitor beat with an inconclusive check", () => {
-    test("keeps UP without using a retry", async () => {
-        const { beat, notifications } = await runInconclusiveBeat({ status: UP, retries: 0 }, { maxretries: 2 });
+    let monitor;
+    let heartbeat;
 
-        assert.strictEqual(beat.status, UP);
-        assert.strictEqual(beat.retries, 0);
-        assert.strictEqual(beat.important, false);
-        assert.strictEqual(beat.msg, "Probe failed");
-        assert.deepStrictEqual(notifications, []);
+    beforeEach(() => {
+        monitor = fakeMonitor("https://example.com/");
+        monitor.type = "inconclusive-test";
+        heartbeat = { toJSON: () => ({}) };
+
+        UptimeKumaServer.monitorTypeList["inconclusive-test"] = {
+            check: async () => {
+                const error = new Error("Probe failed");
+                error.inconclusive = true;
+                throw error;
+            },
+        };
+
+        R.dispense = () => heartbeat;
+        R.store = async () => {};
+        UptimeCalculator.getUptimeCalculator = async () => ({ update: async () => new Date() });
+        Monitor.sendNotification = mock.fn();
+        Monitor.isUnderMaintenance = async () => false;
+        Monitor.sendStats = async () => {};
+        Prometheus.prototype.remove = () => {};
     });
 
-    test("keeps PENDING and the retry count", async () => {
-        const { beat, notifications } = await runInconclusiveBeat({ status: PENDING, retries: 1 }, { maxretries: 2 });
-
-        assert.strictEqual(beat.status, PENDING);
-        assert.strictEqual(beat.retries, 1);
-        assert.deepStrictEqual(notifications, []);
+    afterEach(() => {
+        delete UptimeKumaServer.monitorTypeList["inconclusive-test"];
     });
 
-    test("keeps DOWN without counting towards a repeat notification", async () => {
-        const { beat, notifications } = await runInconclusiveBeat(
-            { status: DOWN, retries: 3, downCount: 0 },
-            { resendInterval: 2 }
-        );
+    test("beat() keeps UP without using a retry when the previous beat was UP", async () => {
+        monitor.maxretries = 2;
+        R.findOne = async () => ({ status: UP, retries: 0 });
 
-        assert.strictEqual(beat.status, DOWN);
-        assert.strictEqual(beat.retries, 3);
-        assert.strictEqual(beat.downCount, 0);
-        assert.deepStrictEqual(notifications, []);
+        await runOneBeat(monitor);
+
+        assert.strictEqual(heartbeat.status, UP);
+        assert.strictEqual(heartbeat.msg, "Probe failed");
+        assert.strictEqual(heartbeat.retries, 0);
+        assert.strictEqual(heartbeat.important, false);
+        assert.strictEqual(Monitor.sendNotification.mock.callCount(), 0);
     });
 
-    test("is PENDING on the first beat", async () => {
-        const { beat } = await runInconclusiveBeat(null);
+    test("beat() keeps DOWN without counting towards a repeat notification when the previous beat was DOWN", async () => {
+        monitor.resendInterval = 2;
+        R.findOne = async () => ({ status: DOWN, retries: 3, downCount: 1 });
 
-        assert.strictEqual(beat.status, PENDING);
-        assert.strictEqual(beat.retries, 0);
+        await runOneBeat(monitor);
+
+        assert.strictEqual(heartbeat.status, DOWN);
+        assert.strictEqual(heartbeat.retries, 3);
+        assert.strictEqual(heartbeat.downCount, 1);
+        assert.strictEqual(Monitor.sendNotification.mock.callCount(), 0);
     });
 
-    test("is PENDING right after maintenance", async () => {
-        const { beat, notifications } = await runInconclusiveBeat({ status: MAINTENANCE, retries: 0 });
+    test("beat() sets PENDING when there is no previous beat", async () => {
+        R.findOne = async () => null;
 
-        assert.strictEqual(beat.status, PENDING);
-        assert.deepStrictEqual(notifications, []);
+        await runOneBeat(monitor);
+
+        assert.strictEqual(heartbeat.status, PENDING);
+        assert.strictEqual(heartbeat.retries, 0);
     });
 
-    test("keeps the previous status in upside-down mode", async () => {
-        const { beat, notifications } = await runInconclusiveBeat({ status: DOWN, retries: 1 }, { upsideDown: true });
+    test("beat() sets PENDING when the previous beat was MAINTENANCE", async () => {
+        R.findOne = async () => ({ status: MAINTENANCE, retries: 0 });
 
-        assert.strictEqual(beat.status, DOWN);
-        assert.deepStrictEqual(notifications, []);
+        await runOneBeat(monitor);
+
+        assert.strictEqual(heartbeat.status, PENDING);
+        assert.strictEqual(heartbeat.retries, 0);
+        assert.strictEqual(Monitor.sendNotification.mock.callCount(), 0);
+    });
+
+    test("beat() keeps DOWN when the monitor is in upside-down mode", async () => {
+        monitor.upsideDown = true;
+        R.findOne = async () => ({ status: DOWN, retries: 1 });
+
+        await runOneBeat(monitor);
+
+        assert.strictEqual(heartbeat.status, DOWN);
+        assert.strictEqual(heartbeat.retries, 1);
+        assert.strictEqual(Monitor.sendNotification.mock.callCount(), 0);
     });
 });
