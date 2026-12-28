@@ -27,6 +27,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+/* eslint-disable vue-scoped-css/no-unused-selector -- classes come from parents or dynamic bindings */
 @import "../assets/vars";
 
 .shadow-box {

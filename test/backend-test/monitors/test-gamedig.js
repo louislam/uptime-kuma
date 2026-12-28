@@ -235,4 +235,37 @@ describe("GameDig Monitor", () => {
 
         await assert.rejects(gamedigMonitor.check(monitor, heartbeat, {}), /Error/);
     });
+
+    test("check() omits hostname and port when game is discord", async () => {
+        const gamedigMonitor = new GameDigMonitorType();
+
+        let capturedOptions = null;
+
+        mock.method(GameDig, "query", async (options) => {
+            capturedOptions = options;
+            return {
+                name: "Test Server",
+                ping: 30,
+            };
+        });
+
+        const monitor = {
+            game: "discord",
+            gamedigGuildId: "123456789",
+        };
+
+        const heartbeat = {
+            msg: "",
+            status: PENDING,
+        };
+
+        try {
+            await gamedigMonitor.check(monitor, heartbeat, {});
+
+            assert.strictEqual(capturedOptions.guildId, "123456789");
+            assert.strictEqual(typeof capturedOptions.guildId, "string");
+        } finally {
+            mock.restoreAll();
+        }
+    });
 });

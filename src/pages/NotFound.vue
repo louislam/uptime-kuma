@@ -63,6 +63,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
+/* eslint-disable vue-scoped-css/no-unused-selector -- classes come from parents or dynamic bindings */
 @import "../assets/vars.scss";
 
 .go-back {

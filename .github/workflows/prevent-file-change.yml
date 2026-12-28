@@ -1,7 +1,8 @@
 name: prevent-file-change
 
-on: # zizmor: ignore[dangerous-triggers] the action only supports pull_request_target; no PR code is checked out or run
-  pull_request_target:
+on:
+  pull_request:
+
 permissions: {}
 
 jobs:
@@ -10,10 +11,30 @@ jobs:
     permissions:
       pull-requests: read
     steps:
-      - name: Prevent file change
-        uses: xalvarez/prevent-file-change-action@440fe0989b54093ce834a504af595ee55967da4d # v3.0.2
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          ACTOR: ${{ github.actor }}
         with:
-          githubToken: ${{ secrets.GITHUB_TOKEN }}
-          # Regex, /src/lang/*.json is not allowed to be changed, except for /src/lang/en.json
-          pattern: '^(?!src/lang/en\.json$)src/lang/.*\.json$'
-          trustedAuthors: UptimeKumaBot
+          script: |
+            if (process.env.ACTOR === 'UptimeKumaBot') {
+              core.info(`${process.env.ACTOR} is a trusted author, skipping.`);
+              return;
+            }
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              ...context.repo,
+              pull_number: context.payload.pull_request.number,
+              per_page: 100,
+            });
+
+            const blocked = files
+              .map((file) => file.filename)
+              .filter((name) => /^src\/lang\/.*\.json$/.test(name) && name !== 'src/lang/en.json');
+
+            for (const name of blocked) {
+              core.error(`Do not edit ${name} directly, only src/lang/en.json is allowed.`, { file: name });
+            }
+
+            if (blocked.length > 0) {
+              core.setFailed(`${blocked.length} file(s) in src/lang must not be changed directly.`);
+            }
