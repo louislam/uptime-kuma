@@ -3,6 +3,7 @@ const { log } = require("../src/util");
 const Alerta = require("./notification-providers/alerta");
 const AlertNow = require("./notification-providers/alertnow");
 const AliyunSms = require("./notification-providers/aliyun-sms");
+const Amonit = require("./notification-providers/amonit");
 const Apprise = require("./notification-providers/apprise");
 const Bale = require("./notification-providers/bale");
 const Bark = require("./notification-providers/bark");
@@ -139,6 +140,7 @@ class Notification {
             new Alerta(),
             new AlertNow(),
             new AliyunSms(),
+            new Amonit(),
             new Apprise(),
             new Bale(),
             new Bark(),
