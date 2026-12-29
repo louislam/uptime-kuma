@@ -412,7 +412,7 @@ router.all("/api/push/:pushToken", async (request, response) => {
         }
 
         if (await Monitor.isUnderMaintenance(monitor.id)) {
-            msg = "Monitor under maintenance";
+            bean.msg = "Monitor under maintenance";
             bean.status = MAINTENANCE;
         } else {
             determineStatus(
