@@ -708,6 +708,12 @@ class Monitor extends BeanModel {
                         }
                     }
 
+                    // Keep the body as received, axios parses JSON into an object
+                    let rawBody;
+                    if (this.type === "keyword") {
+                        options.transformResponse = [(body) => (rawBody = body), ...axios.defaults.transformResponse];
+                    }
+
                     let tlsInfo = {};
                     // Store tlsInfo when secureConnect event is emitted
                     // The keylog event listener is a workaround to access the tlsSocket
@@ -758,7 +764,10 @@ class Monitor extends BeanModel {
                             data = JSON.stringify(data);
                         }
 
-                        let keywordFound = data.includes(this.keyword);
+                        // Match the body as received, or the compact JSON form that existing keywords may rely on
+                        let keywordFound =
+                            data.includes(this.keyword) ||
+                            (typeof rawBody === "string" && rawBody.includes(this.keyword));
                         if (keywordFound === !this.isInvertKeyword()) {
                             bean.msg += ", keyword " + (keywordFound ? "is" : "not") + " found";
                             bean.status = UP;
