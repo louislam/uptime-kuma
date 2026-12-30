@@ -247,6 +247,10 @@ export default {
                 this.remoteBrowserList = data;
             });
 
+            socket.on("timeTillNextHeartbeat", (data) => {
+                this.emitter.emit("timeTillNextBeat", data);
+            });
+
             socket.on("heartbeat", (data) => {
                 if (data.stats) {
                     this.avgPingList[data.monitorID] = data.stats.avgPing;
