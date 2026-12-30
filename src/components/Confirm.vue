@@ -12,7 +12,13 @@
                     <slot />
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn" :class="btnStyle" data-bs-dismiss="modal" @click="yes">
+                    <button
+                        type="button"
+                        class="btn"
+                        :class="btnStyle"
+                        :data-bs-dismiss="autoClose ? 'modal' : null"
+                        @click="yes"
+                    >
                         {{ yesText || $t("Yes") }}
                     </button>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @click="no">
@@ -48,6 +54,11 @@ export default {
         title: {
             type: String,
             default: null,
+        },
+        /** Close the dialog when yes is pressed. If false, the parent closes it. */
+        autoClose: {
+            type: Boolean,
+            default: true,
         },
     },
     emits: ["yes", "no"],

@@ -59,6 +59,18 @@ describe("StatusPage", () => {
             assert.strictEqual(StatusPage.getStatusDescription(MAINTENANCE), "Under maintenance");
         });
 
+        test("includes the titles of active maintenances", () => {
+            const maintenanceList = [{ title: "Database upgrade" }, { title: "Network work" }];
+            assert.strictEqual(
+                StatusPage.getStatusDescription(STATUS_PAGE_MAINTENANCE, maintenanceList),
+                "Under maintenance (Database upgrade, Network work)"
+            );
+            assert.strictEqual(
+                StatusPage.getStatusDescription(STATUS_PAGE_ALL_UP, maintenanceList),
+                "All Systems Operational"
+            );
+        });
+
         test("returns a placeholder for an unknown status", () => {
             assert.strictEqual(StatusPage.getStatusDescription(99), "?");
         });

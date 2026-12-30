@@ -9,10 +9,11 @@ import { checkLogin as betterAuthCheckLogin } from "./better-auth";
 import type { Request, Response } from "express";
 import type { SASLOptions } from "kafkajs";
 import type { TokenSet } from "openid-client";
-import type { Bean } from "redbean-node";
-import type { Server, Socket } from "socket.io";
+import type { Bean } from "redbean-node/dist/bean";
+import type { Socket } from "socket.io";
 import type { Agent } from "http";
-import type { TLSSocket } from "tls";
+import type { DetailedPeerCertificate, TLSSocket } from "tls";
+import type { NetworkInterfaceInfo } from "node:os";
 
 const { R } = require("redbean-node");
 const { log, badgeConstants } = require("../src/util");
@@ -36,6 +37,12 @@ const crypto = require("crypto");
 
 export const execAsync = promisify(exec);
 export const execFileAsync = promisify(execFile);
+
+interface OidcGrantParams {
+    grant_type: string;
+    scope?: string;
+    audience?: string;
+}
 
 /**
  * Choose the proxy agent the monitor request already uses for this URL.
@@ -93,7 +100,7 @@ export async function getOidcTokenClientCredentials(
     });
     client[oidc.custom.clock_tolerance] = 5;
 
-    let grantParams = { grant_type: "client_credentials" };
+    let grantParams: OidcGrantParams = { grant_type: "client_credentials" };
     if (scope) {
         grantParams.scope = scope;
     }
@@ -102,6 +109,16 @@ export async function getOidcTokenClientCredentials(
         grantParams.audience = audience;
     }
     return await client.grant(grantParams);
+}
+
+type KafkaSaslSetting = SASLOptions | { mechanism?: "None" };
+
+interface KafkaProducerOptions {
+    interval?: number;
+    allowAutoTopicCreation?: boolean;
+    ssl?: boolean;
+    clientId?: string;
+    connectionTimeout?: number;
 }
 
 /**
@@ -122,8 +139,8 @@ export function kafkaProducerAsync(
     brokers: string[],
     topic: string,
     message: string,
-    options: object = {},
-    saslOptions: SASLOptions = {}
+    options: KafkaProducerOptions = {},
+    saslOptions: KafkaSaslSetting | undefined = {}
 ): Promise<string> {
     return new Promise((resolve, reject) => {
         const {
@@ -179,10 +196,10 @@ export function kafkaProducerAsync(
                             },
                         ],
                     })
-                    .then((_) => {
+                    .then((_: unknown) => {
                         resolve("Message sent successfully");
                     })
-                    .catch((e) => {
+                    .catch((e: Error) => {
                         connectedToKafka = true;
                         producer.disconnect();
                         clearTimeout(timeoutID);
@@ -193,21 +210,21 @@ export function kafkaProducerAsync(
                         clearTimeout(timeoutID);
                     });
             })
-            .catch((e) => {
+            .catch((e: Error) => {
                 connectedToKafka = true;
                 producer.disconnect();
                 clearTimeout(timeoutID);
                 reject(new Error("Error in producer connection: " + e.message));
             });
 
-        producer.on("producer.network.request_timeout", (_) => {
+        producer.on("producer.network.request_timeout", (_: unknown) => {
             if (!connectedToKafka) {
                 clearTimeout(timeoutID);
                 reject(new Error("producer.network.request_timeout"));
             }
         });
 
-        producer.on("producer.disconnect", (_) => {
+        producer.on("producer.disconnect", (_: unknown) => {
             if (!connectedToKafka) {
                 clearTimeout(timeoutID);
                 reject(new Error("producer.disconnect"));
@@ -227,13 +244,18 @@ export function httpNtlm(options: object, ntlmOptions: object): Promise<string[]
         let client = NtlmClient(ntlmOptions);
 
         client(options)
-            .then((resp) => {
+            .then((resp: string[] | object[] | object) => {
                 resolve(resp);
             })
-            .catch((err) => {
+            .catch((err: unknown) => {
                 reject(err);
             });
     });
+}
+
+interface RadiusError extends Error {
+    response?: { code?: string };
+    originalError?: unknown;
 }
 
 /**
@@ -276,16 +298,16 @@ export function radius(
                 [attributes.CALLED_STATION_ID, calledStationId],
             ],
         })
-        .catch((error) => {
+        .catch((error: RadiusError) => {
             // Preserve error stack trace and provide better context
             if (error.response?.code) {
-                const radiusError = new Error(`RADIUS ${error.response.code} from ${hostname}:${port}`);
+                const radiusError: RadiusError = new Error(`RADIUS ${error.response.code} from ${hostname}:${port}`);
                 radiusError.response = error.response;
                 radiusError.originalError = error;
                 throw radiusError;
             } else {
                 // Preserve original error message and stack trace
-                const enhancedError = new Error(
+                const enhancedError: RadiusError = new Error(
                     `RADIUS authentication failed for ${hostname}:${port}: ${error.message}`
                 );
                 enhancedError.originalError = error;
@@ -344,7 +366,7 @@ export async function setSettings(type: string, data: object): Promise<void> {
  * @param {Date} validTo End date
  * @returns {number} Number of days
  */
-const getDaysBetween = (validFrom, validTo) => Math.round(Math.abs(+validFrom - +validTo) / 8.64e7);
+const getDaysBetween = (validFrom: Date, validTo: Date) => Math.round(Math.abs(+validFrom - +validTo) / 8.64e7);
 
 /**
  * Get days remaining from a time range
@@ -360,17 +382,25 @@ export function getDaysRemaining(validFrom: Date, validTo: Date): number {
     return daysRemaining;
 }
 
+export interface CertificateInfo extends Omit<DetailedPeerCertificate, "issuerCertificate"> {
+    issuerCertificate: CertificateInfo | null;
+    validTo?: Date;
+    validFor?: string[];
+    daysRemaining?: number;
+    certType?: string;
+}
+
 /**
  * Fix certificate info for display
  * @param {object} info The chain obtained from getPeerCertificate()
  * @returns {object} An object representing certificate information
  * @throws The certificate chain length exceeded 500.
  */
-const parseCertificateInfo = function (info) {
-    let link = info;
+const parseCertificateInfo = function (info: CertificateInfo): CertificateInfo {
+    let link: CertificateInfo | null = info;
     let i = 0;
 
-    const existingList = {};
+    const existingList: Record<string, boolean> = {};
 
     while (link) {
         log.debug("cert", `[${i}] ${link.fingerprint}`);
@@ -414,7 +444,7 @@ const parseCertificateInfo = function (info) {
  * @param socket TLSSocket, which may or may not be connected
  * @returns} Object containing certificate information
  */
-export function checkCertificate(socket: TLSSocket): null | { valid: boolean; certInfo: object } {
+export function checkCertificate(socket: TLSSocket): null | { valid: boolean; certInfo: CertificateInfo } {
     let certInfoStartTime = dayjs().valueOf();
 
     // Return null if there is no socket
@@ -445,7 +475,7 @@ export function checkCertificate(socket: TLSSocket): null | { valid: boolean; ce
  * @param hostname - The hostname to compare against.
  * @returns True if the certificate is valid for the provided hostname, false otherwise.
  */
-export function checkCertificateHostname(certBuffer: Buffer, hostname: string): boolean {
+export function checkCertificateHostname(certBuffer: Buffer, hostname: string | undefined): boolean {
     let X509Certificate;
     try {
         X509Certificate = require("node:crypto").X509Certificate;
@@ -497,13 +527,21 @@ export function checkStatusCode(status: number, acceptedCodes: string[]): boolea
     return false;
 }
 
+export interface SocketRoomCounter {
+    sockets?: {
+        adapter?: {
+            rooms: ReadonlyMap<string, { size: number }>;
+        };
+    };
+}
+
 /**
  * Get total number of clients in room
  * @param io Socket server instance
  * @param roomName Name of room to check
  * @returns Total clients in room
  */
-export function getTotalClientInRoom(io: Server, roomName: string): number {
+export function getTotalClientInRoom(io: SocketRoomCounter, roomName: string): number {
     const sockets = io.sockets;
 
     if (!sockets) {
@@ -531,7 +569,7 @@ export function getTotalClientInRoom(io: Server, roomName: string): number {
  * @param res Response object from axios
  * @returns
  */
-export function allowDevAllOrigin(res: object): void {
+export function allowDevAllOrigin(res: Response): void {
     if (process.env.NODE_ENV === "development") {
         allowAllOrigin(res);
     }
@@ -543,7 +581,7 @@ export function allowDevAllOrigin(res: object): void {
  * @param res Response object from axios
  * @returns
  */
-export function allowAllOrigin(res: object): void {
+export function allowAllOrigin(res: Response): void {
     res.header("Access-Control-Allow-Origin", "*");
     res.header("Access-Control-Allow-Methods", "GET, PUT, POST, DELETE, OPTIONS");
     res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
@@ -667,7 +705,7 @@ export function filterAndJoin(parts: string[], connector: string = ""): string {
  * @param msg Message to send
  * @returns
  */
-export function sendHttpError(res: object, msg: string = ""): void {
+export function sendHttpError(res: Response, msg: string = ""): void {
     if (msg.includes("SQLITE_BUSY") || msg.includes("SQLITE_LOCKED")) {
         res.status(503).json({
             status: "fail",
@@ -686,6 +724,11 @@ export function sendHttpError(res: object, msg: string = ""): void {
     }
 }
 
+export interface TimeObject {
+    hours: number;
+    minutes: number;
+}
+
 /**
  * Convert timezone of time object
  * @param obj Time object to update
@@ -693,7 +736,11 @@ export function sendHttpError(res: object, msg: string = ""): void {
  * @param timeObjectToUTC Convert time object to UTC
  * @returns Time object with updated timezone
  */
-function timeObjectConvertTimezone(obj: object, timezone: string, timeObjectToUTC: boolean = true): object {
+function timeObjectConvertTimezone<T extends TimeObject>(
+    obj: T,
+    timezone: string | undefined,
+    timeObjectToUTC: boolean = true
+): T {
     let offsetString;
 
     if (timezone) {
@@ -737,7 +784,7 @@ function timeObjectConvertTimezone(obj: object, timezone: string, timeObjectToUT
  * @param timezone Timezone of time object
  * @returns Updated time object
  */
-export function timeObjectToUTC(obj: object, timezone: string = undefined): object {
+export function timeObjectToUTC<T extends TimeObject>(obj: T, timezone?: string): T {
     return timeObjectConvertTimezone(obj, timezone, true);
 }
 
@@ -747,7 +794,7 @@ export function timeObjectToUTC(obj: object, timezone: string = undefined): obje
  * @param timezone Timezone to convert to
  * @returns Updated object
  */
-export function timeObjectToLocal(obj: object, timezone: string = undefined): object {
+export function timeObjectToLocal<T extends TimeObject>(obj: T, timezone?: string): T {
     return timeObjectConvertTimezone(obj, timezone, false);
 }
 
@@ -756,7 +803,7 @@ export function timeObjectToLocal(obj: object, timezone: string = undefined): ob
  * @returns A set of SHA256 fingerprints.
  */
 export function rootCertificatesFingerprints(): Set<unknown> {
-    let fingerprints = tls.rootCertificates.map((cert) => {
+    let fingerprints = tls.rootCertificates.map((cert: string) => {
         let certLines = cert.split("\n");
         certLines.shift();
         certLines.pop();
@@ -808,7 +855,7 @@ export function wait(n: number): void {
 
 // For unit test, export functions
 export const __test = process.env.TEST_BACKEND ? { parseCertificateInfo } : undefined;
-export function __getPrivateFunction(functionName) {
+export function __getPrivateFunction(functionName: keyof NonNullable<typeof __test>) {
     return __test?.[functionName];
 }
 
@@ -845,7 +892,7 @@ export function axiosAbortSignal(timeoutMs: number): AbortSignal | null {
  */
 export function fsExists(path: string | Buffer): Promise<boolean> {
     return new Promise(function (resolve, reject) {
-        exists(path, function (exists) {
+        exists(path, function (exists: boolean) {
             resolve(exists);
         });
     });
@@ -868,8 +915,11 @@ export function encodeBase64(user: string | null, pass: string | null): string {
  * @param tlsInfoObject Information about certificate
  * @returns
  */
-export async function checkCertExpiryNotifications(monitor: object, tlsInfoObject: object): Promise<void> {
-    if (!tlsInfoObject || !tlsInfoObject.certInfo || !tlsInfoObject.certInfo.daysRemaining) {
+export async function checkCertExpiryNotifications(
+    monitor: Bean,
+    tlsInfoObject: { certInfo?: CertificateInfo | null } | null
+): Promise<void> {
+    if (!tlsInfoObject || !tlsInfoObject.certInfo || tlsInfoObject.certInfo.daysRemaining == null) {
         return;
     }
 
@@ -878,7 +928,7 @@ export async function checkCertExpiryNotifications(monitor: object, tlsInfoObjec
         [monitor.id]
     );
 
-    if (!notificationList.length > 0) {
+    if (notificationList.length === 0) {
         // fail fast. If no notification is set, all the following checks can be skipped.
         log.debug("monitor", "No notification, no need to send cert notification");
         return;
@@ -892,7 +942,7 @@ export async function checkCertExpiryNotifications(monitor: object, tlsInfoObjec
     }
 
     for (const targetDays of notifyDays) {
-        let certInfo = tlsInfoObject.certInfo;
+        let certInfo: CertificateInfo | null = tlsInfoObject.certInfo;
         while (certInfo) {
             let subjectCN = certInfo.subject["CN"];
             if (monitor.rootCertificates.has(certInfo.fingerprint256)) {
@@ -901,7 +951,7 @@ export async function checkCertExpiryNotifications(monitor: object, tlsInfoObjec
                     `Known root cert: ${certInfo.certType} certificate "${subjectCN}" (${certInfo.daysRemaining} days valid) on ${targetDays} deadline.`
                 );
                 break;
-            } else if (certInfo.daysRemaining > targetDays) {
+            } else if (certInfo.daysRemaining! > targetDays) {
                 log.debug(
                     "monitor",
                     `No need to send cert notification for ${certInfo.certType} certificate "${subjectCN}" (${certInfo.daysRemaining} days valid) on ${targetDays} deadline.`
@@ -958,7 +1008,7 @@ export function printServerUrls(tag: string, port: number, hostname: string, isH
         }
 
         // Since no hostname is specified, which means the server is bound to all interfaces, we need to print all possible URLs.
-        const nets = networkInterfaces();
+        const nets: Record<string, NetworkInterfaceInfo[]> = networkInterfaces();
 
         log.info(tag, "Listening on:");
         log.info(tag, `- `, createURL(isHTTPS, "localhost", port));
@@ -991,7 +1041,7 @@ export function printServerUrls(tag: string, port: number, hostname: string, isH
             }
         }
     } catch (e) {
-        log.error(tag, "Error printing server URLs: " + e.message);
+        log.error(tag, "Error printing server URLs: " + (e as Error).message);
     }
 }
 

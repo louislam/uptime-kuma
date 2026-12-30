@@ -1,7 +1,7 @@
 const { log } = require("../src/util");
 const childProcess = require("child_process");
 const fs = require("fs");
-const mysql = require("mysql2");
+const mysqlPromise = require("mysql2/promise");
 
 /**
  * It is only used inside the docker container
@@ -32,6 +32,12 @@ class EmbeddedMariaDB {
 
     started = false;
 
+    // Set by stop(), so the child is not restarted on purpose
+    stopping = false;
+
+    // How long to wait for MariaDB to finish its normal shutdown
+    stopTimeoutSeconds = 20;
+
     /**
      * @returns {EmbeddedMariaDB} The singleton instance
      */
@@ -52,15 +58,22 @@ class EmbeddedMariaDB {
     /**
      * Start the embedded MariaDB
      * @throws {Error} If the current user is not "node" or "root"
-     * @returns {Promise<void>|void} A promise that resolves when the MariaDB is started or void if it is already started
+     * @returns {Promise<void>} A promise that resolves when the MariaDB is started or attached
      */
-    start() {
+    async start() {
         // Check if the current user is "node" or "root"
         this.username = require("os").userInfo().username;
         if (this.username !== "node" && this.username !== "root") {
             throw new Error(
                 "Embedded Mariadb supports only 'node' or 'root' user, but the current user is: " + this.username
             );
+        }
+
+        // Attach to an instance already started by another process, e.g. the running server
+        if (await this.isAlreadyRunning()) {
+            log.info("mariadb", "Embedded MariaDB is already running, reusing the existing instance");
+            this.started = true;
+            return;
         }
 
         this.initDB();
@@ -77,6 +90,29 @@ class EmbeddedMariaDB {
                 }
             }, 1000);
         });
+    }
+
+    /**
+     * Check if an Embedded MariaDB instance is already running by connecting to its socket
+     * @returns {Promise<boolean>} True if the existing instance accepts connections
+     */
+    async isAlreadyRunning() {
+        if (!fs.existsSync(this.socketPath)) {
+            return false;
+        }
+
+        try {
+            const connection = await mysqlPromise.createConnection({
+                socketPath: this.socketPath,
+                user: this.username,
+                connectTimeout: 5000,
+            });
+            await connection.end();
+            return true;
+        } catch (e) {
+            log.debug("mariadb", "Could not connect to the existing MariaDB socket: " + e.message);
+            return false;
+        }
     }
 
     /**
@@ -106,7 +142,7 @@ class EmbeddedMariaDB {
             this.started = false;
             log.info("mariadb", "Stopped Embedded MariaDB: " + code);
 
-            if (code !== 0) {
+            if (code !== 0 && !this.stopping) {
                 log.error("mariadb", "Try to restart Embedded MariaDB as it is not stopped by user");
                 this.startChildProcess();
             }
@@ -132,12 +168,37 @@ class EmbeddedMariaDB {
     }
 
     /**
-     * Stop all the child processes
-     * @returns {void}
+     * Stop the child process and wait until it has exited.
+     * mariadbd ignores SIGINT, so only SIGTERM triggers its normal shutdown.
+     * @param {number} timeoutSeconds How long to wait for the process to exit
+     * @returns {Promise<void>} Resolves when MariaDB is stopped, or after the timeout
      */
-    stop() {
-        if (this.childProcess) {
-            this.childProcess.kill("SIGINT");
+    async stop(timeoutSeconds = this.stopTimeoutSeconds) {
+        this.stopping = true;
+        this.started = false;
+        const child = this.childProcess;
+        if (!child) {
+            return;
+        }
+
+        const exited = new Promise((resolve) => {
+            child.once("close", resolve);
+            child.once("error", resolve);
+        });
+        child.kill("SIGTERM");
+
+        let timer;
+        const timedOut = await Promise.race([
+            exited.then(() => false),
+            new Promise((resolve) => {
+                timer = setTimeout(() => resolve(true), timeoutSeconds * 1000);
+            }),
+        ]);
+        clearTimeout(timer);
+
+        if (timedOut) {
+            log.error("mariadb", `Embedded MariaDB did not stop within ${timeoutSeconds} seconds`);
+        } else {
             this.childProcess = null;
         }
     }
@@ -201,13 +262,18 @@ class EmbeddedMariaDB {
      * @returns {Promise<void>}
      */
     async initDBAfterStarted() {
-        const connection = mysql.createConnection({
+        // Use a promise connection and always close it, an idle connection crashes node on shutdown
+        const connection = await mysqlPromise.createConnection({
             socketPath: this.socketPath,
             user: this.username,
         });
 
-        let result = await connection.execute("CREATE DATABASE IF NOT EXISTS `kuma`");
-        log.debug("mariadb", "CREATE DATABASE: " + JSON.stringify(result));
+        try {
+            let result = await connection.execute("CREATE DATABASE IF NOT EXISTS `kuma`");
+            log.debug("mariadb", "CREATE DATABASE: " + JSON.stringify(result));
+        } finally {
+            await connection.end();
+        }
 
         log.info("mariadb", "Embedded MariaDB is ready for connections");
         this.started = true;

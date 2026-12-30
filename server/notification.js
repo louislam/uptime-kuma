@@ -30,14 +30,18 @@ const Indigo = require("./notification-providers/indigo");
 const HeiiOnCall = require("./notification-providers/heii-oncall");
 const Keep = require("./notification-providers/keep");
 const Kook = require("./notification-providers/kook");
+const Kudosity = require("./notification-providers/kudosity");
+const Kwtsms = require("./notification-providers/kwtsms");
 const Line = require("./notification-providers/line");
 const LunaSea = require("./notification-providers/lunasea");
+const MeowPush = require("./notification-providers/meowpush");
 const Matrix = require("./notification-providers/matrix");
 const Mattermost = require("./notification-providers/mattermost");
 const NextcloudTalk = require("./notification-providers/nextcloudtalk");
 const Nostr = require("./notification-providers/nostr");
 const NotifyApp = require("./notification-providers/notifyapp");
 const Ntfy = require("./notification-providers/ntfy");
+const Opush = require("./notification-providers/opush");
 const Octopush = require("./notification-providers/octopush");
 const OneChat = require("./notification-providers/onechat");
 const OneBot = require("./notification-providers/onebot");
@@ -46,6 +50,7 @@ const Opsgenie = require("./notification-providers/opsgenie");
 const OpsiMate = require("./notification-providers/opsimate");
 const JiraServiceManagement = require("./notification-providers/jira-service-management");
 const PagerDuty = require("./notification-providers/pagerduty");
+const TeamPager = require("./notification-providers/teampager");
 const Pumble = require("./notification-providers/pumble");
 const FlashDuty = require("./notification-providers/flashduty");
 const Flowtriq = require("./notification-providers/flowtriq");
@@ -55,6 +60,7 @@ const Plivo = require("./notification-providers/plivo");
 const PromoSMS = require("./notification-providers/promosms");
 const Pushbullet = require("./notification-providers/pushbullet");
 const PushDeer = require("./notification-providers/pushdeer");
+const Pushmark = require("./notification-providers/pushmark");
 const Pushover = require("./notification-providers/pushover");
 const PushPlus = require("./notification-providers/pushplus");
 const Pushy = require("./notification-providers/pushy");
@@ -77,6 +83,7 @@ const Telegram = require("./notification-providers/telegram");
 const Teltonika = require("./notification-providers/teltonika");
 const Telnyx = require("./notification-providers/telnyx");
 const Threema = require("./notification-providers/threema");
+const Trigv = require("./notification-providers/trigv");
 const Twilio = require("./notification-providers/twilio");
 const Splunk = require("./notification-providers/splunk");
 const Webhook = require("./notification-providers/webhook");
@@ -86,6 +93,7 @@ const SMSManager = require("./notification-providers/smsmanager");
 const ServerChan = require("./notification-providers/serverchan");
 const ZohoCliq = require("./notification-providers/zoho-cliq");
 const SevenIO = require("./notification-providers/sevenio");
+const SelfPing = require("./notification-providers/selfping");
 const Whapi = require("./notification-providers/whapi");
 const WAHA = require("./notification-providers/waha");
 const Evolution = require("./notification-providers/evolution");
@@ -157,14 +165,18 @@ class Notification {
             new HeiiOnCall(),
             new Keep(),
             new Kook(),
+            new Kudosity(),
+            new Kwtsms(),
             new Line(),
             new LunaSea(),
+            new MeowPush(),
             new Matrix(),
             new Mattermost(),
             new NextcloudTalk(),
             new Nostr(),
             new NotifyApp(),
             new Ntfy(),
+            new Opush(),
             new Octopush(),
             new OneChat(),
             new OneBot(),
@@ -174,6 +186,7 @@ class Notification {
             new OpsiMate(),
             new JiraServiceManagement(),
             new PagerDuty(),
+            new TeamPager(),
             new FlashDuty(),
             new Flowtriq(),
             new PagerTree(),
@@ -183,6 +196,7 @@ class Notification {
             new Pumble(),
             new Pushbullet(),
             new PushDeer(),
+            new Pushmark(),
             new Pushover(),
             new PushPlus(),
             new Pushy(),
@@ -207,6 +221,7 @@ class Notification {
             new Teltonika(),
             new Telnyx(),
             new Threema(),
+            new Trigv(),
             new Twilio(),
             new Splunk(),
             new Webhook(),
@@ -214,6 +229,7 @@ class Notification {
             new GoAlert(),
             new ZohoCliq(),
             new SevenIO(),
+            new SelfPing(),
             new Whapi(),
             new WAHA(),
             new Evolution(),

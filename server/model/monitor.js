@@ -2,6 +2,7 @@ const dayjs = require("dayjs");
 const axios = require("axios");
 const { setTimeout, clearTimeout } = require("unlimited-timeout");
 const { Prometheus } = require("../prometheus");
+const { evaluateJsonQuery } = require("../jsonata-sandbox");
 const {
     log,
     UP,
@@ -11,7 +12,6 @@ const {
     flipStatus,
     MIN_INTERVAL_SECOND,
     SQL_DATETIME_FORMAT,
-    evaluateJsonQuery,
     PING_PACKET_SIZE_MIN,
     PING_PACKET_SIZE_MAX,
     PING_PACKET_SIZE_DEFAULT,
@@ -43,6 +43,7 @@ const {
 const { R } = require("redbean-node");
 const { BeanModel } = require("redbean-node/dist/bean-model");
 const { Notification } = require("../notification");
+const { Proxy } = require("../proxy");
 const { demoMode } = require("../config");
 const version = require("../../package.json").version;
 const apicache = require("../utils/response-cache");
@@ -50,8 +51,9 @@ const { UptimeKumaServer } = require("../uptime-kuma-server");
 const { DockerHost } = require("../docker");
 const crypto = require("crypto");
 const { UptimeCalculator } = require("../uptime-calculator");
+const { CookieJar } = require("tough-cookie");
+const { HttpsCookieAgent } = require("http-cookie-agent/http");
 const { MonitorStats } = require("../monitor-stats");
-const { attachKeylogListener, getMonitorAgents } = require("../monitor-agents");
 const { readTlsInfo } = require("../monitor-tls");
 const { emitHeartbeat, socketRoom } = require("../heartbeat-emit");
 const { updatePrometheusStats } = require("../prometheus-monitor");
@@ -83,9 +85,10 @@ class Monitor extends BeanModel {
      * @param {boolean} showTags Include tags in JSON
      * @param {boolean} certExpiry Include certificate expiry info in
      * JSON
+     * @param {boolean} domainExpiry Include domain expiry info in JSON
      * @returns {Promise<object>} Object ready to parse
      */
-    async toPublicJSON(showTags = false, certExpiry = false) {
+    async toPublicJSON(showTags = false, certExpiry = false, domainExpiry = false) {
         let obj = {
             id: this.id,
             name: this.name,
@@ -105,6 +108,13 @@ class Monitor extends BeanModel {
             const { certExpiryDaysRemaining, validCert } = await this.getCertExpiry(this.id);
             obj.certExpiryDaysRemaining = certExpiryDaysRemaining;
             obj.validCert = validCert;
+        }
+
+        if (domainExpiry) {
+            const daysRemaining = await DomainExpiry.getCachedDaysRemaining(this);
+            if (daysRemaining !== undefined) {
+                obj.domainExpiryDaysRemaining = daysRemaining;
+            }
         }
 
         return obj;
@@ -186,6 +196,7 @@ class Monitor extends BeanModel {
             radiusCallingStationId: this.radiusCallingStationId,
             game: this.game,
             gamedigGivenPortOnly: this.getGameDigGivenPortOnly(),
+            gamedigGuildId: this.gamedigGuildId,
             httpBodyEncoding: this.httpBodyEncoding,
             jsonPath: this.jsonPath,
             expectedValue: this.expectedValue,
@@ -201,6 +212,7 @@ class Monitor extends BeanModel {
             snmpOid: this.snmpOid,
             jsonPathOperator: this.jsonPathOperator,
             snmpVersion: this.snmpVersion,
+            snmpV3Username: this.snmp_v3_username,
             smtpSecurity: this.smtpSecurity,
             rabbitmqNodes: JSON.parse(this.rabbitmqNodes),
             conditions: JSON.parse(this.conditions),
@@ -473,12 +485,18 @@ class Monitor extends BeanModel {
     /**
      * Start monitor
      * @param {Server} io Socket server instance
-     * @param {number} firstBeatDelayMs Delay the first check (used to spread startup)
      * @returns {Promise<void>}
      */
-    async start(io, firstBeatDelayMs = 0) {
+    async start(io) {
         let previousBeat = null;
         let retries = 0;
+        this.nextHeartbeatTime = null;
+
+        // save the time of the next Heartbeat everytime it is scheduled
+        const scheduleHeartbeat = (callback, delayMs) => {
+            this.nextHeartbeatTime = R.isoDateTimeMillis(dayjs.utc().add(delayMs, "millisecond"));
+            this.heartbeatInterval = setTimeout(callback, delayMs);
+        };
 
         this.rootCertificates = rootCertificates;
 
@@ -630,19 +648,33 @@ class Monitor extends BeanModel {
                         };
                     }
 
-                    // Reuse keep-alive agents per monitor: creating a new agent and socket for
-                    // every check exhausts local ports and buffers with thousands of monitors
-                    const agents = await getMonitorAgents(this, {
-                        httpAgentOptions,
-                        httpsAgentOptions,
-                    });
+                    if (this.proxy_id) {
+                        const proxy = await R.load("proxy", this.proxy_id);
 
-                    if (agents.proxied) {
-                        options.proxy = false;
+                        if (proxy && proxy.active) {
+                            const { httpAgent, httpsAgent } = Proxy.createAgents(proxy, {
+                                httpsAgentOptions: httpsAgentOptions,
+                                httpAgentOptions: httpAgentOptions,
+                            });
+
+                            options.proxy = false;
+                            options.httpAgent = httpAgent;
+                            options.httpsAgent = httpsAgent;
+                        }
                     }
 
-                    options.httpAgent = agents.httpAgent;
-                    options.httpsAgent = agents.httpsAgent;
+                    if (!options.httpAgent) {
+                        options.httpAgent = new http.Agent(httpAgentOptions);
+                    }
+
+                    if (!options.httpsAgent) {
+                        let jar = new CookieJar();
+                        let httpsCookieAgentOptions = {
+                            ...httpsAgentOptions,
+                            cookies: { jar },
+                        };
+                        options.httpsAgent = new HttpsCookieAgent(httpsCookieAgentOptions);
+                    }
 
                     // OIDC: Basic client credential flow.
                     // Additional grants might be implemented in the future.
@@ -683,11 +715,13 @@ class Monitor extends BeanModel {
                     }
 
                     let tlsInfo = {};
-                    // Store tlsInfo when secureConnect event is emitted. The agent is reused,
-                    // so this replaces the listener of the previous beat instead of stacking
-                    attachKeylogListener(agents, options.httpsAgent, async (tlsSocket) => {
-                        tlsInfo = readTlsInfo(tlsSocket, this.getUrl()?.hostname);
-                        await this.handleTlsInfo(tlsInfo);
+                    // Store tlsInfo when secureConnect event is emitted
+                    // The keylog event listener is a workaround to access the tlsSocket
+                    options.httpsAgent.once("keylog", async (line, tlsSocket) => {
+                        tlsSocket.once("secureConnect", async () => {
+                            tlsInfo = readTlsInfo(tlsSocket, this.getUrl()?.hostname);
+                            await this.handleTlsInfo(tlsInfo);
+                        });
                     });
 
                     log.debug("monitor", `[${this.name}] Axios Options: ${JSON.stringify(options)}`);
@@ -789,16 +823,26 @@ class Monitor extends BeanModel {
                             bean.duration = Math.round(msSinceLastBeat / 1000);
                             throw new Error("No heartbeat in the time window");
                         } else {
-                            let timeout = beatInterval * 1000 - msSinceLastBeat;
-                            if (timeout < 0) {
-                                timeout = bufferTime;
-                            } else {
-                                timeout += bufferTime;
-                            }
+                            let timeout = beatInterval * 1000;
                             // No need to insert successful heartbeat for push type, so end here
                             retries = 0;
                             log.debug("monitor", `[${this.name}] timeout = ${timeout}`);
-                            this.heartbeatInterval = setTimeout(safeBeat, timeout);
+                            // return here, to keep interval fixed independent of last beat
+
+                            if (!this.isStop) {
+                                log.debug("monitor", `[${this.name}] SetTimeout for next check.`);
+
+                                let intervalRemainingMs = Math.max(
+                                    1,
+                                    beatInterval * 1000 - dayjs().diff(dayjs.utc(bean.time))
+                                );
+
+                                log.debug("monitor", `[${this.name}] Next heartbeat in: ${intervalRemainingMs}ms`);
+
+                                scheduleHeartbeat(safeBeat, intervalRemainingMs);
+                            } else {
+                                log.info("monitor", `[${this.name}] isStop = true, no next check.`);
+                            }
                             return;
                         }
                     } else {
@@ -944,6 +988,14 @@ class Monitor extends BeanModel {
             } catch (error) {
                 if (error?.name === "CanceledError") {
                     bean.msg = `timeout by AbortSignal (${this.timeout}s)`;
+                } else if (!error?.message && Array.isArray(error?.errors) && error.errors.length > 0) {
+                    // When every address of a dual-stack host fails, Node throws an AggregateError
+                    // with an empty message. The reasons are in its inner errors.
+                    bean.msg =
+                        error.errors
+                            .map((e) => e?.message)
+                            .filter(Boolean)
+                            .join("; ") || error.code;
                 } else {
                     bean.msg = error.message;
                 }
@@ -1084,9 +1136,21 @@ class Monitor extends BeanModel {
             let endTimeDayjs = await uptimeCalculator.update(bean.status, parseFloat(bean.ping));
             bean.end_time = R.isoDateTimeMillis(endTimeDayjs);
 
+            // Keep the dashboard numbers live instead of waiting for the stats cache
+            let liveStats;
+            try {
+                liveStats = await MonitorStats.recordBeat(this.id, bean.status, parseFloat(bean.ping));
+            } catch (e) {
+                log.warn("monitor", `Failed to update dashboard stats: ${e.message}`);
+            }
+
             // Send to frontend
             log.debug("monitor", `[${this.name}] Send to socket`);
-            emitHeartbeat(io, bean.toJSON());
+            const beatJSON = bean.toJSON();
+            if (liveStats) {
+                beatJSON.stats = liveStats;
+            }
+            emitHeartbeat(io, beatJSON);
             Monitor.sendStats(io, this.id);
 
             // Store to database
@@ -1108,7 +1172,7 @@ class Monitor extends BeanModel {
 
                 log.debug("monitor", `[${this.name}] Next heartbeat in: ${intervalRemainingMs}ms`);
 
-                this.heartbeatInterval = setTimeout(safeBeat, intervalRemainingMs);
+                scheduleHeartbeat(safeBeat, intervalRemainingMs);
             } else {
                 log.info("monitor", `[${this.name}] isStop = true, no next check.`);
             }
@@ -1128,20 +1192,16 @@ class Monitor extends BeanModel {
 
                 if (!this.isStop) {
                     log.info("monitor", "Try to restart the monitor");
-                    this.heartbeatInterval = setTimeout(safeBeat, this.interval * 1000);
+                    scheduleHeartbeat(safeBeat, this.interval * 1000);
                 }
             }
         };
 
         // Delay Push Type
         if (this.type === "push") {
-            this.heartbeatInterval = setTimeout(() => {
+            scheduleHeartbeat(() => {
                 safeBeat();
             }, this.interval * 1000);
-        } else if (firstBeatDelayMs > 0) {
-            // Spread the first check over the interval instead of checking every
-            // monitor at the same moment when the server starts
-            this.heartbeatInterval = setTimeout(safeBeat, firstBeatDelayMs);
         } else {
             safeBeat();
         }
@@ -1250,6 +1310,7 @@ class Monitor extends BeanModel {
      */
     async stop() {
         clearTimeout(this.heartbeatInterval);
+        this.nextHeartbeat = null;
         this.isStop = true;
 
         this.prometheus?.remove();
@@ -1368,7 +1429,7 @@ class Monitor extends BeanModel {
     }
 
     /**
-     * Send statistics to the dashboard
+     * Send cert/domain info and refresh the stats cache when it is stale
      * @param {Server} io Socket server instance
      * @param {number} monitorID ID of monitor to send
      * @returns {Promise<void>}
@@ -1377,13 +1438,6 @@ class Monitor extends BeanModel {
         const hasClients = getTotalClientInRoom(io, socketRoom) > 0;
 
         if (hasClients) {
-            // Serve the dashboard numbers from the grouped SQL cache; never initialize a full
-            // UptimeCalculator (thousands of stat rows) just to answer a heartbeat
-            const cached = MonitorStats.get(monitorID);
-            if (cached) {
-                io.to(socketRoom).emit("stats", { [monitorID]: cached });
-            }
-
             const server = UptimeKumaServer.getInstance();
             MonitorStats.maybeRefresh(io, Object.keys(server.monitorList));
 
@@ -1649,11 +1703,36 @@ class Monitor extends BeanModel {
     }
 
     /**
-     * Check if monitor is under maintenance
+     * Check if monitor is under maintenance. A group's window also covers its children.
      * @param {number} monitorID ID of monitor to check
+     * @param {object} snapshot Bulk-loaded state, so a list build needs no per-monitor query, omit for live queries
+     * @param {Map<number, number[]>} snapshot.links Monitor id -> maintenance ids
+     * @param {Map<number, boolean>} snapshot.active Maintenance id -> running right now
+     * @param {Map<number, number|null>} snapshot.parents Monitor id -> parent monitor id
+     * @param {Map<number, boolean>} snapshot.cache Memo of the answers for one list build
      * @returns {Promise<boolean>} Is the monitor under maintenance
      */
-    static async isUnderMaintenance(monitorID) {
+    static async isUnderMaintenance(monitorID, snapshot = null) {
+        if (snapshot) {
+            if (snapshot.cache.has(monitorID)) {
+                return snapshot.cache.get(monitorID);
+            }
+
+            let result = (snapshot.links.get(monitorID) ?? []).some((maintenanceID) =>
+                snapshot.active.get(maintenanceID)
+            );
+
+            if (!result) {
+                const parentID = snapshot.parents.get(monitorID);
+                if (parentID != null) {
+                    result = await Monitor.isUnderMaintenance(parentID, snapshot);
+                }
+            }
+
+            snapshot.cache.set(monitorID, result);
+            return result;
+        }
+
         const maintenanceIDList = await R.getCol(
             `
             SELECT maintenance_id FROM monitor_maintenance
@@ -1898,8 +1977,10 @@ class Monitor extends BeanModel {
 
             const byId = new Map();
             const childrenById = new Map();
+            const parents = new Map();
             for (const row of allMonitors) {
                 byId.set(row.id, row);
+                parents.set(row.id, row.parent ?? null);
                 const key = row.parent ?? null;
                 if (!childrenById.has(key)) {
                     childrenById.set(key, []);
@@ -1970,22 +2051,13 @@ class Monitor extends BeanModel {
                 maintenanceByMonitor.get(row.monitor_id).push(row.maintenance_id);
             }
 
-            const maintenanceCache = new Map();
-            const isUnderMaintenance = (id) => {
-                if (maintenanceCache.has(id)) {
-                    return maintenanceCache.get(id);
-                }
-                let result = (maintenanceByMonitor.get(id) ?? []).some((maintenanceID) =>
-                    maintenanceActive.get(maintenanceID)
-                );
-                if (!result) {
-                    const node = byId.get(id);
-                    if (node?.parent) {
-                        result = isUnderMaintenance(node.parent);
-                    }
-                }
-                maintenanceCache.set(id, result);
-                return result;
+            // One snapshot feeds the same Monitor.isUnderMaintenance() rule the beat uses,
+            // so the dashboard and the beat cannot drift apart
+            const maintenanceSnapshot = {
+                links: maintenanceByMonitor,
+                active: maintenanceActive,
+                parents,
+                cache: new Map(),
             };
 
             notifications.forEach((row) => {
@@ -2008,14 +2080,14 @@ class Monitor extends BeanModel {
                 });
             });
 
-            monitorData.forEach((monitor) => {
+            for (const monitor of monitorData) {
                 const parentActive = isParentActive(monitor.id);
-                maintenanceStatusMap.set(monitor.id, isUnderMaintenance(monitor.id));
+                maintenanceStatusMap.set(monitor.id, await Monitor.isUnderMaintenance(monitor.id, maintenanceSnapshot));
                 childrenIDsMap.set(monitor.id, allChildrenIDs(monitor.id));
                 activeStatusMap.set(monitor.id, monitor.active === 1 && parentActive);
                 forceInactiveMap.set(monitor.id, !parentActive);
                 pathsMap.set(monitor.id, pathOf(monitor.id));
-            });
+            }
         }
 
         return {

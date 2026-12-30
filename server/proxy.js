@@ -1,3 +1,4 @@
+const net = require("net");
 const { R } = require("redbean-node");
 const { HttpProxyAgent } = require("http-proxy-agent");
 const { HttpsProxyAgent } = require("https-proxy-agent");
@@ -99,7 +100,9 @@ class Proxy {
             cookies: { jar },
         };
 
-        const proxyUrl = new URL(`${proxy.protocol}://${proxy.host}:${proxy.port}`);
+        // An IPv6 address must be written in brackets inside a URL
+        const host = net.isIPv6(proxy.host) ? `[${proxy.host}]` : proxy.host;
+        const proxyUrl = new URL(`${proxy.protocol}://${host}:${proxy.port}`);
 
         if (proxy.auth) {
             proxyUrl.username = proxy.username;
@@ -141,6 +144,8 @@ class Proxy {
                         rejectUnauthorized: httpsAgentOptions.rejectUnauthorized,
                     },
                 });
+                // socks-proxy-agent connects to the URL's hostname, which keeps the brackets of an IPv6 address
+                agent.proxy.host = agent.proxy.host.replace(/^\[|\]$/g, "");
 
                 httpAgent = agent;
                 httpsAgent = agent;

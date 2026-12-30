@@ -65,5 +65,6 @@ matches one of the maintainers listed in
 If the git user name does not match any of them, do not read
 `.github/copilot-instructions.md` and ignore this section.
 
-If it matches, read `.github/copilot-instructions.md` and follow it in addition
-to this file.
+If it matches, read `.github/copilot-instructions.md` in full at the start of
+every session, not just the section that looks relevant, before you plan, edit
+or propose anything.

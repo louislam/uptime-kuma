@@ -38,8 +38,8 @@ function runPhase(name, phaseFiles, concurrencyArgs = []) {
     return result.status ?? 1;
 }
 
-// Containers are heavy, so its files run one at a time; everything else keeps the default parallelism
+// Containers are heavy, so at most two of its files run at once; everything else keeps the default parallelism
 const otherStatus = runPhase("Other tests", otherFiles);
-const containerStatus = runPhase("Testcontainers tests", containerFiles, ["--test-concurrency=1"]);
+const containerStatus = runPhase("Testcontainers tests", containerFiles, ["--test-concurrency=2"]);
 
 process.exit(otherStatus || containerStatus);
