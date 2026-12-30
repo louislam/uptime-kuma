@@ -269,6 +269,7 @@ export default {
                 Pushmark: "Pushmark",
                 pushover: "Pushover",
                 pushy: "Pushy",
+                QuikPush: "QuikPush",
                 signalgrid: "Signalgrid",
                 trigv: "Trigv",
                 Webpush: "Webpush",

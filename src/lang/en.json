@@ -1698,5 +1698,7 @@
     "teampagerWebhookSecretDescription": "Shown once in TeamPager, Organization → Integrations → Webhook secret. It starts with tpwh_.",
     "selfpingApiKeyDescription": "SelfPing texts only the phone number that created the key. Create one {here}.",
     "pushmarkChannel": "Channel address",
-    "pushmarkChannelDescription": "Copy it from the channel in the Pushmark app. Anyone who has it can send to the channel and read it."
+    "pushmarkChannelDescription": "Copy it from the channel in the Pushmark app. Anyone who has it can send to the channel and read it.",
+    "quikPushApiKey": "Access Token",
+    "quikPushApiKeyDescription": "This is the generated access token from your QuikPush dashboard. It must have send messages permissions at a minimum."
 }

@@ -64,6 +64,7 @@ import Pushmark from "./Pushmark.vue";
 import Pushover from "./Pushover.vue";
 import PushPlus from "./PushPlus.vue";
 import Pushy from "./Pushy.vue";
+import QuikPush from "./QuikPush.vue";
 import RocketChat from "./RocketChat.vue";
 import ServerChan from "./ServerChan.vue";
 import SerwerSMS from "./SerwerSMS.vue";
@@ -191,6 +192,7 @@ const NotificationFormList = {
     PushPlus: PushPlus,
     pushy: Pushy,
     "rocket.chat": RocketChat,
+    QuikPush: QuikPush,
     serwersms: SerwerSMS,
     signal: Signal,
     signalgrid: Signalgrid,
