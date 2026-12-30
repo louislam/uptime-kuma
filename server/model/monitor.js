@@ -687,7 +687,11 @@ class Monitor extends BeanModel {
                                 new Date(this.oauthAccessToken.expires_at * 1000) <= new Date()
                             ) {
                                 this.oauthAccessToken = await this.makeOidcTokenClientCredentialsRequest(
-                                    selectMonitorProxyAgent(this.oauth_token_url, agents)
+                                    selectMonitorProxyAgent(this.oauth_token_url, {
+                                        proxied: options.proxy === false,
+                                        httpAgent: options.httpAgent,
+                                        httpsAgent: options.httpsAgent,
+                                    })
                                 );
                             }
                             const customHeaders = this.headers ? JSON.parse(this.headers) : {};
