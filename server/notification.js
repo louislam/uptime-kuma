@@ -34,6 +34,7 @@ const Kudosity = require("./notification-providers/kudosity");
 const Kwtsms = require("./notification-providers/kwtsms");
 const Line = require("./notification-providers/line");
 const LunaSea = require("./notification-providers/lunasea");
+const MeowPush = require("./notification-providers/meowpush");
 const Matrix = require("./notification-providers/matrix");
 const Mattermost = require("./notification-providers/mattermost");
 const NextcloudTalk = require("./notification-providers/nextcloudtalk");
@@ -49,6 +50,7 @@ const Opsgenie = require("./notification-providers/opsgenie");
 const OpsiMate = require("./notification-providers/opsimate");
 const JiraServiceManagement = require("./notification-providers/jira-service-management");
 const PagerDuty = require("./notification-providers/pagerduty");
+const TeamPager = require("./notification-providers/teampager");
 const Pumble = require("./notification-providers/pumble");
 const FlashDuty = require("./notification-providers/flashduty");
 const Flowtriq = require("./notification-providers/flowtriq");
@@ -58,6 +60,7 @@ const Plivo = require("./notification-providers/plivo");
 const PromoSMS = require("./notification-providers/promosms");
 const Pushbullet = require("./notification-providers/pushbullet");
 const PushDeer = require("./notification-providers/pushdeer");
+const Pushmark = require("./notification-providers/pushmark");
 const Pushover = require("./notification-providers/pushover");
 const PushPlus = require("./notification-providers/pushplus");
 const Pushy = require("./notification-providers/pushy");
@@ -90,6 +93,7 @@ const SMSManager = require("./notification-providers/smsmanager");
 const ServerChan = require("./notification-providers/serverchan");
 const ZohoCliq = require("./notification-providers/zoho-cliq");
 const SevenIO = require("./notification-providers/sevenio");
+const SelfPing = require("./notification-providers/selfping");
 const Whapi = require("./notification-providers/whapi");
 const WAHA = require("./notification-providers/waha");
 const Evolution = require("./notification-providers/evolution");
@@ -165,6 +169,7 @@ class Notification {
             new Kwtsms(),
             new Line(),
             new LunaSea(),
+            new MeowPush(),
             new Matrix(),
             new Mattermost(),
             new NextcloudTalk(),
@@ -181,6 +186,7 @@ class Notification {
             new OpsiMate(),
             new JiraServiceManagement(),
             new PagerDuty(),
+            new TeamPager(),
             new FlashDuty(),
             new Flowtriq(),
             new PagerTree(),
@@ -190,6 +196,7 @@ class Notification {
             new Pumble(),
             new Pushbullet(),
             new PushDeer(),
+            new Pushmark(),
             new Pushover(),
             new PushPlus(),
             new Pushy(),
@@ -222,6 +229,7 @@ class Notification {
             new GoAlert(),
             new ZohoCliq(),
             new SevenIO(),
+            new SelfPing(),
             new Whapi(),
             new WAHA(),
             new Evolution(),

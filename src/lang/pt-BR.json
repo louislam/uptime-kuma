@@ -1773,5 +1773,9 @@
     "opushLevelActive": "Ativo",
     "opushLevelTimeSensitive": "Sensível ao tempo (rompe o modo Foco)",
     "opushGroup": "Grupo",
-    "opushSoundDescription": "Opcional. Um nome de som, como sinal sonoro ou alarme. Deixe em branco para usar o som padrão do aplicativo."
+    "opushSoundDescription": "Opcional. Um nome de som, como sinal sonoro ou alarme. Deixe em branco para usar o som padrão do aplicativo.",
+    "kudosityApiKeyDescription": "Sua chave de API Kudosity V2. Encontre-a no aplicativo Kudosity {aqui}, em Configurações > Configurações de API.",
+    "kudositySender": "Remetente",
+    "kudositySenderDescription": "Um número virtual ou ID de remetente atribuído à sua conta Kudosity para o país de destino.",
+    "kudosityRecipientDescription": "Um ou mais números de celular em formato internacional, separados por vírgula (por exemplo, 61400000000). Espaços, o sinal de + inicial e o prefixo internacional (00 ou 0011) são removidos; um número inválido interrompe o alerta com uma mensagem de erro."
 }

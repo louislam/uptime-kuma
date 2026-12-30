@@ -1493,5 +1493,11 @@
     "telnyxToNumber": "Número de destino",
     "telnyxToNumberHelptext": "El número de teléfono de destino que recibirá las notificaciones por SMS (p. ej., +15559876543)",
     "telnyxMessagingProfileId": "ID del perfil de mensajería (opcional)",
-    "telnyxMessagingProfileIdHelptext": "Opcionalmente, asocia un perfil de mensajería de Telnyx para controlar la configuración y las funciones del remitente"
+    "telnyxMessagingProfileIdHelptext": "Opcionalmente, asocia un perfil de mensajería de Telnyx para controlar la configuración y las funciones del remitente",
+    "showDomainExpiry": "Mostrar caducidad del dominio",
+    "gamedigGuildId": "ID del servidor",
+    "meowpushName": "MeowPush",
+    "meowpushKey": "Clave push",
+    "meowpushGroupHelp": "Agrupa las notificaciones relacionadas (hasta 64 caracteres).",
+    "meowpushConnect": "Conectar MeowPush"
 }
