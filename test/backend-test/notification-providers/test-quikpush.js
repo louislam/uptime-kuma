@@ -23,7 +23,7 @@ describe("QuikPush notification provider", () => {
     const timestamp = "1700000000000";
     const monitor = { id: 42, name: "Website" };
 
-    test("DOWN is sent as an error", async () => {
+    test("DOWN is sent as an error with high priority", async () => {
         const result = await new QuikPush().send(notification, "[Website] [🔴 Down] timeout", monitor, {
             status: DOWN,
             msg: "timeout",
@@ -33,20 +33,21 @@ describe("QuikPush notification provider", () => {
         assert.deepStrictEqual(requests, [
             {
                 url: "https://api.quikpu.sh/v1/messages",
-                data: { title: "Website is down", message: "timeout", type: "error", timestamp },
+                data: { title: "Website is down", message: "timeout", type: "error", priority: "high", timestamp },
                 wait: false,
                 auth: "Bearer qkp_test",
             },
         ]);
     });
 
-    test("UP is sent as a success", async () => {
+    test("UP is sent as a success with low priority", async () => {
         await new QuikPush().send(notification, "[Website] [✅ Up] 200 - OK", monitor, { status: UP, msg: "200 - OK" });
 
         assert.deepStrictEqual(requests[0].data, {
             title: "Website is up",
             message: "200 - OK",
             type: "success",
+            priority: "low",
             timestamp,
         });
     });
@@ -62,6 +63,23 @@ describe("QuikPush notification provider", () => {
         await new QuikPush().send(notification, msg);
 
         assert.deepStrictEqual(requests[0].data, { title: "Uptime Kuma", message: msg, timestamp });
+    });
+
+    test("a message of 1000 characters is not shortened", async () => {
+        const msg = "a".repeat(1000);
+        await new QuikPush().send(notification, msg);
+
+        assert.strictEqual(requests[0].data.message, msg);
+    });
+
+    test("a longer message is shortened to stay within the 4096 byte limit", async () => {
+        // Each of these characters takes 3 bytes in UTF-8
+        const msg = "あ".repeat(5000);
+        await new QuikPush().send(notification, "Down", monitor, { status: DOWN, msg });
+
+        const { data } = requests[0];
+        assert.strictEqual(data.message, "あ".repeat(1000) + "...");
+        assert.ok(Buffer.byteLength(Object.entries(data).flat().join("")) <= 4096);
     });
 
     test("an invalid API key is reported", async () => {

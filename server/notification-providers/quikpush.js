@@ -19,10 +19,17 @@ class QuikPush extends NotificationProvider {
             data.title = `${monitorJSON.name} is down`;
             data.message = heartbeatJSON.msg || msg;
             data.type = "error";
+            data.priority = "high";
         } else if (monitorJSON && heartbeatJSON?.status === UP) {
             data.title = `${monitorJSON.name} is up`;
             data.message = heartbeatJSON.msg || msg;
             data.type = "success";
+            data.priority = "low";
+        }
+
+        // The server rejects data over 4096 bytes, and a character can take up to 3 bytes
+        if (data.message.length > 1000) {
+            data.message = data.message.substring(0, 1000) + "...";
         }
 
         try {
