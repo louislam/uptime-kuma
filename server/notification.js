@@ -63,6 +63,7 @@ const PushDeer = require("./notification-providers/pushdeer");
 const Pushmark = require("./notification-providers/pushmark");
 const Pushover = require("./notification-providers/pushover");
 const PushPlus = require("./notification-providers/pushplus");
+const QuikPush = require("./notification-providers/quikpush");
 const Pushy = require("./notification-providers/pushy");
 const RocketChat = require("./notification-providers/rocket-chat");
 const SerwerSMS = require("./notification-providers/serwersms");
@@ -200,6 +201,7 @@ class Notification {
             new Pushover(),
             new PushPlus(),
             new Pushy(),
+            new QuikPush(),
             new RocketChat(),
             new ServerChan(),
             new SerwerSMS(),
