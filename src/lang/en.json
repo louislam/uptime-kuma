@@ -883,6 +883,8 @@
     "promosmsSMSSender": "SMS Sender Name : Pre-registred name or one of defaults: InfoSMS, SMS Info, MaxSMS, INFO, SMS",
     "promosmsAllowLongSMS": "Allow long SMS",
     "Feishu WebHookUrl": "Feishu WebHookURL",
+    "Feishu Sign Secret": "Feishu Sign Secret",
+    "feishuSignSecretDescription": "Optional. Only required when signature verification is enabled for the bot.",
     "matrixHomeserverURL": "Homeserver URL (with http(s):// and optionally port)",
     "Internal Room Id": "Internal Room ID",
     "matrixDesc1": "You can find the internal room ID by looking in the advanced section of the room settings in your Matrix client. It should look like !QMdRCpUIfLwsfjxye6:home.server.",

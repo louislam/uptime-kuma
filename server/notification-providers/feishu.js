@@ -1,5 +1,6 @@
 const NotificationProvider = require("./notification-provider");
 const axios = require("axios");
+const Crypto = require("crypto");
 const { DOWN, UP } = require("../../src/util");
 
 class Feishu extends NotificationProvider {
@@ -20,7 +21,7 @@ class Feishu extends NotificationProvider {
                         text: msg,
                     },
                 };
-                await axios.post(notification.feishuWebHookUrl, testdata, config);
+                await this.sendPayload(notification, testdata, config);
                 return okMsg;
             }
 
@@ -50,7 +51,7 @@ class Feishu extends NotificationProvider {
                         ],
                     },
                 };
-                await axios.post(notification.feishuWebHookUrl, downdata, config);
+                await this.sendPayload(notification, downdata, config);
                 return okMsg;
             }
 
@@ -80,11 +81,34 @@ class Feishu extends NotificationProvider {
                         ],
                     },
                 };
-                await axios.post(notification.feishuWebHookUrl, updata, config);
+                await this.sendPayload(notification, updata, config);
                 return okMsg;
             }
         } catch (error) {
             this.throwGeneralAxiosError(error);
+        }
+    }
+
+    /**
+     * Send a payload to the Feishu webhook, signing it when a signing secret is configured.
+     * @param {BeanModel} notification Notification to send
+     * @param {object} payload Request payload
+     * @param {object} config Axios config
+     * @returns {Promise<void>} Resolves when the webhook accepts the payload
+     * @throws {Error} If Feishu returns an error
+     */
+    async sendPayload(notification, payload, config) {
+        if (notification.feishuSecret) {
+            const timestamp = Math.floor(Date.now() / 1000).toString();
+            payload.timestamp = timestamp;
+            payload.sign = Crypto.createHmac("sha256", `${timestamp}\n${notification.feishuSecret}`)
+                .update("")
+                .digest("base64");
+        }
+
+        const result = await axios.post(notification.feishuWebHookUrl, payload, config);
+        if (result.data?.code !== undefined && Number(result.data.code) !== 0) {
+            throw new Error(`Feishu webhook error (code=${result.data.code}): ${result.data.msg ?? "Unknown error"}`);
         }
     }
 }

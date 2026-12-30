@@ -21,4 +21,28 @@
             <a href="https://www.feishu.cn/hc/zh-CN/articles/360024984973" target="_blank">{{ $t("here") }}</a>
         </i18n-t>
     </div>
+    <div class="mb-3">
+        <label for="Feishu-Secret" class="form-label">
+            {{ $t("Feishu Sign Secret") }}
+        </label>
+        <HiddenInput
+            id="Feishu-Secret"
+            v-model="$parent.notification.feishuSecret"
+            autocomplete="new-password"
+            :placeholder="$t('Optional')"
+        ></HiddenInput>
+        <div class="form-text">
+            {{ $t("feishuSignSecretDescription") }}
+        </div>
+    </div>
 </template>
+
+<script>
+import HiddenInput from "../HiddenInput.vue";
+
+export default {
+    components: {
+        HiddenInput,
+    },
+};
+</script>
