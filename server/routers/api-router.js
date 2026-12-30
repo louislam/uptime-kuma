@@ -271,6 +271,11 @@ function getOpenApiDocument() {
  * @returns {Promise<boolean>} True when the caller may read the API documentation
  */
 async function hasApiAccess(request) {
+    // With auth disabled, anyone who can reach the dashboard can read the docs
+    if (await Settings.get("disableAuth")) {
+        return true;
+    }
+
     // A dashboard session (cookie) can open the docs in a browser
     if (await getSessionFromHeaders(request.headers.cookie)) {
         return true;
