@@ -9,8 +9,8 @@ class MeowPush extends NotificationProvider {
      */
     async send(notification, msg, monitorJSON = null) {
         const key = notification.meowpushKey?.trim();
-        if (!/^mpap[0-9a-hjkmnp-tv-z]{26}$/.test(key || "")) {
-            throw new Error("A valid MeowPush application push key is required");
+        if (!key?.startsWith("mp")) {
+            throw new Error("MeowPush key must start with mp");
         }
         const group = notification.meowpushGroup?.trim();
         if (group && Array.from(group).length > 64) {

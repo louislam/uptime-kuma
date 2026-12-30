@@ -69,9 +69,17 @@ describe("MeowPush notification provider", () => {
         assert.equal(payload.body, "a" + "🐱".repeat(3999));
     });
 
-    test("rejects missing or non-application keys locally", async () => {
-        await assert.rejects(provider.send({ meowpushKey: "mpdv0000000000000001" }, "Testing"), /key is required/);
-        await assert.rejects(provider.send({ meowpushKey: " " }, "Testing"), /key is required/);
+    test("forwards other push key formats to MeowPush", async () => {
+        for (const pushKey of ["mpdv0000000000000001", "mp", "mpFuture:ABC+/_="]) {
+            await provider.send({ meowpushKey: pushKey }, "Testing");
+            assert.equal(post.mock.calls.at(-1).arguments[1].key, pushKey);
+        }
+    });
+
+    test("rejects keys without the mp prefix locally", async () => {
+        for (const meowpushKey of [undefined, " ", "invalid", "MPexample"]) {
+            await assert.rejects(provider.send({ meowpushKey }, "Testing"), /must start with/);
+        }
         assert.equal(post.mock.callCount(), 0);
     });
 
