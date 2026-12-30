@@ -33,4 +33,20 @@ describe("Monitor response saving", () => {
 
         assert.strictEqual(await Heartbeat.decodeResponseValue(bean.response), JSON.stringify({ ok: true }));
     });
+
+    test("makeAxiosRequest preserves network errors for oauth2-cc monitors", async () => {
+        const monitor = Object.create(Monitor.prototype);
+        monitor.auth_method = "oauth2-cc";
+
+        // Port 1 on loopback refuses the connection, so axios rejects with
+        // an error that has no `response` object (see #8299).
+        await assert.rejects(
+            monitor.makeAxiosRequest({ url: "http://127.0.0.1:1/", method: "get", timeout: 5000 }),
+            (error) => {
+                assert.notStrictEqual(error.name, "TypeError");
+                assert.strictEqual(error.code, "ECONNREFUSED");
+                return true;
+            }
+        );
+    });
 });
