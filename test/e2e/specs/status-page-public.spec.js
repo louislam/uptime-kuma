@@ -126,4 +126,24 @@ test.describe("Public status page", () => {
         await expect(page.locator(".alert.bg-maintenance")).toContainText("Planned Window");
         await expect(page.getByTestId("monitor-name")).toContainText("Maintenance Monitor");
     });
+
+    test("shows correct uptime label suffix", async ({ page }) => {
+        const monitorID = await addHttpMonitor(page, "Public Monitor");
+        await addStatusPageWithMonitor(page, "Public Demo", "public-demo", "Public Monitor");
+
+        let badge = await page.request.get(`/api/badge/${monitorID}/uptime/1y`);
+
+        expect(badge.status()).toBe(200);
+        expect(await badge.text()).toContain("Uptime (1y)");
+
+        badge = await page.request.get(`/api/badge/${monitorID}/uptime/24h`);
+
+        expect(badge.status()).toBe(200);
+        expect(await badge.text()).toContain("Uptime (24h)");
+
+        badge = await page.request.get(`/api/badge/${monitorID}/uptime/1y?labelSuffix=h`);
+
+        expect(badge.status()).toBe(200);
+        expect(await badge.text()).toContain("Uptime (1h)");
+    });
 });
