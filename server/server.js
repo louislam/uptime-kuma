@@ -622,6 +622,7 @@ app.use(function (req, res, next) {
                 bean.kafkaProducerAllowAutoTopicCreation = monitor.kafkaProducerAllowAutoTopicCreation;
                 bean.gamedigGivenPortOnly = monitor.gamedigGivenPortOnly;
                 bean.gamedigToken = monitor.gamedigToken;
+                bean.gamedigGuildId = monitor.gamedigGuildId;
                 bean.remote_browser = monitor.remote_browser;
                 bean.screenshot_delay = monitor.screenshot_delay;
                 bean.smtpSecurity = monitor.smtpSecurity;
