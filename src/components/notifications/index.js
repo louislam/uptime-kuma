@@ -36,6 +36,7 @@ import LunaSea from "./LunaSea.vue";
 import MeowPush from "./MeowPush.vue";
 import Matrix from "./Matrix.vue";
 import Mattermost from "./Mattermost.vue";
+import Mezon from "./Mezon.vue";
 import NextcloudTalk from "./NextcloudTalk.vue";
 import Nostr from "./Nostr.vue";
 import NotifyApp from "./NotifyApp.vue";
@@ -161,6 +162,7 @@ const NotificationFormList = {
     meowpush: MeowPush,
     matrix: Matrix,
     mattermost: Mattermost,
+    mezon: Mezon,
     nextcloudtalk: NextcloudTalk,
     nostr: Nostr,
     notifyapp: NotifyApp,

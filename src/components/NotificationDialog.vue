@@ -230,6 +230,7 @@ export default {
                 line: "LINE Messenger",
                 matrix: "Matrix",
                 mattermost: "Mattermost",
+                mezon: "Mezon",
                 Milky: "Milky(QQ)",
                 nextcloudtalk: "Nextcloud Talk",
                 nostr: "Nostr",
