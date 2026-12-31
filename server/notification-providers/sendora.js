@@ -34,8 +34,8 @@ class Sendora extends NotificationProvider {
             to: this.parseAddresses(notification.sendoraToEmail),
             cc: this.parseAddresses(notification.sendoraCcEmail),
             bcc: this.parseAddresses(notification.sendoraBccEmail),
-            // Sendora rejects a subject longer than 998 characters
-            subject: subject.slice(0, 998),
+            // Sendora rejects a subject longer than 998 characters. The cut may leave half an emoji, which goes too
+            subject: subject.slice(0, 998).replace(/[\uD800-\uDBFF]$/, ""),
             [useHTMLBody ? "html" : "text"]: body,
         };
 

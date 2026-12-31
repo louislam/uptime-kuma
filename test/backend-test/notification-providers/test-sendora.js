@@ -99,6 +99,16 @@ describe("Sendora notification provider", () => {
         assert.strictEqual(calls[0].data.text, msg);
     });
 
+    test("leaves no half emoji where it cuts the subject", async () => {
+        await new Sendora().send(notification(), "x".repeat(997) + "🔴 Down");
+        await new Sendora().send(notification(), "x".repeat(996) + "🔴 Down");
+
+        assert.deepStrictEqual(
+            calls.map((call) => call.data.subject),
+            ["x".repeat(997), "x".repeat(996) + "🔴"]
+        );
+    });
+
     test("reports Sendora API errors", async () => {
         mock.restoreAll();
         mock.method(axios, "post", async () => {
