@@ -145,7 +145,7 @@ export async function createFirstAdmin(username: string, password: string) {
         // Unique per user; the email is never used
         email: genInternalEmail(),
         password,
-        role: "admin",
+        role: "admin" as const,
         data: {
             username,
         },

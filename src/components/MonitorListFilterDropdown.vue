@@ -55,6 +55,7 @@ export default {
 };
 </script>
 
+<!-- eslint-disable-next-line vue-scoped-css/enforce-style-type -- imports the global app styles -->
 <style lang="scss">
 @import "../assets/vars.scss";
 @import "../assets/app.scss";

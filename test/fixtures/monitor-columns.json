@@ -27,6 +27,7 @@
     "game",
     "gamedig_given_port_only",
     "gamedig_token",
+    "gamedig_guild_id",
     "grpc_body",
     "grpc_enable_tls",
     "grpc_metadata",

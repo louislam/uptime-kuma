@@ -84,9 +84,10 @@ class Monitor extends BeanModel {
      * @param {boolean} showTags Include tags in JSON
      * @param {boolean} certExpiry Include certificate expiry info in
      * JSON
+     * @param {boolean} domainExpiry Include domain expiry info in JSON
      * @returns {Promise<object>} Object ready to parse
      */
-    async toPublicJSON(showTags = false, certExpiry = false) {
+    async toPublicJSON(showTags = false, certExpiry = false, domainExpiry = false) {
         let obj = {
             id: this.id,
             name: this.name,
@@ -106,6 +107,13 @@ class Monitor extends BeanModel {
             const { certExpiryDaysRemaining, validCert } = await this.getCertExpiry(this.id);
             obj.certExpiryDaysRemaining = certExpiryDaysRemaining;
             obj.validCert = validCert;
+        }
+
+        if (domainExpiry) {
+            const daysRemaining = await DomainExpiry.getCachedDaysRemaining(this);
+            if (daysRemaining !== undefined) {
+                obj.domainExpiryDaysRemaining = daysRemaining;
+            }
         }
 
         return obj;
@@ -187,6 +195,7 @@ class Monitor extends BeanModel {
             radiusCallingStationId: this.radiusCallingStationId,
             game: this.game,
             gamedigGivenPortOnly: this.getGameDigGivenPortOnly(),
+            gamedigGuildId: this.gamedigGuildId,
             httpBodyEncoding: this.httpBodyEncoding,
             jsonPath: this.jsonPath,
             expectedValue: this.expectedValue,
@@ -973,6 +982,14 @@ class Monitor extends BeanModel {
             } catch (error) {
                 if (error?.name === "CanceledError") {
                     bean.msg = `timeout by AbortSignal (${this.timeout}s)`;
+                } else if (!error?.message && Array.isArray(error?.errors) && error.errors.length > 0) {
+                    // When every address of a dual-stack host fails, Node throws an AggregateError
+                    // with an empty message. The reasons are in its inner errors.
+                    bean.msg =
+                        error.errors
+                            .map((e) => e?.message)
+                            .filter(Boolean)
+                            .join("; ") || error.code;
                 } else {
                     bean.msg = error.message;
                 }

@@ -906,6 +906,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+/* eslint-disable vue-scoped-css/no-unused-selector -- classes come from parents or dynamic bindings */
 textarea {
     min-height: 150px;
 }

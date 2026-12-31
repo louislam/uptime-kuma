@@ -1,5 +1,4 @@
 const { R } = require("redbean-node");
-const { log } = require("../src/util");
 
 class Settings {
     /**

@@ -450,14 +450,19 @@ export function getRandomInt(min: number, max: number) {
  * browser equivalent implemented via window.crypto.getRandomValues()
  * @returns {Uint8Array} Random bytes
  */
+interface BrowserGlobals {
+    window?: { crypto: typeof globalThis.crypto };
+}
+
+const browserWindow = (globalThis as BrowserGlobals).window;
 const getRandomBytes = (
-    typeof window !== "undefined" && window.crypto
+    typeof browserWindow !== "undefined" && browserWindow.crypto
         ? // Browsers
           function () {
               return (numBytes: number) => {
                   const randomBytes = new Uint8Array(numBytes);
                   for (let i = 0; i < numBytes; i += 65536) {
-                      window.crypto.getRandomValues(randomBytes.subarray(i, i + Math.min(numBytes - i, 65536)));
+                      browserWindow.crypto.getRandomValues(randomBytes.subarray(i, i + Math.min(numBytes - i, 65536)));
                   }
                   return randomBytes;
               };
@@ -664,15 +669,19 @@ export const TYPES_WITH_DOMAIN_EXPIRY_SUPPORT_VIA_FIELD = {
     "sip-options": "hostname",
 } as const;
 
+interface FetchErrorBody {
+    msg?: string;
+}
+
 /**
  * @param res Response object from fetch
  */
 export async function checkFetch(res: Response): Promise<void> {
-    let data;
+    let data: FetchErrorBody | undefined;
 
     try {
         if (!res.ok) {
-            data = await res.json();
+            data = (await res.json()) as FetchErrorBody;
         }
     } catch (e) {
         throw new Error("Failed to fetch without message: " + res.status);

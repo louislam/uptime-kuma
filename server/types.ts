@@ -1,3 +1,4 @@
+import type { Socket } from "socket.io";
 import { z } from "zod";
 
 /**
@@ -23,4 +24,12 @@ export interface MonitorObject {
     hostname?: string | null;
     config: MonitorConfig;
     [key: string]: unknown;
+}
+
+export interface KumaSocket extends Socket {
+    userID?: string;
+}
+
+export interface AuthenticatedSocket extends KumaSocket {
+    userID: string;
 }

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 // @ts-ignore
 import * as Database from "./database.js";
 import { genSecret, isDevEnv, log } from "../src/util";
-import { R, type Bean } from "redbean-node";
+import { R } from "redbean-node";
 import { username } from "better-auth/plugins";
 import { admin } from "better-auth/plugins";
 import { Socket } from "socket.io";
@@ -290,7 +290,7 @@ export async function betterAuthEncrypt(data: string): Promise<string> {
  * @param cookie Cookie string
  * @returns Session Object
  */
-export function getSession(cookie: string) {
+export function getSession(cookie?: string) {
     log.info("auth", "Logged in with httpOnly cookie session");
     const context = {
         headers: createHeaders(cookie),
@@ -338,7 +338,7 @@ export async function getSessionFromHeaders(cookie?: string, apiKey?: string | s
  * @param cookie Cookie string
  * @returns Headers object
  */
-export function createHeaders(cookie: string) {
+export function createHeaders(cookie?: string) {
     const headers = new Headers();
     headers.set("cookie", cookie || "");
     return headers;
@@ -405,7 +405,7 @@ export async function getDisableAuthSession(): ReturnType<typeof getSession> {
  * Import the v2 user into better-auth for Disable Auth, no password or 2FA yet.
  * @param legacyUser Row of the old `user` table
  */
-async function importLegacyUserForDisableAuth(legacyUser: Bean) {
+async function importLegacyUserForDisableAuth(legacyUser: Record<string, unknown>) {
     const userId = String(legacyUser.id);
     log.info("auth", `Disable Auth is importing the legacy user: ${legacyUser.username}`);
 
@@ -559,7 +559,7 @@ export async function checkPassword(username: string, password: string): Promise
     const { adapter, password: passwordVerifier } = await auth().$context;
     const internalAdapter = await authInternal();
 
-    const user = await adapter.findOne<Record<string, unknown>>({
+    const user = await adapter.findOne<{ id: string }>({
         model: "user",
         where: [{ field: "username", value: username }],
     });
