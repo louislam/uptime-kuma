@@ -489,12 +489,6 @@ optgroup {
         overflow-y: auto;
     }
 
-    @media (max-width: 770px) {
-        &.scrollbar {
-            height: calc(100% - 97px);
-        }
-    }
-
     .item {
         display: block;
         text-decoration: none;
