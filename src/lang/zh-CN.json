@@ -1812,5 +1812,19 @@
     "opushDownLevel": "故障事件的时效性",
     "opushServerURLDescription": "留空以使用 https://opu.sh。仅在使用自建服务器时设置。上方的完整推送链接已经包括服务器地址。",
     "opushKeyDescription": "在 Opush 应用或网页控制台上获取的推送密钥（Push Key），或是完整的推送 URL（例如 https://opu.sh/KEY）。若使用团队频道 URL（https://opu.sh/c/KEY），则消息会发送给该频道的所有成员。",
-    "opushKey": "推送密钥或推送 URL"
+    "opushKey": "推送密钥或推送 URL",
+    "teampagerWebhookSecretDescription": "在 TeamPager 中，可在“组织”→“集成”→“Webhook 密钥”处查看，注意该密钥仅显示一次。该密钥以 `tpwh_` 开头。",
+    "teampagerWebhookSecret": "Webhook 密钥",
+    "teampagerWebhookURLDescription": "从 TeamPager 的“组织”→“集成”页面获取。如需向特定看板发送呼叫，请使用该看板对应的地址。",
+    "gamedigGuildId": "服务器 ID",
+    "showDomainExpiry": "显示域名有效期",
+    "meowpushError": "无法连接到 MeowPush。重试或使用你的应用推送密钥。",
+    "meowpushLearnMore": "了解更多",
+    "meowpushHelp": "连接以授权 Uptime Kuma，或粘贴已有的 MeowPush 应用推送密钥。{0}",
+    "meowpushPurpose": "接收监控项警报和恢复通知。",
+    "meowpushConnect": "连接 MeowPush",
+    "meowpushGroupHelp": "将相关通知归为一组（最多 64 个字符）。",
+    "meowpushKey": "应用推送密钥",
+    "meowpushName": "MeowPush",
+    "selfpingApiKeyDescription": "SelfPing 仅会向创建该密钥的手机号码发送短信。点击 {here} 以创建。"
 }
