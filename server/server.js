@@ -818,9 +818,29 @@ app.use(function (req, res, next) {
             }
         });
 
-        socket.on("pauseMonitor", async (monitorID, callback) => {
+        socket.on("pauseMonitor", async (monitorID, pauseChildren, callback) => {
             try {
+                // Backwards compatibility: if pauseChildren is omitted, the second parameter is the callback
+                if (typeof pauseChildren === "function") {
+                    callback = pauseChildren;
+                    pauseChildren = false;
+                }
+
                 checkLogin(socket);
+
+                if (pauseChildren) {
+                    const monitor = await R.findOne("monitor", " id = ? AND user_id = ? ", [monitorID, socket.userID]);
+
+                    if (monitor && monitor.type === "group") {
+                        const childMonitorIDs = await Monitor.getAllChildrenIDs(monitorID);
+
+                        for (const childMonitorID of childMonitorIDs) {
+                            await pauseMonitor(socket.userID, childMonitorID);
+                            await server.sendUpdateMonitorIntoList(socket, childMonitorID);
+                        }
+                    }
+                }
+
                 await pauseMonitor(socket.userID, monitorID);
                 await server.sendUpdateMonitorIntoList(socket, monitorID);
 
