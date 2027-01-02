@@ -91,6 +91,77 @@ describe("GlobalpingMonitorType", () => {
             });
         });
 
+        test("ping() throws an inconclusive error when the probe fails internally", async () => {
+            const monitorType = new GlobalpingMonitorType("test-agent/1.0");
+            const mockClient = createGlobalpingClientMock();
+            const measurement = createPingMeasurement();
+            measurement.results[0].result = {
+                status: "failed",
+                failureSource: "internal",
+                rawOutput: "Internal error",
+            };
+
+            mockClient.createMeasurement.mock.mockImplementation(() => createMockResponse({ id: measurement.id }));
+            mockClient.awaitMeasurement.mock.mockImplementation(() => createMockResponse(measurement));
+
+            const monitor = { hostname: "example.com", location: "Europe", ping_count: 3, protocol: "ICMP" };
+            const heartbeat = { status: PENDING, msg: "" };
+
+            await assert.rejects(monitorType.ping(mockClient, monitor, heartbeat, true), {
+                message:
+                    "Ashburn (VA), US, NA, Amazon.com (AS14618), (aws-us-east-1) : Inconclusive (internal failure): Internal error",
+                inconclusive: true,
+            });
+        });
+
+        test("ping() throws an inconclusive error when the resolver fails", async () => {
+            const monitorType = new GlobalpingMonitorType("test-agent/1.0");
+            const mockClient = createGlobalpingClientMock();
+            const measurement = createPingMeasurement();
+            measurement.results[0].result = {
+                status: "failed",
+                failureSource: "resolver",
+                rawOutput: "Resolver timed out",
+            };
+
+            mockClient.createMeasurement.mock.mockImplementation(() => createMockResponse({ id: measurement.id }));
+            mockClient.awaitMeasurement.mock.mockImplementation(() => createMockResponse(measurement));
+
+            const monitor = { hostname: "example.com", location: "Europe", ping_count: 3, protocol: "ICMP" };
+            const heartbeat = { status: PENDING, msg: "" };
+
+            await assert.rejects(monitorType.ping(mockClient, monitor, heartbeat, true), {
+                message:
+                    "Ashburn (VA), US, NA, Amazon.com (AS14618), (aws-us-east-1) : Inconclusive (resolver failure): Resolver timed out",
+                inconclusive: true,
+            });
+        });
+
+        test("ping() throws a regular error when the target fails", async () => {
+            const monitorType = new GlobalpingMonitorType("test-agent/1.0");
+            const mockClient = createGlobalpingClientMock();
+            const measurement = createPingMeasurement();
+            measurement.results[0].result = {
+                status: "failed",
+                failureSource: "target",
+                rawOutput: "Host unreachable",
+            };
+
+            mockClient.createMeasurement.mock.mockImplementation(() => createMockResponse({ id: measurement.id }));
+            mockClient.awaitMeasurement.mock.mockImplementation(() => createMockResponse(measurement));
+
+            const monitor = { hostname: "example.com", location: "Europe", ping_count: 3, protocol: "ICMP" };
+            const heartbeat = { status: PENDING, msg: "" };
+
+            await assert.rejects(monitorType.ping(mockClient, monitor, heartbeat, true), (error) => {
+                assert.deepStrictEqual(
+                    error,
+                    new Error("Ashburn (VA), US, NA, Amazon.com (AS14618), (aws-us-east-1) : Failed: Host unreachable")
+                );
+                return true;
+            });
+        });
+
         test("should handle API error on create measurement", async () => {
             const monitorType = new GlobalpingMonitorType("test-agent/1.0");
             const mockClient = createGlobalpingClientMock();
@@ -324,6 +395,52 @@ describe("GlobalpingMonitorType", () => {
                     new Error("New York (NY), US, NA, MASSIVEGRID (AS49683) : Failed: Host unreachable")
                 );
                 return true;
+            });
+        });
+
+        test("http() throws an inconclusive error when the probe fails internally", async () => {
+            const monitorType = new GlobalpingMonitorType("test-agent/1.0");
+            const mockClient = createGlobalpingClientMock();
+            const measurement = createHttpMeasurement();
+            measurement.results[0].result = {
+                status: "failed",
+                failureSource: "internal",
+                rawOutput: "Internal error",
+            };
+
+            mockClient.createMeasurement.mock.mockImplementation(() => createMockResponse({ id: measurement.id }));
+            mockClient.awaitMeasurement.mock.mockImplementation(() => createMockResponse(measurement));
+
+            const monitor = { url: "https://example.com", location: "North America", method: "GET" };
+            const heartbeat = { status: PENDING, msg: "" };
+
+            await assert.rejects(monitorType.http(mockClient, monitor, heartbeat, true), {
+                message:
+                    "New York (NY), US, NA, MASSIVEGRID (AS49683) : Inconclusive (internal failure): Internal error",
+                inconclusive: true,
+            });
+        });
+
+        test("http() throws an inconclusive error when the resolver fails", async () => {
+            const monitorType = new GlobalpingMonitorType("test-agent/1.0");
+            const mockClient = createGlobalpingClientMock();
+            const measurement = createHttpMeasurement();
+            measurement.results[0].result = {
+                status: "failed",
+                failureSource: "resolver",
+                rawOutput: "Resolver timed out",
+            };
+
+            mockClient.createMeasurement.mock.mockImplementation(() => createMockResponse({ id: measurement.id }));
+            mockClient.awaitMeasurement.mock.mockImplementation(() => createMockResponse(measurement));
+
+            const monitor = { url: "https://example.com", location: "North America", method: "GET" };
+            const heartbeat = { status: PENDING, msg: "" };
+
+            await assert.rejects(monitorType.http(mockClient, monitor, heartbeat, true), {
+                message:
+                    "New York (NY), US, NA, MASSIVEGRID (AS49683) : Inconclusive (resolver failure): Resolver timed out",
+                inconclusive: true,
             });
         });
 
@@ -810,6 +927,54 @@ describe("GlobalpingMonitorType", () => {
                     return true;
                 }
             );
+        });
+
+        test("dns() throws an inconclusive error when the probe fails internally", async () => {
+            const monitorType = new GlobalpingMonitorType("test-agent/1.0");
+            const mockClient = createGlobalpingClientMock();
+            const measurement = createDnsMeasurement();
+            measurement.results[0].result = {
+                status: "failed",
+                failureSource: "internal",
+                rawOutput: "Internal error",
+            };
+
+            mockClient.createMeasurement.mock.mockImplementation(() => createMockResponse({ id: measurement.id }));
+            mockClient.awaitMeasurement.mock.mockImplementation(() => createMockResponse(measurement));
+
+            const monitor = { hostname: "example.com", location: "us-east-1", dns_resolve_type: "A", port: 53 };
+            const heartbeat = { status: PENDING, msg: "" };
+
+            await assert.rejects(monitorType.dns(mockClient, monitor, heartbeat, true), {
+                message:
+                    "New York (NY), US, NA, MASSIVEGRID (AS49683) : Inconclusive (internal failure): Internal error",
+                inconclusive: true,
+            });
+        });
+
+        test("dns() throws a regular error when the resolver fails", async () => {
+            const monitorType = new GlobalpingMonitorType("test-agent/1.0");
+            const mockClient = createGlobalpingClientMock();
+            const measurement = createDnsMeasurement();
+            measurement.results[0].result = {
+                status: "failed",
+                failureSource: "resolver",
+                rawOutput: "Resolver timed out",
+            };
+
+            mockClient.createMeasurement.mock.mockImplementation(() => createMockResponse({ id: measurement.id }));
+            mockClient.awaitMeasurement.mock.mockImplementation(() => createMockResponse(measurement));
+
+            const monitor = { hostname: "example.com", location: "us-east-1", dns_resolve_type: "A", port: 53 };
+            const heartbeat = { status: PENDING, msg: "" };
+
+            await assert.rejects(monitorType.dns(mockClient, monitor, heartbeat, true), (error) => {
+                assert.deepStrictEqual(
+                    error,
+                    new Error("New York (NY), US, NA, MASSIVEGRID (AS49683) : Failed: Resolver timed out")
+                );
+                return true;
+            });
         });
 
         test("should handle API error on create measurement", async () => {

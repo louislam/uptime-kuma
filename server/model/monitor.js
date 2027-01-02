@@ -548,6 +548,8 @@ class Monitor extends BeanModel {
                 this.timeout = this.interval * 0.8;
             }
 
+            let isInconclusive = false;
+
             try {
                 if (await Monitor.isUnderMaintenance(this.id)) {
                     bean.msg = "Monitor under maintenance";
@@ -998,9 +1000,13 @@ class Monitor extends BeanModel {
                     await this.saveResponseData(bean, error.response.data);
                 }
 
-                // If UP come in here, it must be upside down mode
-                // Just reset the retries
-                if (this.isUpsideDown() && bean.status === UP) {
+                if (error?.inconclusive) {
+                    // Keep the previous status without using a retry
+                    isInconclusive = true;
+                    bean.status = previousBeat && previousBeat.status !== MAINTENANCE ? previousBeat.status : PENDING;
+                } else if (this.isUpsideDown() && bean.status === UP) {
+                    // If UP come in here, it must be upside down mode
+                    // Just reset the retries
                     retries = 0;
                 } else if (this.type === "json-query" && this.retry_only_on_status_code_failure) {
                     // For json-query monitors with retry_only_on_status_code_failure enabled,
@@ -1062,7 +1068,7 @@ class Monitor extends BeanModel {
             } else {
                 bean.important = false;
 
-                if (bean.status === DOWN && this.resendInterval > 0) {
+                if (bean.status === DOWN && this.resendInterval > 0 && !isInconclusive) {
                     ++bean.downCount;
                     if (bean.downCount >= this.resendInterval) {
                         // Send notification again, because we are still DOWN
