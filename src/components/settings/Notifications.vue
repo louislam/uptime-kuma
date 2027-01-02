@@ -58,7 +58,7 @@
             <h5 class="my-4 settings-subheading">{{ $t("settingsCertificateExpiry") }}</h5>
             <p>{{ $t("certificationExpiryDescription") }}</p>
             <p>{{ $t("notificationDescription") }}</p>
-            <div class="mt-1 mb-3 ps-2 cert-exp-days col-12 col-xl-6">
+            <div class="mt-1 mb-3 ps-2 cert-exp-days col-12">
                 <div
                     v-for="day in settings.tlsExpiryNotifyDays"
                     :key="day"
@@ -75,7 +75,7 @@
                     </button>
                 </div>
             </div>
-            <div class="col-12 col-xl-6">
+            <div class="col-12">
                 <ActionInput
                     v-model="tlsExpiryNotifInput"
                     :type="'number'"
@@ -96,7 +96,7 @@
             <h5 class="my-4 settings-subheading">{{ $t("settingsDomainExpiry") }}</h5>
             <p>{{ $t("domainExpiryDescription") }}</p>
             <p>{{ $t("notificationDescription") }}</p>
-            <div class="mt-1 mb-3 ps-2 cert-exp-days col-12 col-xl-6">
+            <div class="mt-1 mb-3 ps-2 cert-exp-days col-12">
                 <div
                     v-for="day in settings.domainExpiryNotifyDays"
                     :key="day"
@@ -113,7 +113,7 @@
                     </button>
                 </div>
             </div>
-            <div class="col-12 col-xl-6">
+            <div class="col-12">
                 <ActionInput
                     v-model="domainExpiryNotifInput"
                     :type="'number'"
