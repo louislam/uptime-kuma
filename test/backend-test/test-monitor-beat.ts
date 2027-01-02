@@ -465,4 +465,62 @@ describe("Monitor beat over HTTP", () => {
             await server.close();
         }
     });
+
+    test("finds a keyword in a JSON body as received or in compact form", async () => {
+        const server = http.createServer((req, res) => {
+            res.writeHead(200, { "Content-Type": "application/json" });
+            res.end('{\n  "status": "ok"\n}');
+        });
+        await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+        const { port } = server.address();
+
+        R.dispense = () => ({
+            toJSON() {
+                return { status: this.status, msg: this.msg };
+            },
+        });
+        R.findOne = async () => null;
+        R.store = async () => {};
+        R.isoDateTimeMillis = () => "2024-01-01 00:00:00";
+        UptimeCalculator.getUptimeCalculator = async () => ({
+            update: async () => ({ unix: () => 1704067200 }),
+        });
+        Monitor.sendNotification = async () => {};
+        Monitor.isUnderMaintenance = async () => false;
+        Monitor.sendStats = async () => {};
+        Prometheus.prototype.remove = () => {};
+
+        const cases = [
+            { keyword: '"status": "ok"', invert: false, status: 1 },
+            { keyword: '"status":"ok"', invert: false, status: 1 },
+            { keyword: '"status": "ok"', invert: true, status: 0 },
+            { keyword: '"status":"ok"', invert: true, status: 0 },
+            { keyword: '"status": "error"', invert: false, status: 0 },
+            { keyword: '"status": "error"', invert: true, status: 1 },
+        ];
+
+        try {
+            for (const { keyword, invert, status } of cases) {
+                const monitor = fakeMonitor(`http://127.0.0.1:${port}/`);
+                Object.assign(monitor, { type: "keyword", keyword, invertKeyword: invert });
+                const io = fakeIo();
+                const beatFinished = new Promise((resolve) => {
+                    Prometheus.prototype.update = () => resolve();
+                });
+
+                try {
+                    await monitor.start(io);
+                    await beatFinished;
+                    await new Promise((resolve) => setImmediate(resolve));
+
+                    const heartbeat = io.events.find((event) => event.event === "heartbeat");
+                    assert.strictEqual(heartbeat.args[0].status, status, `${keyword}, inverted: ${invert}`);
+                } finally {
+                    monitor.stop();
+                }
+            }
+        } finally {
+            await new Promise((resolve) => server.close(resolve));
+        }
+    });
 });
