@@ -3300,6 +3300,7 @@ import isFQDN from "validator/lib/isFQDN";
 import isIP from "validator/lib/isIP";
 import HiddenInput from "../components/HiddenInput.vue";
 import EditMonitorConditions from "../components/EditMonitorConditions.vue";
+import { scheduleDomainExpiryCheck } from "../util-domain-expiry.mjs";
 
 const toast = useToast();
 
@@ -3989,6 +3990,13 @@ message HealthCheckResponse {
             }
         },
     },
+    beforeUnmount() {
+        if (this.checkDomainDebounce != null) {
+            clearTimeout(this.checkDomainDebounce);
+            this.checkDomainDebounce = null;
+        }
+    },
+
     mounted() {
         this.init();
 
@@ -4569,33 +4577,21 @@ message HealthCheckResponse {
         // Do nothing if not checked
         checkDomain() {
             console.log("checkDomain called");
-            if (this.checkDomainDebounce != null) {
-                clearTimeout(this.checkDomainDebounce);
-            }
-
-            if (!this.showDomainExpiryNotification) {
-                this.domainExpiryUnsupportedReason = null;
-                return;
-            }
-
-            this.checkDomainDebounce = setTimeout(() => {
-                const { type, url, hostname, grpcUrl } = this.monitor;
-                const data = {
-                    type,
-                    url,
-                    hostname,
-                    grpcUrl,
-                };
-
-                this.$root.getSocket().emit("checkDomain", data, (res) => {
-                    console.log(data);
-                    if (!res.ok) {
-                        this.domainExpiryUnsupportedReason = res.msgi18n ? this.$t(res.msg, res.meta) : res.msg;
-                    } else {
-                        this.domainExpiryUnsupportedReason = null;
-                    }
-                });
-            }, 500);
+            scheduleDomainExpiryCheck(
+                this,
+                500,
+                () => {
+                    const { type, url, hostname, grpcUrl } = this.monitor;
+                    return { type, url, hostname, grpcUrl };
+                },
+                (data, done) => {
+                    this.$root.getSocket().emit("checkDomain", data, (res) => {
+                        console.log(data);
+                        done(res);
+                    });
+                },
+                (key, meta) => this.$t(key, meta)
+            );
         },
     },
 };
