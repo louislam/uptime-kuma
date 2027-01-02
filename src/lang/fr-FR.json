@@ -1824,5 +1824,7 @@
     "selfpingApiKeyDescription": "SelfPing envoie uniquement le numéro de téléphone qui a créé la clé. Créez-en un {here}.",
     "meowpushName": "MeowPush",
     "meowpushKey": "Touche à enfoncer",
-    "meowpushConnect": "Connection MeowPush"
+    "meowpushConnect": "Connection MeowPush",
+    "pushmarkChannelDescription": "Copiez-le depuis le canal dans l’application Pushmark. Toute personne qui l’a peut l’envoyer au canal et le lire.",
+    "pushmarkChannel": "Adresse de la chaîne"
 }

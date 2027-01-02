@@ -1167,5 +1167,9 @@
     "Copy the web app URL and paste it above": "คัดลอก เว็บไซต์ URL และวางไว้ข้างล่าง",
     "Copy to Clipboard": "คัดลอกไปยังคลิปบอร์ด",
     "Copied to clipboard!": "คัดลอกไปยังคลิปบอร์ดแล้ว",
-    "Failed to copy to clipboard": "ไม่สามารถคัดลอกไปยังคลิปบอร์ด"
+    "Failed to copy to clipboard": "ไม่สามารถคัดลอกไปยังคลิปบอร์ด",
+    "indigoVariableIdHelptext": "ข้อความแจ้งเตือนจะถูกเขียนลงในตัวแปรนี้",
+    "prometheusApiDescription": "เปิดใช้งาน endpoint `/metrics` สำหรับ Prometheus โดยจำเป็นต้องใช้ API key ทั้งนี้ endpoint ดังกล่าวจะถูกปิดไว้เป็นค่าเริ่มต้น เนื่องจากกระบวนการเก็บข้อมูลตัวชี้วัด (metrics) จะมีการใช้ทรัพยากร CPU และหน่วยความจำจำนวนหนึ่ง",
+    "apiDescription": "เปิดใช้งาน endpoint ต่าง ๆ ในส่วนของ /api รวมถึง MCP server โดยจำเป็นต้องใช้ API key ทั้งนี้ ฟีเจอร์ดังกล่าวจะถูกปิดใช้งานไว้เป็นค่าเริ่มต้น เนื่องจาก API ยังอยู่ในช่วงอัลฟา (alpha) และอาจมีการเปลี่ยนแปลงได้โดยไม่ต้องแจ้งให้ทราบล่วงหน้า",
+    "apiDocumentation": "เอกสารประกอบ API"
 }

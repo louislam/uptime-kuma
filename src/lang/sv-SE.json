@@ -1776,5 +1776,7 @@
     "teampagerWebhookURLDescription": "Kopiera den från TeamPager, under Organisation → Integrationer. För att skicka ett anrop till en specifik tavla använder du den adress som visas för den tavlan.",
     "teampagerWebhookSecret": "Webhook-hemlighet",
     "teampagerWebhookSecretDescription": "Visas en gång i TeamPager, under Organisation → Integrationer → Webhook-hemlighet. Den börjar med tpwh_.",
-    "selfpingApiKeyDescription": "SelfPing skickar endast SMS till det telefonnummer som skapade nyckeln. Skapa en {here}."
+    "selfpingApiKeyDescription": "SelfPing skickar endast SMS till det telefonnummer som skapade nyckeln. Skapa en {here}.",
+    "pushmarkChannel": "Kanaladress",
+    "pushmarkChannelDescription": "Kopiera den från kanalen i Pushmark-appen. Alla som har den kan skicka till kanalen och läsa i den."
 }

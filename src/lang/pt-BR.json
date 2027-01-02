@@ -1777,5 +1777,21 @@
     "kudosityApiKeyDescription": "Sua chave de API Kudosity V2. Encontre-a no aplicativo Kudosity {aqui}, em Configurações > Configurações de API.",
     "kudositySender": "Remetente",
     "kudositySenderDescription": "Um número virtual ou ID de remetente atribuído à sua conta Kudosity para o país de destino.",
-    "kudosityRecipientDescription": "Um ou mais números de celular em formato internacional, separados por vírgula (por exemplo, 61400000000). Espaços, o sinal de + inicial e o prefixo internacional (00 ou 0011) são removidos; um número inválido interrompe o alerta com uma mensagem de erro."
+    "kudosityRecipientDescription": "Um ou mais números de celular em formato internacional, separados por vírgula (por exemplo, 61400000000). Espaços, o sinal de + inicial e o prefixo internacional (00 ou 0011) são removidos; um número inválido interrompe o alerta com uma mensagem de erro.",
+    "showDomainExpiry": "Exibir data de expiração do domínio",
+    "gamedigGuildId": "ID do servidor",
+    "meowpushName": "MeowPush",
+    "meowpushKey": "Chave push",
+    "meowpushGroupHelp": "Agrupe notificações relacionadas (até 64 caracteres).",
+    "meowpushConnect": "Conectar MeowPush",
+    "meowpushPurpose": "Receba alertas de monitoramento e avisos de recuperação.",
+    "meowpushHelp": "Conecte-se para autorizar o Uptime Kuma ou cole uma chave de aplicativo do MeowPush já existente. {0}",
+    "meowpushLearnMore": "Saber mais",
+    "meowpushError": "Não foi possível conectar ao MeowPush. Tente novamente ou cole a chave do seu aplicativo.",
+    "teampagerWebhookURLDescription": "Copie-o a partir do TeamPager, em Organização → Integrações. Para acionar um quadro específico, utilize o endereço exibido para esse quadro.",
+    "teampagerWebhookSecret": "Segredo de webhook",
+    "teampagerWebhookSecretDescription": "Exibido uma única vez no TeamPager, em Organização → Integrações → Segredo de webhook. Ele começa com tpwh_.",
+    "selfpingApiKeyDescription": "O SelfPing envia mensagens apenas para o número de telefone que criou a chave. Crie uma {here}.",
+    "pushmarkChannel": "Endereço do canal",
+    "pushmarkChannelDescription": "Copie-o a partir do canal no aplicativo Pushmark. Qualquer pessoa que o tenha pode enviá-lo ao canal e lê-lo."
 }
