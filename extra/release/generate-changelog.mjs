@@ -221,6 +221,7 @@ export async function generateChangelogAI(previousVersion) {
             "XDG_DATA_HOME",
             "XDG_CACHE_HOME",
             "XDG_STATE_HOME",
+            "OPENCODE_API_KEY",
         ]
             .filter((name) => process.env[name] !== undefined)
             .map((name) => [name, process.env[name]])
