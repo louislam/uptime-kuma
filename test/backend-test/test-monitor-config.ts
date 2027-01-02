@@ -99,6 +99,15 @@ describe("Monitor.applyClientConfig()", () => {
         assert.deepStrictEqual(monitor.getConfig(), { server_key: 1 });
     });
 
+    test("rejects invalid group modes and keeps the saved mode", () => {
+        const monitor = createMonitor({ groupMode: "any" });
+
+        for (const groupMode of ["or", true, null]) {
+            assert.throws(() => monitor.applyClientConfig({ groupMode }), /groupMode/);
+            assert.strictEqual(monitor.getConfigValue("groupMode"), "any");
+        }
+    });
+
     test("rejects a service name that is not a string", () => {
         const monitor = createMonitor({});
 
