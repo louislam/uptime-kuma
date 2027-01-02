@@ -129,14 +129,6 @@ I will assign requests/issues to the next milestone.
 
 Thank you so much for supporting this project!
 
-### Special Sponsors
-
-[<img src="https://avatars.githubusercontent.com/u/249862100?s=200&v=4">](https://www.atlascloud.ai/?ref=UZCYBN)
-
-Atlas Cloud ([https://www.atlascloud.ai](https://www.atlascloud.ai/?ref=UZCYBN)) is sponsoring this project USD 400 per month for using their AI models.
-
-[![Powered by Atlas Cloud](https://www.atlascloud.ai/oss-program/powered-by-atlas-cloud.svg)](https://www.atlascloud.ai/?ref=UZCYBN)
-
 ### Open Collective and GitHub Sponsors
 
 (The list will be cached by GitHub, it may take up 24 hours to be updated)
