@@ -1,4 +1,5 @@
 const net = require("net");
+const tls = require("tls");
 const { R } = require("redbean-node");
 const { HttpProxyAgent } = require("http-proxy-agent");
 const { HttpsProxyAgent } = require("https-proxy-agent");
@@ -126,7 +127,7 @@ class Proxy {
                     ...proxyOptions,
                 });
                 httpsAgent = new HttpsCookieProxyAgent(proxyUrl.toString(), {
-                    ...(httpsAgentOptions || {}),
+                    ...(httpAgentOptions || {}),
                     ...proxyOptions,
                 });
 
@@ -138,11 +139,7 @@ class Proxy {
                 // eslint-disable-next-line no-case-declarations
                 const SocksCookieProxyAgent = createCookieAgent(SocksProxyAgent);
                 agent = new SocksCookieProxyAgent(proxyUrl.toString(), {
-                    ...httpAgentOptions,
-                    ...httpsAgentOptions,
-                    tls: {
-                        rejectUnauthorized: httpsAgentOptions.rejectUnauthorized,
-                    },
+                    ...(httpAgentOptions || {}),
                 });
                 // socks-proxy-agent connects to the URL's hostname, which keeps the brackets of an IPv6 address
                 agent.proxy.host = agent.proxy.host.replace(/^\[|\]$/g, "");
@@ -154,6 +151,8 @@ class Proxy {
             default:
                 throw new Error(`Unsupported proxy protocol provided. ${proxy.protocol}`);
         }
+
+        applyTargetTlsOptions(httpsAgent, httpsAgentOptions);
 
         return {
             httpAgent,
@@ -178,6 +177,40 @@ class Proxy {
             }
         }
     }
+}
+
+/**
+ * Forward target TLS options stored on `agent.options` into `connect(req, opts)` for HTTPS endpoints
+ * @param {Agent} agent Proxy agent handling HTTPS requests
+ * @param {object} httpsAgentOptions Initial target HTTPS agent options
+ * @returns {Agent} Proxy agent configured with target TLS options
+ */
+function applyTargetTlsOptions(agent, httpsAgentOptions) {
+    agent.options = {
+        ...agent.options,
+        ...(httpsAgentOptions || {}),
+    };
+
+    const originalConnect = agent.connect.bind(agent);
+    agent.connect = (req, opts) => {
+        if (opts?.secureEndpoint !== true) {
+            return originalConnect(req, opts);
+        }
+
+        const connectOpts = {
+            ...agent.options,
+            ...opts,
+        };
+
+        const targetHost = (connectOpts.host || "").replace(/^\[|\]$/g, "");
+        if (!connectOpts.checkServerIdentity && !connectOpts.servername && net.isIP(targetHost)) {
+            connectOpts.checkServerIdentity = (_hostname, cert) => tls.checkServerIdentity(targetHost, cert);
+        }
+
+        return originalConnect(req, connectOpts);
+    };
+
+    return agent;
 }
 
 /**
