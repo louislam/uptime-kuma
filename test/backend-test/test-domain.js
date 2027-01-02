@@ -314,4 +314,32 @@ describe("Domain Expiry", () => {
             mock.restoreAll();
         }
     });
+
+    test("checkExpiry() keeps the sent threshold when re-checked on a server west of UTC", async () => {
+        const originalTz = process.env.TZ;
+        process.env.TZ = "America/New_York";
+        const expiry = new Date("2027-01-07T14:00:00.000Z");
+        mock.method(DomainExpiry.prototype, "getExpiryDate", async () => expiry);
+        try {
+            await DomainExpiry.checkExpiry("tz-recheck.com");
+            let domain = await DomainExpiry.findByName("tz-recheck.com");
+            assert.strictEqual(dayjs.utc(domain.expiry).toISOString(), expiry.toISOString());
+
+            // The 21-day notification was sent, and a day has passed since the last check
+            domain.lastExpiryNotificationSent = 21;
+            domain.lastCheck = R.isoDateTimeMillis(dayjs.utc().subtract(25, "hour"));
+            await R.store(domain);
+
+            await DomainExpiry.checkExpiry("tz-recheck.com");
+            domain = await DomainExpiry.findByName("tz-recheck.com");
+            assert.strictEqual(domain.lastExpiryNotificationSent, 21);
+        } finally {
+            mock.restoreAll();
+            if (originalTz === undefined) {
+                delete process.env.TZ;
+            } else {
+                process.env.TZ = originalTz;
+            }
+        }
+    });
 });
