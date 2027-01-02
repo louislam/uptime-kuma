@@ -8,14 +8,16 @@ const { radius: radiusCheck } = require("../../server/util");
  * Start a UDP RADIUS server that replies to every Access-Request with the given response code.
  * @param {string} secret RADIUS shared secret
  * @param {string} responseCode RADIUS response code to send back
+ * @param {string} requestSecret Secret to decode requests with (defaults to `secret`)
  * @returns {Promise<{socket: import("dgram").Socket, port: number, address: string}>} The bound UDP socket and its address
  */
-function startRadiusServer(secret, responseCode) {
+function startRadiusServer(secret, responseCode, requestSecret = secret) {
     const socket = dgram.createSocket("udp4");
 
     socket.on("message", (msg, rinfo) => {
         try {
-            const request = radius.decode({ packet: msg, secret });
+            const request = radius.decode({ packet: msg, secret: requestSecret });
+            assert.ok(request.attributes["Message-Authenticator"], "request has no Message-Authenticator");
             const response = radius.encode_response({
                 packet: request,
                 code: responseCode,
@@ -57,6 +59,19 @@ describe("RadiusMonitorType", () => {
             await assert.rejects(
                 radiusCheck("127.0.0.1", "bob", "testpw", "called", "calling", secret, port, 2000),
                 /RADIUS Access-Reject from 127\.0\.0\.1:/
+            );
+        } finally {
+            socket.close();
+        }
+    });
+
+    test("radius() rejects a response signed with a different secret", async () => {
+        const { socket, port } = await startRadiusServer("wrong-secret", "Access-Accept", secret);
+
+        try {
+            await assert.rejects(
+                radiusCheck("127.0.0.1", "bob", "testpw", "called", "calling", secret, port, 2000),
+                /failed authenticator check/
             );
         } finally {
             socket.close();
