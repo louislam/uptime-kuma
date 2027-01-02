@@ -29,16 +29,14 @@ class MicrosoftGraph extends NotificationProvider {
         if (heartbeatJSON) {
             body = `${msg}\nTime (${heartbeatJSON["timezone"]}): ${heartbeatJSON["localDateTime"]}`;
         }
-        if ((monitorJSON && heartbeatJSON) || msg.endsWith("Testing")) {
-            const customSubject = notification.customSubject?.trim() || "";
-            const customBody = notification.customBody?.trim() || "";
-            if (customSubject !== "") {
-                subject = await this.renderTemplate(customSubject, msg, monitorJSON, heartbeatJSON);
-            }
-            if (customBody !== "") {
-                useHTMLBody = notification.htmlBody || false;
-                body = await this.renderTemplate(customBody, msg, monitorJSON, heartbeatJSON);
-            }
+        const customSubject = notification.customSubject?.trim() || "";
+        const customBody = notification.customBody?.trim() || "";
+        if (customSubject !== "") {
+            subject = await this.renderTemplate(customSubject, msg, monitorJSON, heartbeatJSON);
+        }
+        if (customBody !== "") {
+            useHTMLBody = notification.htmlBody || false;
+            body = await this.renderTemplate(customBody, msg, monitorJSON, heartbeatJSON);
         }
 
         try {

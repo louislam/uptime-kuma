@@ -113,6 +113,7 @@ import SMSIR from "./SMSIR.vue";
 import Webpush from "./Webpush.vue";
 import HaloPSA from "./HaloPSA.vue";
 import Resend from "./Resend.vue";
+import Sendora from "./Sendora.vue";
 import Max from "./Max.vue";
 import VK from "./VK.vue";
 import VKTeams from "./VKTeams.vue";
@@ -234,6 +235,7 @@ const NotificationFormList = {
     TurboSMTP: TurboSMTP,
     Brevo: Brevo,
     Resend: Resend,
+    Sendora: Sendora,
     YZJ: YZJ,
     SMSPlanet: SMSPlanet,
     Webpush: Webpush,

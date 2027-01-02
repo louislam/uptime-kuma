@@ -71,4 +71,31 @@ describe("SMTP notification provider", () => {
             message: "Additional Headers is not a valid JSON",
         });
     });
+
+    test("send() renders the custom subject and HTML body for the test notification", async () => {
+        const provider = new SMTP();
+
+        await provider.send(
+            notification({ customSubject: "Alert: {{ msg }}", customBody: "<p>{{ msg }}</p>", htmlBody: true }),
+            "SMTP Testing"
+        );
+
+        const message = received.at(-1);
+        assert.match(message, /^Subject: Alert: SMTP Testing$/m);
+        assert.match(message, /^Content-Type: text\/html/m);
+        assert.match(message, /<p>SMTP Testing<\/p>/);
+    });
+
+    test("send() renders the custom subject and body for an expiry alert", async () => {
+        const provider = new SMTP();
+
+        await provider.send(
+            notification({ customSubject: "Alert: {{ msg }}", customBody: "Body: {{ msg }}" }),
+            "Domain name example.com will expire in 20 days"
+        );
+
+        const message = received.at(-1);
+        assert.match(message, /^Subject: Alert: Domain name example\.com will expire in 20 days$/m);
+        assert.match(message, /^Body: Domain name example\.com will expire in 20 days$/m);
+    });
 });
