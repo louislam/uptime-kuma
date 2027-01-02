@@ -308,6 +308,7 @@ export default {
             let incidentManagement = {
                 alerta: "Alerta",
                 AlertNow: "AlertNow",
+                Amonit: "Amonit",
                 Flowtriq: "Flowtriq",
                 GoAlert: "GoAlert",
                 GrafanaOncall: "Grafana Oncall",

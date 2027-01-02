@@ -1,6 +1,7 @@
 import Alerta from "./Alerta.vue";
 import AlertNow from "./AlertNow.vue";
 import AliyunSMS from "./AliyunSms.vue";
+import Amonit from "./Amonit.vue";
 import Apprise from "./Apprise.vue";
 import Bale from "./Bale.vue";
 import Bark from "./Bark.vue";
@@ -126,6 +127,7 @@ const NotificationFormList = {
     alerta: Alerta,
     AlertNow: AlertNow,
     AliyunSMS: AliyunSMS,
+    Amonit: Amonit,
     apprise: Apprise,
     bale: Bale,
     Bark: Bark,

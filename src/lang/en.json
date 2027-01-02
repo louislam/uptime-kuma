@@ -1698,5 +1698,7 @@
     "teampagerWebhookSecretDescription": "Shown once in TeamPager, Organization → Integrations → Webhook secret. It starts with tpwh_.",
     "selfpingApiKeyDescription": "SelfPing texts only the phone number that created the key. Create one {here}.",
     "pushmarkChannel": "Channel address",
-    "pushmarkChannelDescription": "Copy it from the channel in the Pushmark app. Anyone who has it can send to the channel and read it."
+    "pushmarkChannelDescription": "Copy it from the channel in the Pushmark app. Anyone who has it can send to the channel and read it.",
+    "amonitIntegrationURL": "Integration URL",
+    "amonitIntegrationURLDescription": "In Amonit, add an integration of type Uptime Kuma and copy its URL. Anyone who has it can send alerts to your team."
 }
