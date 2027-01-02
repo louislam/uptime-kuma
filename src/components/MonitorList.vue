@@ -107,7 +107,6 @@
             ref="monitorList"
             class="monitor-list px-2"
             :class="{ scrollbar: scrollbar }"
-            :style="monitorListStyle"
             data-testid="monitor-list"
             @scroll.passive="onListScroll"
         >
@@ -264,21 +263,6 @@ export default {
 
         isDarkTheme() {
             return document.body.classList.contains("dark");
-        },
-
-        monitorListStyle() {
-            // The header height has to be changed in case it is modified in the future.
-            // +10px is the margin-bottom of the header
-            let listHeaderHeight = 58 + 10;
-
-            // Only add extra height when selection row is visible
-            if (this.selectMode && this.selectedMonitorCount > 0) {
-                listHeaderHeight += 42;
-            }
-
-            return {
-                height: `calc(100% - ${listHeaderHeight}px)`,
-            };
         },
 
         selectedMonitorCount() {
@@ -737,6 +721,13 @@ export default {
     height: calc(100vh - 150px);
     position: sticky;
     top: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.monitor-list {
+    flex: 1;
+    min-height: 0;
 }
 
 .small-padding {
@@ -745,6 +736,7 @@ export default {
 }
 
 .list-header {
+    flex-shrink: 0;
     border-bottom: 1px solid #dee2e6;
     border-radius: 10px 10px 0 0;
     margin-bottom: 10px;
