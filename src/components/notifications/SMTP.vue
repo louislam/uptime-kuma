@@ -60,6 +60,7 @@
             <div class="form-check">
                 <input
                     id="ignore-starttls"
+                    :disabled="$parent.notification.smtpRequireSTARTTLS && !$parent.notification.smtpIgnoreSTARTTLS"
                     v-model="$parent.notification.smtpIgnoreSTARTTLS"
                     class="form-check-input"
                     type="checkbox"
@@ -71,6 +72,10 @@
             </div>
             <div class="form-text">
                 {{ $t("disableSTARTTLSDescription") }}
+            </div>
+            <div class="form-check">
+                <input id="require-starttls" v-model="$parent.notification.smtpRequireSTARTTLS" :disabled="$parent.notification.smtpIgnoreSTARTTLS" type="checkbox" class="form-check-input" />
+                <label class="form-check-label" for="require-starttls">{{ $t("Require STARTTLS") }}</label>
             </div>
         </div>
 
