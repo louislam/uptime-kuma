@@ -37,6 +37,7 @@ const LunaSea = require("./notification-providers/lunasea");
 const MeowPush = require("./notification-providers/meowpush");
 const Matrix = require("./notification-providers/matrix");
 const Mattermost = require("./notification-providers/mattermost");
+const Mezon = require("./notification-providers/mezon");
 const NextcloudTalk = require("./notification-providers/nextcloudtalk");
 const Nostr = require("./notification-providers/nostr");
 const NotifyApp = require("./notification-providers/notifyapp");
@@ -172,6 +173,7 @@ class Notification {
             new MeowPush(),
             new Matrix(),
             new Mattermost(),
+            new Mezon(),
             new NextcloudTalk(),
             new Nostr(),
             new NotifyApp(),
