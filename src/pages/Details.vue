@@ -260,36 +260,58 @@
                         </span>
                     </div>
 
-                    <div v-if="tlsInfo" class="col-12 col-sm col row d-flex align-items-center d-sm-block">
-                        <h4 class="col-4 col-sm-12">{{ $t("Cert Exp.") }}</h4>
-                        <p class="col-4 col-sm-12 mb-0 mb-sm-2">
-                            (
-                            <Datetime :value="tlsInfo.certInfo.validTo" date-only />
-                            )
-                        </p>
-                        <span class="col-4 col-sm-12 num">
-                            <a href="#" @click.prevent="toggleCertInfoBox = !toggleCertInfoBox">
-                                {{ $t("days", tlsInfo.certInfo.daysRemaining) }}
-                            </a>
-                            <font-awesome-icon
-                                v-if="tlsInfo.hostnameMatchMonitorUrl === false"
-                                class="cert-info-warn"
-                                icon="exclamation-triangle"
-                                :title="$t('certHostnameMismatch')"
-                            />
-                        </span>
-                    </div>
-                    <div v-if="domainInfo" class="col-12 col-sm col row d-flex align-items-center d-sm-block">
-                        <h4 class="col-4 col-sm-12">{{ $t("labelDomainExpiry") }}</h4>
-                        <p class="col-4 col-sm-12 mb-0 mb-sm-2">
-                            (
-                            <Datetime :value="domainInfo.expiresOn" date-only />
-                            )
-                        </p>
-                        <span class="col-4 col-sm-12 num">
-                            {{ $t("days", domainInfo.daysRemaining) }}
-                        </span>
-                    </div>
+                    <i18n-t
+                        v-if="tlsInfo"
+                        tag="div"
+                        keypath="expirySummary"
+                        class="col-12 col-sm col row d-flex align-items-center d-sm-block"
+                    >
+                        <template #heading>
+                            <h4 class="col-4 col-sm-12">{{ $t("Cert Exp.") }}</h4>
+                        </template>
+                        <template #date>
+                            <i18n-t keypath="parenthesizedDate" tag="p" class="col-4 col-sm-12 mb-0 mb-sm-2">
+                                <template #date>
+                                    <Datetime :value="tlsInfo.certInfo.validTo" date-only />
+                                </template>
+                            </i18n-t>
+                        </template>
+                        <template #days>
+                            <span class="col-4 col-sm-12 num">
+                                <a href="#" @click.prevent="toggleCertInfoBox = !toggleCertInfoBox">
+                                    {{ $t("days", tlsInfo.certInfo.daysRemaining) }}
+                                </a>
+                                <font-awesome-icon
+                                    v-if="tlsInfo.hostnameMatchMonitorUrl === false"
+                                    class="cert-info-warn"
+                                    icon="exclamation-triangle"
+                                    :title="$t('certHostnameMismatch')"
+                                />
+                            </span>
+                        </template>
+                    </i18n-t>
+                    <i18n-t
+                        v-if="domainInfo"
+                        tag="div"
+                        keypath="expirySummary"
+                        class="col-12 col-sm col row d-flex align-items-center d-sm-block"
+                    >
+                        <template #heading>
+                            <h4 class="col-4 col-sm-12">{{ $t("labelDomainExpiry") }}</h4>
+                        </template>
+                        <template #date>
+                            <i18n-t keypath="parenthesizedDate" tag="p" class="col-4 col-sm-12 mb-0 mb-sm-2">
+                                <template #date>
+                                    <Datetime :value="domainInfo.expiresOn" date-only />
+                                </template>
+                            </i18n-t>
+                        </template>
+                        <template #days>
+                            <span class="col-4 col-sm-12 num">
+                                {{ $t("days", domainInfo.daysRemaining) }}
+                            </span>
+                        </template>
+                    </i18n-t>
                 </div>
             </div>
 
