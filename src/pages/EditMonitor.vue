@@ -4350,9 +4350,8 @@ message HealthCheckResponse {
                 return;
             }
 
-            if (!this.monitor.name) {
-                this.monitor.name = this.defaultFriendlyName;
-            }
+            // The default name can come from the hostname, which is not trimmed yet
+            this.monitor.name = (this.monitor.name?.trim() || this.defaultFriendlyName).trim();
 
             if (!this.isInputValid()) {
                 this.processing = false;

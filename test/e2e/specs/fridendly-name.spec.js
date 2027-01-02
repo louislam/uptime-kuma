@@ -80,4 +80,28 @@ test.describe("Friendly Name Tests", () => {
         expect(page.getByTestId("monitor-list")).toContainText("New Monitor");
         await screenshot(testInfo, page);
     });
+
+    test("trim friendly name", async ({ page }) => {
+        // Test trim friendly name
+        await page.goto("./add");
+        await login(page);
+        await page.getByTestId("monitor-type-select").selectOption("group");
+        await page.getByTestId("friendly-name-input").fill("  Example Group  ");
+        await page.getByTestId("save-button").click();
+        await page.waitForURL("/dashboard/*");
+        await page.goto(page.url().replace("dashboard", "edit"));
+        await expect(page.getByTestId("friendly-name-input")).toHaveValue("Example Group");
+    });
+
+    test("trim friendly name from host", async ({ page }) => {
+        // Test friendly name from host
+        await page.goto("./add");
+        await login(page);
+        await page.getByTestId("monitor-type-select").selectOption("ping");
+        await page.getByTestId("hostname-input").fill(" example.com ");
+        await page.getByTestId("save-button").click();
+        await page.waitForURL("/dashboard/*");
+        await page.goto(page.url().replace("dashboard", "edit"));
+        await expect(page.getByTestId("friendly-name-input")).toHaveValue("example.com");
+    });
 });
